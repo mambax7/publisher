@@ -10,17 +10,20 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
  */
 
-use XoopsModules\Publisher\BlockForm;
-use XoopsModules\Publisher\Constants;
-use XoopsModules\Publisher\Helper;
-use XoopsModules\Publisher\ItemHandler;
+use XoopsModules\Publisher\{
+    Constants,
+    BlockForm,
+    CategoryHandler,
+    Helper,
+    ItemHandler
+};
 
 require_once \dirname(__DIR__) . '/include/common.php';
 
@@ -59,7 +62,7 @@ function publisher_items_random_item_show($options)
         $item['lang_category'] = _MB_PUBLISHER_CATEGORY;
         $item['lang_reads']    = _MB_PUBLISHER_HITS;
         $item['titlelink']     = $itemsObj->getItemLink('titlelink');
-        $item['alt']           = strip_tags($itemsObj->getItemLink());
+        $item['alt']           = strip_tags((string) $itemsObj->getItemLink());
         $item['date']          = $itemsObj->getDatesub();
         $item['poster']        = $itemsObj->getLinkedPosterName();
         $item['categorylink']  = $itemsObj->getCategoryLink();

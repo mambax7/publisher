@@ -10,14 +10,15 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  */
 
-use XoopsModules\Publisher\Helper;
-
+use XoopsModules\Publisher\{
+    Helper
+};
 /** @var Helper $helper
  * {@internal $helper defined in ./include/common.php }}
  */
@@ -30,7 +31,7 @@ if ('none' !== $helper->getConfig('seo_url_rewrite')) {
 }
 
 $modPathIcon16 = $GLOBALS['xoopsModule']->getInfo('modicons16');
-$modPathIcon32 = $GLOBALS['xoopsModule']->getInfo('modicons16');
+$modPathIcon32 = $GLOBALS['xoopsModule']->getInfo('modicons32');
 
 if (!isset($GLOBALS['xoTheme']) || !is_object($GLOBALS['xoTheme'])) {
     require_once $GLOBALS['xoops']->path('/class/theme.php');

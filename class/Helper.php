@@ -14,8 +14,8 @@ namespace XoopsModules\Publisher;
 /**
  *  Publisher class
  *
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  */
@@ -29,15 +29,12 @@ namespace XoopsModules\Publisher;
  */
 class Helper extends \Xmf\Module\Helper
 {
-    public $debug;
-
     /**
      * @param bool $debug
      * @internal param $debug
      */
-    public function __construct($debug = false)
+    public function __construct(public $debug = false)
     {
-        $this->debug   = $debug;
         $moduleDirName = \basename(\dirname(__DIR__));
         parent::__construct($moduleDirName);
     }
@@ -58,7 +55,7 @@ class Helper extends \Xmf\Module\Helper
     /**
      * @return string
      */
-    public function getDirname()
+    public function getDirname(): string
     {
         return $this->dirname;
     }

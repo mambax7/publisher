@@ -10,8 +10,8 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
@@ -36,8 +36,7 @@ $catstart = Request::getInt('catstart', 0, 'GET');
 $start = Request::getInt('start', 0, 'GET');
 
 // Number of categories at the top level
-$totalCategories = $helper->getHandler('Category')
-                          ->getCategoriesCount(0);
+$totalCategories = $helper->getHandler('Category')->getCategoriesCount(0);
 
 // if there ain't no category to display, let's get out of here
 if (0 == $totalCategories) {

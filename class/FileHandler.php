@@ -13,8 +13,8 @@ namespace XoopsModules\Publisher;
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
@@ -35,11 +35,11 @@ require_once \dirname(__DIR__) . '/include/common.php';
  */
 class FileHandler extends \XoopsPersistableObjectHandler
 {
-    private const TABLE      = 'publisher_files';
-    private const ENTITY     = File::class;
-    private const ENTITYNAME = 'File';
-    private const KEYNAME    = 'fileid';
-    private const IDENTIFIER = 'name';
+    private const string TABLE      = 'publisher_files';
+    private const string ENTITY     = File::class;
+    private const string ENTITYNAME = 'File';
+    private const string KEYNAME    = 'fileid';
+    private const string IDENTIFIER = 'name';
     public $table_link = '';
     /**
      * @var Helper
@@ -62,6 +62,7 @@ class FileHandler extends \XoopsPersistableObjectHandler
      *
      * @return bool FALSE if failed.
      */
+    #[\Override]
     public function delete(\XoopsObject $file, $force = false) //delete(&$file, $force = false)
     {
         $ret = false;
@@ -82,7 +83,7 @@ class FileHandler extends \XoopsPersistableObjectHandler
      */
     public function deleteItemFiles(\XoopsObject $itemObj)
     {
-        if ('publisheritem' !== \mb_strtolower(\get_class($itemObj))) {
+        if ('publisheritem' !== \mb_strtolower($itemObj::class)) {
             return false;
         }
         $files  = $this->getAllFiles($itemObj->itemid());
@@ -116,7 +117,7 @@ class FileHandler extends \XoopsPersistableObjectHandler
         $this->table_link = $this->db->prefix($this->helper->getDirname() . '_items');
 
         $result = $GLOBALS['xoopsDB']->query('SELECT COUNT(*) FROM ' . $this->db->prefix($this->helper->getDirname() . '_files'));
-        [$count] = $GLOBALS['xoopsDB']->fetchRow($result);
+        [$count] = \is_array($_xfRow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchRow($result) : false)) ? $_xfRow : [null];
         if ($count > 0) {
             $this->field_object = 'itemid';
             $this->field_link   = 'itemid';
@@ -125,11 +126,11 @@ class FileHandler extends \XoopsPersistableObjectHandler
             if (\is_array($status)) {
                 $hasStatusCriteria = true;
                 foreach ($status as $v) {
-                    $criteriaStatus->add(new \Criteria('o.status', $v), 'OR');
+                    $criteriaStatus->add(new \Criteria('o.status', $v));
                 }
             } elseif (-1 != $status) {
                 $hasStatusCriteria = true;
-                $criteriaStatus->add(new \Criteria('o.status', $status), 'OR');
+                $criteriaStatus->add(new \Criteria('o.status', $status));
             }
             $hasCategoryCriteria = false;
             $criteriaCategory    = new \CriteriaCompo();
@@ -137,7 +138,7 @@ class FileHandler extends \XoopsPersistableObjectHandler
             if (isset($category[0]) && 0 != $category[0] && \count($category) > 0) {
                 $hasCategoryCriteria = true;
                 foreach ($category as $cat) {
-                    $criteriaCategory->add(new \Criteria('l.categoryid', $cat), 'OR');
+                    $criteriaCategory->add(new \Criteria('l.categoryid', $cat));
                 }
             }
             $criteriaItemid = new \Criteria('o.itemid', $itemId);

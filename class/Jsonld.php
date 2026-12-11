@@ -62,7 +62,7 @@ class Jsonld
     {
         $itemImage = $itemObj->getVar('image');
         if (isset($itemImage)) {
-            $imageHandler = \xoops_getHandler('image');
+            $imageHandler = xoops_getHandler('image');
             $criteria     = new \Criteria('image_id', $itemObj->getVar('image'));
             $image        = $imageHandler->getObjects($criteria)[0] ?? null;
             $imageUrl     = '';

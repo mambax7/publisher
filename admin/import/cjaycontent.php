@@ -10,8 +10,8 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
@@ -19,11 +19,14 @@
  */
 
 use Xmf\Request;
-use XoopsModules\Publisher\Constants;
-use XoopsModules\Publisher\Item;
-use XoopsModules\Publisher\Utility;
+use XoopsModules\Publisher\{
+    Constants,
+    Item,
+    Utility
+};
 
 /** @var Helper $helper */
+
 const DIRNAME = 'cjaycontent';
 
 require_once \dirname(__DIR__) . '/admin_header.php';
@@ -63,8 +66,7 @@ if ('start' === $op) {
     Utility::openCollapsableBar('cjaycontentimport', 'cjaycontentimporticon', sprintf(_AM_PUBLISHER_IMPORT_FROM, $importFromModuleName), _AM_PUBLISHER_IMPORT_INFO);
 
     $result = $GLOBALS['xoopsDB']->query('SELECT COUNT(*) FROM ' . $GLOBALS['xoopsDB']->prefix('cjaycontent'));
-    [$totalArticles] = $GLOBALS['xoopsDB']->fetchRow($result);
-
+    [$totalArticles] = \is_array($_xfRow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchRow($result) : false)) ? $_xfRow : [null];
     if (0 == $totalArticles) {
         echo '<span style="color: #567; margin: 3px 0 12px 0; font-size: small; display: block; ">' . sprintf(_AM_PUBLISHER_IMPORT_MODULE_FOUND_NO_ITEMS, $importFromModuleName, $totalArticles) . '</span>';
     } else {
@@ -105,7 +107,7 @@ if ('go' === $op) {
 
     $sql            = 'SELECT * FROM ' . $GLOBALS['xoopsDB']->prefix('cjaycontent');
     $resultArticles = $GLOBALS['xoopsDB']->query($sql);
-    while (false !== ($arrArticle = $GLOBALS['xoopsDB']->fetchArray($resultArticles))) {
+    while (false !== ($arrArticle = (($GLOBALS['xoopsDB']->isResultSet($resultArticles) && ($resultArticles instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($resultArticles) : false))) {
         // insert article
         /** @var Item $itemObj */
         $itemObj = $helper->getHandler('Item')

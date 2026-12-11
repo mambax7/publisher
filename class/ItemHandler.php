@@ -13,8 +13,8 @@ namespace XoopsModules\Publisher;
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
@@ -33,11 +33,11 @@ require_once \dirname(__DIR__) . '/include/common.php';
  */
 class ItemHandler extends \XoopsPersistableObjectHandler
 {
-    private const TABLE      = 'publisher_items';
-    private const ENTITY     = Item::class;
-    private const ENTITYNAME = 'Item';
-    private const KEYNAME    = 'itemid';
-    private const IDENTIFIER = 'title';
+    private const string TABLE      = 'publisher_items';
+    private const string ENTITY     = Item::class;
+    private const string ENTITYNAME = 'Item';
+    private const string KEYNAME    = 'itemid';
+    private const string IDENTIFIER = 'title';
     /**
      * @var Helper
      */
@@ -58,6 +58,7 @@ class ItemHandler extends \XoopsPersistableObjectHandler
      *
      * @return \XoopsObject
      */
+    #[\Override]
     public function create($isNew = true)
     {
         /** @var Item $obj */
@@ -73,11 +74,12 @@ class ItemHandler extends \XoopsPersistableObjectHandler
     /**
      * retrieve an item
      *
-     * @param null|int   $id itemid of the user
+     * @param int|null   $id itemid of the user
      *
      * @param array|null $fields
      * @return mixed reference to the <a href='psi_element://Item'>Item</a> object, FALSE if failed
      */
+    #[\Override]
     public function get($id = null, $fields = null)
     {
         $obj = parent::get($id);
@@ -97,6 +99,7 @@ class ItemHandler extends \XoopsPersistableObjectHandler
      *
      * @return bool FALSE if failed, TRUE if already present and unchanged or successful
      */
+    #[\Override]
     public function insert(\XoopsObject $item, $force = false)  //insert(&$item, $force = false)
     {
         if (!$item->meta_keywords() || !$item->meta_description() || !$item->short_url()) {
@@ -135,6 +138,7 @@ class ItemHandler extends \XoopsPersistableObjectHandler
      *
      * @return bool FALSE if failed.
      */
+    #[\Override]
     public function delete(\XoopsObject $item, $force = false)
     {
         // Deleting the files
@@ -194,11 +198,14 @@ class ItemHandler extends \XoopsPersistableObjectHandler
             $sql .= $sql .= ' WHERE ' . $this->notNullFieldClause($notNullFields);
         }
         $result = $this->db->query($sql, $limit, $start);
+        if (!$GLOBALS['xoopsDB']->isResultSet($result) || !($result instanceof \mysqli_result)) {
+            return $ret;
+        }
         if (!$result || 0 === $GLOBALS['xoopsDB']->getRowsNum($result)) {
             return $ret;
         }
         $theObjects = [];
-        while (false !== ($myrow = $this->db->fetchArray($result))) {
+        while (false !== ($myrow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
             //            $item = new Item();
             $item = $this->create();
             $item->assignVars($myrow);
@@ -227,6 +234,7 @@ class ItemHandler extends \XoopsPersistableObjectHandler
      *
      * @return int count of items
      */
+    #[\Override]
     public function getCount(?\CriteriaElement $criteria = null, $notNullFields = null)
     {
         //        $notNullFields = $notNullFields ?? null;
@@ -248,8 +256,7 @@ class ItemHandler extends \XoopsPersistableObjectHandler
         if (!$result) {
             return 0;
         }
-        [$count] = $this->db->fetchRow($result);
-
+        [$count] = \is_array($_xfRow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchRow($result) : false)) ? $_xfRow : [null];
         return $count;
     }
 
@@ -257,7 +264,7 @@ class ItemHandler extends \XoopsPersistableObjectHandler
      * @param int                 $categoryid
      * @param string|array        $status
      * @param string|null         $notNullFields
-     * @param null|\CriteriaCompo $criteriaPermissions
+     * @param \CriteriaCompo|null $criteriaPermissions
      * @return \CriteriaCompo
      */
     private function getItemsCriteria($categoryid = -1, $status = '', $notNullFields = null, $criteriaPermissions = null)
@@ -285,10 +292,10 @@ class ItemHandler extends \XoopsPersistableObjectHandler
         $criteriaStatus = new \CriteriaCompo();
         if (!empty($status) && \is_array($status)) {
             foreach ($status as $v) {
-                $criteriaStatus->add(new \Criteria('status', $v), 'OR');
+                $criteriaStatus->add(new \Criteria('status', $v));
             }
         } elseif (!empty($status) && -1 !== $status) {
-            $criteriaStatus->add(new \Criteria('status', $status), 'OR');
+            $criteriaStatus->add(new \Criteria('status', $status));
         }
 
         $criteria = new \CriteriaCompo();
@@ -324,8 +331,8 @@ class ItemHandler extends \XoopsPersistableObjectHandler
             $categoriesGranted = $this->helper->getHandler('Permission')
                                               ->getGrantedItems('category_read');
             if (!empty($categoriesGranted)) {
-                $grantedCategories = new \Criteria('categoryid', '(' . \implode(',', $categoriesGranted) . ')', 'IN');
-                $criteriaPermissions->add($grantedCategories, 'AND');
+                $grantedCategories = new \Criteria('categoryid', \array_map('intval', $categoriesGranted), 'IN');
+                $criteriaPermissions->add($grantedCategories);
             } else {
                 return 0;
             }
@@ -362,7 +369,7 @@ class ItemHandler extends \XoopsPersistableObjectHandler
         if ($excludeExpired) {
             // by default expired items are excluded from list of published items
             $criteriaExpire = new \CriteriaCompo();
-            $criteriaExpire->add(new \Criteria('dateexpire', '0'), 'OR');
+            $criteriaExpire->add(new \Criteria('dateexpire', '0'));
             $criteriaExpire->add(new \Criteria('dateexpire', \time(), '>='), 'OR');
             $otherCriteria->add($criteriaExpire);
         }
@@ -491,7 +498,7 @@ class ItemHandler extends \XoopsPersistableObjectHandler
      * @param string              $order
      * @param string|null         $notNullFields
      * @param bool                $asObject
-     * @param null|\CriteriaCompo $otherCriteria
+     * @param \CriteriaCompo|null $otherCriteria
      * @param bool|string         $idKey
      * @return array
      * @internal param bool $asObject
@@ -506,8 +513,8 @@ class ItemHandler extends \XoopsPersistableObjectHandler
             $categoriesGranted = $this->helper->getHandler('Permission')
                                               ->getGrantedItems('category_read');
             if (!empty($categoriesGranted)) {
-                $grantedCategories = new \Criteria('categoryid', '(' . \implode(',', $categoriesGranted) . ')', 'IN');
-                $criteriaPermissions->add($grantedCategories, 'AND');
+                $grantedCategories = new \Criteria('categoryid', \array_map('intval', $categoriesGranted), 'IN');
+                $criteriaPermissions->add($grantedCategories);
             } else {
                 return [];
             }
@@ -546,7 +553,7 @@ class ItemHandler extends \XoopsPersistableObjectHandler
         $criteria->setStart($start);
         $criteria->setSort($sort);
         $criteria->order = $order; // patch for XOOPS <= 2.5.10 does not set order correctly using setOrder() method
-        $ret             = &$this->getObjects($criteria, $idKey, true);
+        $ret = $this->getObjects($criteria, $idKey, true);
 
         return $ret;
     }
@@ -588,10 +595,11 @@ class ItemHandler extends \XoopsPersistableObjectHandler
      * @param bool                  $asObject
      * @return bool FALSE if deletion failed
      */
+    #[\Override]
     public function deleteAll(?\CriteriaElement $criteria = null, $force = true, $asObject = false) //deleteAll($criteria = null)
     {
         //todo resource consuming, use get list instead?
-        $items = &$this->getObjects($criteria);
+        $items = $this->getObjects($criteria);
         foreach ($items as $item) {
             $this->delete($item);
         }
@@ -607,7 +615,7 @@ class ItemHandler extends \XoopsPersistableObjectHandler
     public function updateCounter($itemId)
     {
         $sql = 'UPDATE ' . $this->db->prefix($this->helper->getDirname() . '_items') . ' SET counter=counter+1 WHERE itemid = ' . $itemId;
-        if ($this->db->queryF($sql)) {
+        if ($this->db->exec($sql)) {
             return true;
         }
 
@@ -656,7 +664,7 @@ class ItemHandler extends \XoopsPersistableObjectHandler
         $ret              = [];
         $criteriaKeywords = $criteriaPermissions = $criteriaUser = null;
         /** @var \XoopsGroupPermHandler $grouppermHandler */
-        $grouppermHandler = \xoops_getHandler('groupperm');
+        $grouppermHandler = xoops_getHandler('groupperm');
         $groups           = \is_object($GLOBALS['xoopsUser']) ? $GLOBALS['xoopsUser']->getGroups() : XOOPS_GROUP_ANONYMOUS;
         $searchin         = empty($searchin) ? ['title', 'body', 'summary'] : (\is_array($searchin) ? $searchin : [$searchin]);
         if (\in_array('all', $searchin, true) || 0 === \count($searchin)) {
@@ -669,10 +677,10 @@ class ItemHandler extends \XoopsPersistableObjectHandler
         if ($userid && \is_array($userid)) {
             $userid       = \array_map('\intval', $userid);
             $criteriaUser = new \CriteriaCompo();
-            $criteriaUser->add(new \Criteria('uid', '(' . \implode(',', $userid) . ')', 'IN'), 'OR');
+            $criteriaUser->add(new \Criteria('uid', $userid, 'IN'));
         } elseif (\is_numeric($userid) && $userid > 0) {
             $criteriaUser = new \CriteriaCompo();
-            $criteriaUser->add(new \Criteria('uid', $userid), 'OR');
+            $criteriaUser->add(new \Criteria('uid', $userid));
         }
 
         //        if (is_array($queryArray)) {
@@ -683,7 +691,7 @@ class ItemHandler extends \XoopsPersistableObjectHandler
             foreach ($queryArray as $iValue) {
                 $criteriaKeyword = new \CriteriaCompo();
                 foreach ($searchin as $searchField) {
-                    $criteriaKeyword->add(new \Criteria($searchField, '%' . $iValue . '%', 'LIKE'), 'OR');
+                    $criteriaKeyword->add(new \Criteria($searchField, '%' . $iValue . '%', 'LIKE'));
                 }
                 /*
                 if (in_array('title', $searchin)) {
@@ -702,7 +710,7 @@ class ItemHandler extends \XoopsPersistableObjectHandler
                     $criteriaKeyword->add(new \Criteria('meta_keywords', '%' . $iValue . '%', 'LIKE'), 'OR');
                 }
                 */
-                $criteriaKeywords->add($criteriaKeyword, $andor);
+                $criteriaKeywords->add($criteriaKeyword);
                 unset($criteriaKeyword);
             }
         }
@@ -717,27 +725,27 @@ class ItemHandler extends \XoopsPersistableObjectHandler
             if (0 === \count($categoriesGranted)) {
                 return $ret;
             }
-            $grantedCategories = new \Criteria('categoryid', '(' . \implode(',', $categoriesGranted) . ')', 'IN');
-            $criteriaPermissions->add($grantedCategories, 'AND');
+            $grantedCategories = new \Criteria('categoryid', \array_map('intval', $categoriesGranted), 'IN');
+            $criteriaPermissions->add($grantedCategories);
         } elseif (\count($categories) > 0) {
             $criteriaPermissions = new \CriteriaCompo();
-            $grantedCategories   = new \Criteria('categoryid', '(' . \implode(',', $categories) . ')', 'IN');
-            $criteriaPermissions->add($grantedCategories, 'AND');
+            $grantedCategories   = new \Criteria('categoryid', \array_map('intval', $categories), 'IN');
+            $criteriaPermissions->add($grantedCategories);
         }
         $criteriaItemsStatus = new \CriteriaCompo();
         $criteriaItemsStatus->add(new \Criteria('status', Constants::PUBLISHER_STATUS_PUBLISHED));
         $criteria = new \CriteriaCompo();
         if (null !== $criteriaUser) {
-            $criteria->add($criteriaUser, 'AND');
+            $criteria->add($criteriaUser);
         }
         if (null !== $criteriaKeywords) {
-            $criteria->add($criteriaKeywords, 'AND');
+            $criteria->add($criteriaKeywords);
         }
         if (null !== $criteriaPermissions) {
             $criteria->add($criteriaPermissions);
         }
         if (null !== $criteriaItemsStatus) {
-            $criteria->add($criteriaItemsStatus, 'AND');
+            $criteria->add($criteriaItemsStatus);
         }
         $criteria->setLimit($limit);
         $criteria->setStart($offset);
@@ -750,7 +758,7 @@ class ItemHandler extends \XoopsPersistableObjectHandler
             $order = 'DESC';
         }
         $criteria->order = $order; // patch for XOOPS <= 2.5.10, does not set order correctly using setOrder() method
-        $ret             = &$this->getObjects($criteria);
+        $ret = $this->getObjects($criteria);
 
         return $ret;
     }
@@ -778,7 +786,7 @@ class ItemHandler extends \XoopsPersistableObjectHandler
 
         $sql = "SELECT categoryid, MAX(datesub) as date FROM " . $this->db->prefix($this->helper->getDirname() . '_items') . " WHERE status IN (" . implode(',', $status) . ") GROUP BY categoryid";
         $result = $this->db->query($sql);
-        while (false !== ($row = $this->db->fetchArray($result))) {
+        while (false !== ($row = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
             $cat[$row['categoryid']] = $row['date'];
         }
         if (count($cat) == 0) return $ret;
@@ -792,7 +800,7 @@ class ItemHandler extends \XoopsPersistableObjectHandler
         }
         $sql .= " " . $criteriaBig->renderWhere();
         $result = $this->db->query($sql);
-        while (false !== ($row = $this->db->fetchArray($result))) {
+        while (false !== ($row = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
 //            $item = new Item();
             $item = static::create();
             $item->assignVars($row);
@@ -807,7 +815,7 @@ class ItemHandler extends \XoopsPersistableObjectHandler
         $sql    .= ' GROUP BY categoryid)mo';
         $sql    .= ' JOIN ' . $this->db->prefix($this->helper->getDirname() . '_items') . ' mi ON mi.datesub = mo.date';
         $result = $this->db->query($sql);
-        while (false !== ($row = $this->db->fetchArray($result))) {
+        while (false !== ($row = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
             // $item = new Item();
             $item = $this->create();
             $item->assignVars($row);
@@ -867,14 +875,14 @@ class ItemHandler extends \XoopsPersistableObjectHandler
             return $ret;
         }
         if (!$inSubCat) {
-            while (false !== ($row = $this->db->fetchArray($result))) {
+            while (false !== ($row = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
                 $catsCount[$row['categoryid']] = $row['count'];
             }
 
             return $catsCount;
         }
-        //        while (false !== ($row = $this->db->fetchArray($result))) {
-        while (false !== ($row = $this->db->fetchArray($result))) {
+        //        while (false !== ($row = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
+        while (false !== ($row = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
             $catsCount[$row['parentid']][$row['categoryid']] = $row['count'];
         }
         //        $resultCatCounts = [];

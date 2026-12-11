@@ -10,8 +10,8 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
@@ -255,7 +255,7 @@ if (null !== $filesObj) {
 
         if ('application/x-shockwave-flash' === $fileObj->mimetype()) {
             $file['content'] = $fileObj->displayFlash();
-            if (mb_strpos($item['maintext'], '[flash-' . $fileObj->getVar('fileid') . ']')) {
+            if (mb_strpos((string) $item['maintext'], '[flash-' . $fileObj->getVar('fileid') . ']')) {
                 $item['maintext'] = str_replace('[flash-' . $fileObj->getVar('fileid') . ']', $file['content'], $item['maintext']);
             } else {
                 $embededFiles[] = $file;

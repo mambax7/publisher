@@ -1,8 +1,11 @@
 <?php declare(strict_types=1);
 
-use XoopsModules\Publisher\Constants;
-use XoopsModules\Publisher\Helper;
-use XoopsModules\Publisher\TrelloManagement;
+use Xmf\Request;
+use XoopsModules\Publisher\{
+    Constants,
+    Helper,
+    TrelloManagement
+};
 
 /** @var Admin $adminObject */
 $GLOBALS['xoopsOption']['template_main'] = 'publisher_trello.tpl';

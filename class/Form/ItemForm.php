@@ -15,19 +15,23 @@ namespace XoopsModules\Publisher\Form;
 /**
  *  Publisher form class
  *
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  */
 
 use Xmf\Request;
-use XoopsModules\Publisher\Common\Configurator;
-use XoopsModules\Publisher\Constants;
-use XoopsModules\Publisher\FormDateTime;
-use XoopsModules\Publisher\Helper;
-use XoopsModules\Publisher\Item;
-use XoopsModules\Publisher\Utility;
+use XoopsModules\Publisher\{
+    Constants,
+    Common\Configurator,
+    Form,
+    FormDateTime,
+    Helper,
+    Item,
+    Utility
+};
+use XoopsModules\Tag\FormTag;
 
 require_once \dirname(__DIR__, 2) . '/include/common.php';
 
@@ -319,7 +323,7 @@ class ItemForm extends ThemeTabForm
             $result        = $obj->db->query($sql);
             $usersArray     = [];
             $usersArray[0] = $GLOBALS['xoopsConfig']['anonymous'];
-            while (($myrow = $obj->db->fetchArray($result)) !== false) {
+            while (($myrow = (($obj->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $obj->db->fetchArray($result) : false)) !== false) {
                 $usersArray[$myrow['uid']] = $myrow['uname'];
             }
             $uidSelect->addOptionArray($usersArray);
@@ -418,7 +422,7 @@ class ItemForm extends ThemeTabForm
             }
 
             /** @var \XoopsImagecategoryHandler $imgcatHandler */
-            $imgcatHandler = \xoops_getHandler('imagecategory');
+            $imgcatHandler = xoops_getHandler('imagecategory');
             if (\method_exists($imgcatHandler, 'getListByPermission')) {
                 $catlist = $imgcatHandler->getListByPermission($group, 'imgcat_read', 1);
             } else {
@@ -436,8 +440,8 @@ class ItemForm extends ThemeTabForm
             $imageObjs = [];
             if (!empty($catids)) {
                 /** @var \XoopsImageHandler $imageHandler */
-                $imageHandler = \xoops_getHandler('image');
-                $criteria     = new \CriteriaCompo(new \Criteria('imgcat_id', '(' . \implode(',', $catids) . ')', 'IN'));
+                $imageHandler = xoops_getHandler('image');
+                $criteria     = new \CriteriaCompo(new \Criteria('imgcat_id', \array_map('intval', $catids), 'IN'));
                 $criteria->add(new \Criteria('image_display', 1));
                 $criteria->setSort('image_nicename');
                 $criteria->order = 'ASC'; // patch for XOOPS <= 2.5.10, does not set order correctly using setOrder() method
@@ -502,7 +506,7 @@ $publisher(document).ready(function () {
             // enable upload button
             this.enable();
             // add file to the list
-            var result = eval(response);
+            var result = JSON.parse(response);
             if ("success" == result[0]) {
                  $publisher("#image_item").append("<option value=\'" + result[1] + "\' selected=\'selected\'>" + result[2] + "</option>");
                  publisher_updateSelectOption(\'image_item\', \'image_featured\');

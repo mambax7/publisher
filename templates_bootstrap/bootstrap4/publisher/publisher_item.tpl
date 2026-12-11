@@ -5,27 +5,27 @@
             <{$item.titlelink}>
             <{if $display_itemcategory|default:false}>
             <span style="font-size: 11px; padding: 0; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                    <span class="fa fa-tag"></span>&nbsp;<{$item.category}>
+                    <span class="fa-solid fa-tag"></span>&nbsp;<{$item.category}>
                 </span>
             <{/if}>
             <{if $display_who_link|default:false}>
             <span style="font-size: 11px; padding: 0 0 0 16px; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                    <span class="fa fa-user"></span>&nbsp;<{$item.who}>
+                    <span class="fa-solid fa-user"></span>&nbsp;<{$item.who}>
                 </span>
             <{/if}>
             <{if $display_when_link|default:false}>
             <span style="font-size: 11px; padding: 0 0 0 16px; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                    <span class="fa fa-calendar"></span>&nbsp;<{$item.when}>
+                    <span class="fa-solid fa-calendar"></span>&nbsp;<{$item.when}>
                 </span>
             <{/if}>
             <{if $display_comment_link|default:false && $item.cancomment|default:false && $item.comments|default:0 != -1}>
             <span style="font-size: 11px; padding: 0 0 0 16px; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                    <span class="fa fa-comment"></span>&nbsp;<{$item.comments}>
+                    <span class="fa-solid fa-comment"></span>&nbsp;<{$item.comments}>
                 </span>
             <{/if}>
             <{if $display_hits_link|default:false}>
             <span style="font-size: 11px; padding: 0 0 0 16px; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                    <span class="fa fa-check-circle-o"></span>&nbsp;<{$item.counter}> <{$smarty.const._MD_PUBLISHER_READS}>
+                    <span class="fa-solid fa-circle-check"></span>&nbsp;<{$item.counter}> <{$smarty.const._MD_PUBLISHER_READS}>
                 </span>
             <{/if}>
         </h2>
@@ -224,17 +224,17 @@
                     <{/if}>
                      <{if $display_category|default:0 == 1}>
                        <span style="font-size: 11px; padding: 0; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                       <span class="fa fa-tag"></span>&nbsp;<{$item.category}>
+                       <span class="fa-solid fa-tag"></span>&nbsp;<{$item.category}>
                        </span>
                     <{/if}>
                     <{if $show_poster|default:0 == 1}>
                        <span style="font-size: 11px; padding: 0 0 0 16px; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                       &nbsp;&nbsp;<span class="fa fa-user"></span>&nbsp;<{$item.who}>
+                       &nbsp;&nbsp;<span class="fa-solid fa-user"></span>&nbsp;<{$item.who}>
                        </span>
                     <{/if}>
                     <{if $show_commentlink|default:0 == 1 && $item.cancomment|default:false && $item.comments|default:0 != -1}>
                     <span style="font-size: 11px; padding: 0 0 0 16px; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                    &nbsp;&nbsp;<span class="fa fa-comment"></span>&nbsp;<{$item.comments}>
+                    &nbsp;&nbsp;<span class="fa-solid fa-comment"></span>&nbsp;<{$item.comments}>
                     </span>
                     <{/if}>
                 </td>

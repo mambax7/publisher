@@ -13,8 +13,8 @@ namespace XoopsModules\Publisher;
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @author          trabis <lusopoemas@gmail.com>
  * @author          Aidan Lister <aidan@php.net>
  * @link            https://aidanlister.com/2004/04/highlighting-a-search-string-in-html-text/
@@ -121,7 +121,7 @@ class Highlighter
         }
         $needle = (array)$needle;
         foreach ($needle as $needleS) {
-            $needleS = preg_quote($needleS, '/');
+            $needleS = preg_quote((string) $needleS, '/');
             // Escape needle with optional whole word check
             if ($this->wholeWords) {
                 $needleS = '\b' . $needleS . '\b';
@@ -129,10 +129,10 @@ class Highlighter
             // Strip links
             if ($this->stripLinks) {
                 $slRegex = \sprintf($slPattern, $needleS);
-                $text    = \preg_replace($slRegex, '\1', $text);
+                $text    = \preg_replace($slRegex, '\1', (string) $text);
             }
             $regex = \sprintf($pattern, $needleS);
-            $text  = \preg_replace($regex, $this->replacementString, $text);
+            $text  = \preg_replace($regex, $this->replacementString, (string) $text);
         }
 
         return $text;

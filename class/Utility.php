@@ -15,8 +15,8 @@ namespace XoopsModules\Publisher;
 /**
  * PublisherUtil Class
  *
- * @copyright   XOOPS Project (https://xoops.org)
- * @license     GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright   2000-2026 XOOPS Project (https://xoops.org)
+ * @license     https://www.fsf.org/copyleft/gpl.html GNU public license
  * @author      XOOPS Development Team
  * @since       1.03
  */
@@ -34,6 +34,7 @@ class Utility extends Common\SysUtility
      *
      * @param string $folder The full path of the directory to check
      */
+    #[\Override]
     public static function createFolder($folder): void
     {
         try {
@@ -53,6 +54,7 @@ class Utility extends Common\SysUtility
      * @param $folder
      * @return bool
      */
+    #[\Override]
     public static function copyFile(string $file, string $folder): bool
     {
         return \copy($file, $folder);
@@ -72,6 +74,7 @@ class Utility extends Common\SysUtility
      * @param $src
      * @param $dst
      */
+    #[\Override]
     public static function recurseCopy($src, $dst): void
     {
         $dir = \opendir($src);
@@ -175,8 +178,8 @@ class Utility extends Common\SysUtility
 
         $description = $categoryObj->description;
         if (!XOOPS_USE_MULTIBYTES && !empty($description)) {
-            if (\mb_strlen($description) >= 100) {
-                $description = \mb_substr($description, 0, 100 - 1) . '...';
+            if (\mb_strlen((string) $description) >= 100) {
+                $description = \mb_substr((string) $description, 0, 100 - 1) . '...';
             }
         }
         $modify = "<a href='category.php?op=mod&amp;categoryid=" . $categoryObj->categoryid() . '&amp;parentid=' . $categoryObj->parentid() . "'>" . $icons['edit'] . '</a>';
@@ -531,9 +534,7 @@ class Utility extends Common\SysUtility
 
         \preg_replace_callback(
             '/&#(\d+);/',
-            static function ($matches) {
-                return \chr((int)($matches[1]));
-            },
+            static fn($matches) => \chr((int)($matches[1])),
             $document
         );
 
@@ -796,10 +797,10 @@ class Utility extends Common\SysUtility
     /**
      * Saves permissions for the selected category
      *
-     * @param null|array $groups     : group with granted permission
+     * @param array|null $groups     : group with granted permission
      * @param int        $categoryid : categoryid on which we are setting permissions
      * @param string     $permName   : name of the permission
-     * @return bool : TRUE if the no errors occured
+     * @return bool : TRUE if the no errors occurred
      */
     public static function saveCategoryPermissions($groups, $categoryid, $permName)
     {
@@ -810,7 +811,7 @@ class Utility extends Common\SysUtility
         $moduleId = $helper->getModule()
                            ->getVar('mid');
         /** @var \XoopsGroupPermHandler $grouppermHandler */
-        $grouppermHandler = \xoops_getHandler('groupperm');
+        $grouppermHandler = xoops_getHandler('groupperm');
         // First, if the permissions are already there, delete them
         $grouppermHandler->deleteByModule($moduleId, $permName, $categoryid);
 
@@ -886,7 +887,7 @@ class Utility extends Common\SysUtility
             $time = \time() + 3600 * 24 * 365;
         }
         //        setcookie($name, $value, $time, '/');
-        setcookie($name, $value, $time, '/', \ini_get('session.cookie_domain'), (bool)\ini_get('session.cookie_secure'), (bool)\ini_get('session.cookie_httponly'));
+        setcookie($name, $value, ['expires' => $time, 'path' => '/', 'domain' => \ini_get('session.cookie_domain'), 'secure' => (bool)\ini_get('session.cookie_secure'), 'httponly' => (bool)\ini_get('session.cookie_httponly')]);
     }
 
     /**
@@ -944,7 +945,7 @@ class Utility extends Common\SysUtility
     }
 
     /**
-     * @param null|Category $categoryObj
+     * @param Category|null $categoryObj
      * @param int|array     $selectedId
      * @param int           $level
      * @param string        $ret
@@ -1068,10 +1069,10 @@ class Utility extends Common\SysUtility
             foreach ($errArray as $key => $error) {
                 if (\is_array($error)) {
                     foreach ($error as $err) {
-                        echo '<li><a href="#' . $key . '" onclick="var e = xoopsGetElementById(\'' . $key . '\'); e.focus();">' . \htmlspecialchars($err, \ENT_QUOTES | \ENT_HTML5) . '</a></li>';
+                        echo '<li><a href="#' . $key . '" onclick="var e = xoopsGetElementById(\'' . $key . '\'); e.focus();">' . \htmlspecialchars((string) $err, \ENT_QUOTES | \ENT_HTML5) . '</a></li>';
                     }
                 } else {
-                    echo '<li><a href="#' . $key . '" onclick="var e = xoopsGetElementById(\'' . $key . '\'); e.focus();">' . \htmlspecialchars($error, \ENT_QUOTES | \ENT_HTML5) . '</a></li>';
+                    echo '<li><a href="#' . $key . '" onclick="var e = xoopsGetElementById(\'' . $key . '\'); e.focus();">' . \htmlspecialchars((string) $error, \ENT_QUOTES | \ENT_HTML5) . '</a></li>';
                 }
             }
             echo '</ul></div><br>';
@@ -1224,25 +1225,21 @@ class Utility extends Common\SysUtility
      *           appending the $etc string or inserting $etc into the middle.
      *           Makes sure no tags are left half-open or half-closed
      *           (e.g. "Banana in a <a...")
-     * @param mixed $string
-     * @param mixed $length
-     * @param mixed $etc
-     * @param mixed $breakWords
      * @return string
      * @author   Monte Ohrt <monte at ohrt dot com>, modified by Amos Robinson
      *           <amos dot robinson at gmail dot com>
      */
-    public static function truncateTagSafe($string, $length = 80, $etc = '...', $breakWords = false)
+    public static function truncateTagSafe(mixed $string, mixed $length = 80, mixed $etc = '...', mixed $breakWords = false)
     {
         if (0 == $length) {
             return '';
         }
 
-        if (\mb_strlen($string) > $length) {
-            $length -= \mb_strlen($etc);
+        if (\mb_strlen((string) $string) > $length) {
+            $length -= \mb_strlen((string) $etc);
             if (!$breakWords) {
-                $string = \preg_replace('/\s+?(\S+)?$/', '', \mb_substr($string, 0, $length + 1));
-                $string = \preg_replace('/<[^>]*$/', '', $string);
+                $string = \preg_replace('/\s+?(\S+)?$/', '', \mb_substr((string) $string, 0, $length + 1));
+                $string = \preg_replace('/<[^>]*$/', '', (string) $string);
                 $string = static::closeTags($string);
             }
 
@@ -1428,19 +1425,21 @@ class Utility extends Common\SysUtility
     public static function convertCharset($item)
     {
         if (_CHARSET !== 'windows-1256') {
-            return \utf8_encode($item);
+            return \mb_convert_encoding($item, 'UTF-8');
         }
 
-        if (false !== ($unserialize = \unserialize($item))) {
+        if (\is_string($item) && \str_starts_with($item, 'a:')) {
+            $unserialize = \unserialize($item, ['allowed_classes' => false]);
+            $unserialize = \is_array($unserialize) ? $unserialize : [];
             foreach ($unserialize as $key => $value) {
-                $unserialize[$key] = @\iconv('windows-1256', 'UTF-8', $value);
+                $unserialize[$key] = @\iconv('windows-1256', 'UTF-8', (string) $value);
             }
             $serialize = \serialize($unserialize);
 
             return $serialize;
         }
 
-        return @\iconv('windows-1256', 'UTF-8', $item);
+        return @\iconv('windows-1256', 'UTF-8', (string) $item);
     }
 
     /**

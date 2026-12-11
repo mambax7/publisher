@@ -11,7 +11,7 @@
                             <h4 class="publisher-title">
                                 <a href="<{$item.itemurl}>" title="<{$item.item_cleantitle}>"><{$item.item_title}></a>
                             </h4><{if $block.display_datemainitem == '1'}><span style="font-size: 11px; padding: 0 0 0 16px; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                     <span class="fa fa-calendar"></span>&nbsp;<{$item.date}></span>
+                     <span class="fa-solid fa-calendar"></span>&nbsp;<{$item.date}></span>
                 <{/if}>
 
                             <p>
@@ -49,7 +49,7 @@
                     <h3 class="publisher-title">
                         <a href="<{$item.itemurl}>" title="<{$item.item_title}>"><{$item.item_title}></a>
                     </h3><{if $block.display_datemainitem == '1'}><span style="font-size: 11px; padding: 0 0 0 16px; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                    <span class="fa fa-calendar"></span>&nbsp;<{$item.date}>
+                    <span class="fa-solid fa-calendar"></span>&nbsp;<{$item.date}>
                 </span><{/if}>
 
                     <div style="float:right; width:60%;">

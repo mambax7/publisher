@@ -42,7 +42,7 @@
                 <{if $displaycomment|default:false && $item.cancomment|default:false && $item.comment|default:0 != -1}>
                 <br>
                 <span style="font-size: 11px; padding: 0 0 0 16px; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                &nbsp;&nbsp;<span class="fa fa-comment"></span>&nbsp;<{$item.comment}>
+                &nbsp;&nbsp;<span class="fa-solid fa-comment"></span>&nbsp;<{$item.comment}>
                 </span>
                 <{/if}>
                 </td>

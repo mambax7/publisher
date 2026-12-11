@@ -13,15 +13,17 @@ namespace XoopsModules\Publisher;
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
  */
 
 use Xmf\Request;
-
+use XoopsModules\Publisher\{
+    Form
+};
 /** @var \XoopsMemberHandler $memberHandler */
 /** @var \XoopsImageHandler $imageHandler */
 require_once \dirname(__DIR__) . '/include/common.php';
@@ -131,7 +133,7 @@ class Item extends \XoopsObject
         $ret = $this->getVar('title', $format);
         if (0 != $maxLength) {
             if (!XOOPS_USE_MULTIBYTES) {
-                if (\mb_strlen($ret) >= $maxLength) {
+                if (\mb_strlen((string) $ret) >= $maxLength) {
                     $ret = Utility::substr($ret, 0, $maxLength);
                 }
             }
@@ -151,7 +153,7 @@ class Item extends \XoopsObject
         $ret = $this->getVar('subtitle', $format);
         if (0 != $maxLength) {
             if (!XOOPS_USE_MULTIBYTES) {
-                if (\mb_strlen($ret) >= $maxLength) {
+                if (\mb_strlen((string) $ret) >= $maxLength) {
                     $ret = Utility::substr($ret, 0, $maxLength);
                 }
             }
@@ -171,11 +173,11 @@ class Item extends \XoopsObject
     {
         $ret = $this->getVar('summary', $format);
         if (!empty($stripTags)) {
-            $ret = \strip_tags($ret, $stripTags);
+            $ret = \strip_tags((string) $ret, $stripTags);
         }
         if (0 != $maxLength) {
             if (!XOOPS_USE_MULTIBYTES) {
-                if (\mb_strlen($ret) >= $maxLength) {
+                if (\mb_strlen((string) $ret) >= $maxLength) {
                     //$ret = Utility::substr($ret , 0, $maxLength);
                     //                    $ret = Utility::truncateTagSafe($ret, $maxLength, $etc = '...', $breakWords = false);
                     $ret = Utility::truncateHtml($ret, $maxLength, $etc = '...', $breakWords = false);
@@ -249,17 +251,17 @@ class Item extends \XoopsObject
     public function getBody($maxLength = 0, $format = 'S', $stripTags = '')
     {
         $ret     = $this->getVar('body', $format);
-        $wrapPos = \mb_strpos($ret, self::PAGEWRAP);
+        $wrapPos = \mb_strpos((string) $ret, self::PAGEWRAP);
         if (!(false === $wrapPos)) {
             $wrapPages      = [];
             $wrapCodeLength = \mb_strlen(self::PAGEWRAP);
             while (!(false === $wrapPos)) {
-                $endWrapPos = \mb_strpos($ret, ']', $wrapPos);
+                $endWrapPos = \mb_strpos((string) $ret, ']', $wrapPos);
                 if ($endWrapPos) {
-                    $wrapPagename = \mb_substr($ret, $wrapPos + $wrapCodeLength, $endWrapPos - $wrapCodeLength - $wrapPos);
+                    $wrapPagename = \mb_substr((string) $ret, $wrapPos + $wrapCodeLength, $endWrapPos - $wrapCodeLength - $wrapPos);
                     $wrapPages[]  = $wrapPagename;
                 }
-                $wrapPos = \mb_strpos($ret, self::PAGEWRAP, $endWrapPos - 1);
+                $wrapPos = \mb_strpos((string) $ret, self::PAGEWRAP, $endWrapPos - 1);
             }
             foreach ($wrapPages as $page) {
                 $wrapPageContent = $this->wrapPage($page);
@@ -273,11 +275,11 @@ class Item extends \XoopsObject
             }
         }
         if (!empty($stripTags)) {
-            $ret = \strip_tags($ret, $stripTags);
+            $ret = \strip_tags((string) $ret, $stripTags);
         }
         if (0 != $maxLength) {
             if (!XOOPS_USE_MULTIBYTES) {
-                if (\mb_strlen($ret) >= $maxLength) {
+                if (\mb_strlen((string) $ret) >= $maxLength) {
                     //$ret = Utility::substr($ret , 0, $maxLength);
                     $ret = Utility::truncateHtml($ret, $maxLength, $etc = '...', $breakWords = false);
                 }
@@ -346,7 +348,7 @@ class Item extends \XoopsObject
     {
         $ret = 'blank.gif';
         /** @var \XoopsMemberHandler $memberHandler */
-        $memberHandler = \xoops_getHandler('member');
+        $memberHandler = xoops_getHandler('member');
         $thisUser      = $memberHandler->getUser($this->uid());
         if (\is_object($thisUser)) {
             $ret = $thisUser->getVar('user_avatar');
@@ -392,9 +394,9 @@ class Item extends \XoopsObject
         }
         if ($isNew && Constants::PUBLISHER_STATUS_PUBLISHED == $this->getVar('status')) {
             // Increment user posts
-            $userHandler = \xoops_getHandler('user');
+            $userHandler = xoops_getHandler('user');
             /** @var \XoopsMemberHandler $memberHandler */
-            $memberHandler = \xoops_getHandler('member');
+            $memberHandler = xoops_getHandler('member');
             /** @var \XoopsUser $poster */
             $poster = $userHandler->get($this->uid());
             if (\is_object($poster) && !$poster->isNew()) {
@@ -507,7 +509,7 @@ class Item extends \XoopsObject
     {
         $pdfButton = '';
         // PDF button
-        if (\is_file(XOOPS_ROOT_PATH . '/class/libraries/vendor/tecnickcom/tcpdf/tcpdf.php')) {
+        if (\is_file(XOOPS_ROOT_PATH . '/class/libraries/vendor/tecnickcom/tcpdf/tcpdf.php') || \is_file(XOOPS_TRUST_PATH . '/vendor/tecnickcom/tcpdf/tcpdf.php')) {
             $pdfButton .= "<a href='" . PUBLISHER_URL . '/makepdf.php?itemid=' . $this->itemid() . "' rel='nofollow' target='_blank'>" . $icons['pdf'] . '</a>&nbsp;';
             $pdfButton .= ' ';
         }
@@ -545,7 +547,7 @@ class Item extends \XoopsObject
     public function sendNotifications($notifications = []): void
     {
         /** @var \XoopsNotificationHandler $notificationHandler */
-        $notificationHandler = \xoops_getHandler('notification');
+        $notificationHandler = xoops_getHandler('notification');
         $tags                = [];
 
         $tags['MODULE_NAME']   = $this->helper->getModule()
@@ -590,7 +592,7 @@ class Item extends \XoopsObject
      */
     public function setDefaultPermissions(): void
     {
-        $memberHandler = \xoops_getHandler('member');
+        $memberHandler = xoops_getHandler('member');
         $groups        = $memberHandler->getGroupList();
         $groupIds      = \count($groups) > 0 ? \array_keys($groups) : [];
         /*
@@ -690,7 +692,7 @@ class Item extends \XoopsObject
     }
 
     /**
-     * @param null|string $body
+     * @param string|null $body
      *
      * @return string
      */
@@ -707,7 +709,7 @@ class Item extends \XoopsObject
 
     /**
      * @param int         $itemPageId
-     * @param null|string $body
+     * @param string|null $body
      *
      * @return string
      */
@@ -717,21 +719,21 @@ class Item extends \XoopsObject
             $body = $this->body();
         }
         /** @var array $bodyParts */
-        $bodyParts = \explode('[pagebreak]', $body);
+        $bodyParts = \explode('[pagebreak]', (string) $body);
         $this->setVar('pagescount', \count($bodyParts));
         if (\count($bodyParts) <= 1) {
             return $this->plainMaintext($body);
         }
         $ret = '';
         if (-1 == $itemPageId) {
-            $ret .= \trim($bodyParts[0]);
+            $ret .= \trim((string) $bodyParts[0]);
 
             return $ret;
         }
         if ($itemPageId >= \count($bodyParts)) {
             $itemPageId = \count($bodyParts) - 1;
         }
-        $ret .= \trim($bodyParts[$itemPageId]);
+        $ret .= \trim((string) $bodyParts[$itemPageId]);
 
         return $ret;
     }
@@ -751,15 +753,15 @@ class Item extends \XoopsObject
             $image     = $this->getVar('image');
             $images    = $this->getVar('images');
             if ('' != $images) {
-                $imagesIds = \explode('|', $images);
+                $imagesIds = \explode('|', (string) $images);
             }
             if ($image > 0 && $imagesIds) {
                 $imagesIds[] = $image;
             }
             $imageObjs = [];
             if (\count($imagesIds) > 0) {
-                $imageHandler = \xoops_getHandler('image');
-                $criteria     = new \CriteriaCompo(new \Criteria('image_id', '(' . \implode(',', $imagesIds) . ')', 'IN'));
+                $imageHandler = xoops_getHandler('image');
+                $criteria     = new \CriteriaCompo(new \Criteria('image_id', \array_map('intval', $imagesIds), 'IN'));
                 $imageObjs    = $imageHandler->getObjects($criteria, true);
                 unset($criteria);
             }
@@ -846,7 +848,7 @@ class Item extends \XoopsObject
                     $summary = $this->getBody($maxCharSummary);
                 }
                 $item['summary']   = $summary;
-                $item['truncated'] = $maxCharSummary > 0 && \mb_strlen($summary) > $maxCharSummary;
+                $item['truncated'] = $maxCharSummary > 0 && \mb_strlen((string) $summary) > $maxCharSummary;
                 $item              = $this->toArrayFull($item);
                 break;
             case 'all':
@@ -923,10 +925,13 @@ class Item extends \XoopsObject
         $item['image_path'] = '';
         $item['image_name'] = '';
         if (\is_object($images['main'])) {
-            /** @var array $dimensions */
-            $dimensions           = \getimagesize($GLOBALS['xoops']->path('uploads/' . $images['main']->getVar('image_name')));
-            $item['image_width']  = $dimensions[0];
-            $item['image_height'] = $dimensions[1];
+            // The referenced upload may be missing on disk. Guard getimagesize()
+            // so an absent file does not emit a warning followed by "array offset
+            // on false" notices; fall back to zero dimensions in that case.
+            $imageFsPath          = $GLOBALS['xoops']->path('uploads/' . $images['main']->getVar('image_name'));
+            $dimensions           = \is_file($imageFsPath) ? \getimagesize($imageFsPath) : false;
+            $item['image_width']  = $dimensions[0] ?? 0;
+            $item['image_height'] = $dimensions[1] ?? 0;
             $item['image_path']   = XOOPS_URL . '/uploads/' . $images['main']->getVar('image_name');
             // check to see if GD function exist
             if (\function_exists('imagecreatetruecolor')) {
@@ -978,7 +983,7 @@ class Item extends \XoopsObject
     public function highlight($content, $keywords)
     {
         $color = $this->helper->getConfig('format_highlight_color');
-        if (0 !== \mb_strpos($color, '#')) {
+        if (0 !== \mb_strpos((string) $color, '#')) {
             $color = '#' . $color;
         }
         require_once __DIR__ . '/Highlighter.php';
@@ -1103,7 +1108,7 @@ class Item extends \XoopsObject
 
             $sql    = 'SELECT image_id, image_name FROM ' . $GLOBALS['xoopsDB']->prefix('image');
             $result = $GLOBALS['xoopsDB']->query($sql, 0, 0);
-            while (false !== ($myrow = $GLOBALS['xoopsDB']->fetchArray($result))) {
+            while (false !== ($myrow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false))) {
                 $imageName = $myrow['image_name'];
                 $id        = $myrow['image_id'];
                 if ($imageName == $imageFeatured) {
@@ -1207,7 +1212,7 @@ class Item extends \XoopsObject
         $module    = $this->helper->getModule();
         $module_id = $module->getVar('mid');
         /** @var \XoopsGroupPermHandler $grouppermHandler */
-        $grouppermHandler = \xoops_getHandler('groupperm');
+        $grouppermHandler = xoops_getHandler('groupperm');
 
         $this->category    = $this->helper->getHandler('Category')
                                           ->get($this->getVar('categoryid'));

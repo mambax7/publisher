@@ -15,14 +15,16 @@ namespace XoopsModules\Publisher\Form;
 /**
  *  Publisher form class
  *
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  */
 
-use XoopsModules\Publisher\Constants;
-use XoopsModules\Publisher\Helper;
+use XoopsModules\Publisher\{
+    Constants,
+    Helper
+};
 
 // require_once \dirname(__DIR__, 2) . '/include/common.php';
 

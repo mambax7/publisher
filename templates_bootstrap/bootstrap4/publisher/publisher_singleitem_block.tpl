@@ -23,22 +23,22 @@
                    
                    <{if $block.display_who_link|default:false}> 
                     <span>
-                        <span class="fa fa-user"></span>&nbsp;<{$item.who}>
+                        <span class="fa-solid fa-user"></span>&nbsp;<{$item.who}>
                     </span>
                     <{/if}>
                     <{if $block.display_when_link|default:false}>
                     <span>
-                        <span class="fa fa-calendar"></span>&nbsp;<{$item.when}>
+                        <span class="fa-solid fa-calendar"></span>&nbsp;<{$item.when}>
                     </span>
                     <{/if}>
                     <{if $block.display_reads|default:false}>
                     <span>
-                        <span class="fa fa-check-circle-o"></span>&nbsp;<{$item.counter}> <{$block.lang_reads}>
+                        <span class="fa-solid fa-circle-check"></span>&nbsp;<{$item.counter}> <{$block.lang_reads}>
                     </span>
                     <{/if}>
                     <{if $block.display_comment_link|default:false && $item.cancomment|default:false && $item.comments|default:0 != -1}>
                     <span>
-                        <span class="fa fa-comment"></span>&nbsp;<{$item.comments}>
+                        <span class="fa-solid fa-comment"></span>&nbsp;<{$item.comments}>
                     </span>
                     <{/if}>
          </small>

@@ -330,7 +330,7 @@ class Timthumb
         $this->url    = parse_url($this->src);
         $this->src    = preg_replace('/https?:\/\/(?:www\.)?' . $this->myHost . '/i', '', $this->src);
 
-        if (mb_strlen($this->src) <= 3) {
+        if (mb_strlen((string) $this->src) <= 3) {
             $this->error('No image specified');
 
             return false;
@@ -348,7 +348,7 @@ class Timthumb
 
             return false;
         }
-        if (preg_match('/^https?:\/\/[^\/]+/i', $this->src)) {
+        if (preg_match('/^https?:\/\/[^\/]+/i', (string) $this->src)) {
             $this->debug(2, 'Is a request for an external URL: ' . $this->src);
             $this->isURL = true;
         } else {
@@ -366,7 +366,7 @@ class Timthumb
                 $this->debug(2, 'Fetching only from selected external sites is enabled.');
                 $allowed = false;
                 foreach ($allowedSites as $site) {
-                    if ((mb_strtolower($this->url['host']) === \mb_strtolower($site)) || (mb_strtolower(mb_substr($this->url['host'], -mb_strlen($site) - 1)) === \mb_strtolower(".$site"))) {
+                    if ((mb_strtolower($this->url['host']) === \mb_strtolower((string) $site)) || (mb_strtolower(mb_substr($this->url['host'], -mb_strlen((string) $site) - 1)) === \mb_strtolower(".$site"))) {
                         $this->debug(3, "URL hostname {$this->url['host']} matches $site so allowing.");
                         $allowed = true;
                     }
@@ -379,7 +379,7 @@ class Timthumb
 
         $cachePrefix = ($this->isURL ? '_ext_' : '_int_');
         if ($this->isURL) {
-            $arr = explode('&', $_SERVER['QUERY_STRING']);
+            $arr = explode('&', (string) $_SERVER['QUERY_STRING']);
             asort($arr);
             $this->cachefile = $this->cacheDirectory . '/' . FILE_CACHE_PREFIX . $cachePrefix . md5($this->salt . implode('', $arr) . $this->fileCacheVersion) . FILE_CACHE_SUFFIX;
         } else {
@@ -496,7 +496,7 @@ class Timthumb
                 return false;
             }
 
-            $iftime = strtotime($_SERVER['HTTP_IF_MODIFIED_SINCE']);
+            $iftime = strtotime((string) $_SERVER['HTTP_IF_MODIFIED_SINCE']);
             $this->debug(3, "The conditional get's if-modified-since unixtime is $iftime");
             if ($iftime < 1) {
                 $this->debug(3, 'Got an invalid conditional get modified since time. Returning false.');
@@ -532,7 +532,7 @@ class Timthumb
                 $this->debug(3, 'This is an external request, so checking if the cachefile is empty which means the request failed previously.');
                 if (filesize($this->cachefile) < 1) {
                     $this->debug(3, 'Found an empty cachefile indicating a failed earlier request. Checking how old it is.');
-                    //Fetching error occured previously
+                    //Fetching error occurred previously
                     if (time() - @filemtime($this->cachefile) > WAIT_BETWEEN_FETCH_ERRORS) {
                         $this->debug(3, 'File is older than ' . WAIT_BETWEEN_FETCH_ERRORS . ' seconds. Deleting and returning false so app can try and load file.');
                         @unlink($this->cachefile);
@@ -541,7 +541,7 @@ class Timthumb
                     }
                     $this->debug(3, 'Empty cachefile is still fresh so returning message saying we had an error fetching this image from remote host.');
                     $this->set404();
-                    $this->error('An error occured fetching image.');
+                    $this->error('An error occurred fetching image.');
 
                     return false;
                 }
@@ -592,11 +592,11 @@ class Timthumb
         }
         $html = '<ul>';
         foreach ($this->errors as $err) {
-            $html .= '<li>' . htmlentities($err, ENT_QUOTES | ENT_HTML5) . '</li>';
+            $html .= '<li>' . htmlentities((string) $err, ENT_QUOTES | ENT_HTML5) . '</li>';
         }
         $html .= '</ul>';
-        echo '<h1>A TimThumb error has occured</h1>The following error(s) occured:<br>' . $html . '<br>';
-        echo '<br>Query String : ' . htmlentities($_SERVER['QUERY_STRING'], ENT_QUOTES | ENT_HTML5);
+        echo '<h1>A TimThumb error has occurred</h1>The following error(s) occurred:<br>' . $html . '<br>';
+        echo '<br>Query String : ' . htmlentities((string) $_SERVER['QUERY_STRING'], ENT_QUOTES | ENT_HTML5);
         echo '<br>TimThumb version : ' . VERSION . '</pre>';
     }
 
@@ -863,28 +863,13 @@ class Timthumb
                         }
                     }
 
-                    switch ($imageFilters[$filterSettings[0]][1]) {
-                        case 1:
-
-                            imagefilter($canvas, $imageFilters[$filterSettings[0]][0], $filterSettings[1]);
-
-                            break;
-                        case 2:
-                            imagefilter($canvas, $imageFilters[$filterSettings[0]][0], $filterSettings[1], $filterSettings[2]);
-
-                            break;
-                        case 3:
-                            imagefilter($canvas, $imageFilters[$filterSettings[0]][0], $filterSettings[1], $filterSettings[2], $filterSettings[3]);
-
-                            break;
-                        case 4:
-                            imagefilter($canvas, $imageFilters[$filterSettings[0]][0], $filterSettings[1], $filterSettings[2], $filterSettings[3], $filterSettings[4]);
-
-                            break;
-                        default:
-                            imagefilter($canvas, $imageFilters[$filterSettings[0]][0]);
-                            break;
-                    }
+                    match ($imageFilters[$filterSettings[0]][1]) {
+                        1 => imagefilter($canvas, $imageFilters[$filterSettings[0]][0], $filterSettings[1]),
+                        2 => imagefilter($canvas, $imageFilters[$filterSettings[0]][0], $filterSettings[1], $filterSettings[2]),
+                        3 => imagefilter($canvas, $imageFilters[$filterSettings[0]][0], $filterSettings[1], $filterSettings[2], $filterSettings[3]),
+                        4 => imagefilter($canvas, $imageFilters[$filterSettings[0]][0], $filterSettings[1], $filterSettings[2], $filterSettings[3], $filterSettings[4]),
+                        default => imagefilter($canvas, $imageFilters[$filterSettings[0]][0]),
+                    };
                 }
             }
         }
@@ -988,9 +973,8 @@ class Timthumb
             return $this->error('Could not get a lock for writing.');
         }
         $this->debug(3, 'Done image replace with security header. Cleaning up and running cleanCache()');
-        imagedestroy($canvas);
-        imagedestroy($image);
-
+        // imagedestroy($canvas);  // no-op since PHP 8.0, deprecated 8.5
+        // imagedestroy($image);  // no-op since PHP 8.0, deprecated 8.5
         return true;
     }
 
@@ -1003,19 +987,19 @@ class Timthumb
         if (!isset($docRoot)) {
             $this->debug(3, 'DOCUMENT_ROOT is not set. This is probably windows. Starting search 1.');
             if (\Xmf\Request::hasVar('SCRIPT_FILENAME', 'SERVER')) {
-                $docRoot = str_replace('\\', '/', mb_substr($_SERVER['SCRIPT_FILENAME'], 0, 0 - mb_strlen($_SERVER['SCRIPT_NAME'])));
+                $docRoot = str_replace('\\', '/', mb_substr((string) $_SERVER['SCRIPT_FILENAME'], 0, 0 - mb_strlen((string) $_SERVER['SCRIPT_NAME'])));
                 $this->debug(3, "Generated docRoot using SCRIPT_FILENAME and SCRIPT_NAME as: $docRoot");
             }
         }
         if (!isset($docRoot)) {
             $this->debug(3, 'DOCUMENT_ROOT still is not set. Starting search 2.');
             if (\Xmf\Request::hasVar('PATH_TRANSLATED', 'SERVER')) {
-                $docRoot = str_replace('\\', '/', mb_substr(str_replace('\\\\', '\\', $_SERVER['PATH_TRANSLATED']), 0, 0 - mb_strlen($_SERVER['SCRIPT_NAME'])));
+                $docRoot = str_replace('\\', '/', mb_substr(str_replace('\\\\', '\\', $_SERVER['PATH_TRANSLATED']), 0, 0 - mb_strlen((string) $_SERVER['SCRIPT_NAME'])));
                 $this->debug(3, "Generated docRoot using PATH_TRANSLATED and SCRIPT_NAME as: $docRoot");
             }
         }
         if ($docRoot && '/' !== $_SERVER['DOCUMENT_ROOT']) {
-            $docRoot = preg_replace('/\/$/', '', $docRoot);
+            $docRoot = preg_replace('/\/$/', '', (string) $docRoot);
         }
         $this->debug(3, 'Doc root is: ' . $docRoot);
         $this->docRoot = $docRoot;
@@ -1028,7 +1012,7 @@ class Timthumb
      */
     protected function getLocalImagePath($src)
     {
-        $src = ltrim($src, '/'); //strip off the leading '/'
+        $src = ltrim((string) $src, '/'); //strip off the leading '/'
         if (!$this->docRoot) {
             $this->debug(3, 'We have no document root set, so as a last resort, lets check if the image is in the current dir and serve that.');
             //We don't support serving images outside the current dir if we don't have a doc root for security reasons.
@@ -1049,7 +1033,7 @@ class Timthumb
         if (file_exists($this->docRoot . '/' . $src)) {
             $this->debug(3, 'Found file as ' . $this->docRoot . '/' . $src);
             $real = $this->realpath($this->docRoot . '/' . $src);
-            if (0 === mb_stripos($real, $this->docRoot)) {
+            if (0 === mb_stripos($real, (string) $this->docRoot)) {
                 return $real;
             }
             $this->debug(1, 'Security block: The file specified occurs outside the document root.');
@@ -1063,7 +1047,7 @@ class Timthumb
             if (!$this->docRoot) {
                 $this->sanityFail('docRoot not set when checking absolute path.');
             }
-            if (0 === mb_stripos($absolute, $this->docRoot)) {
+            if (0 === mb_stripos($absolute, (string) $this->docRoot)) {
                 return $absolute;
             }
             $this->debug(1, 'Security block: The file specified occurs outside the document root.');
@@ -1073,7 +1057,7 @@ class Timthumb
         $base = $this->docRoot;
 
         // account for Windows directory structure
-        if (false !== mb_strpos($_SERVER['SCRIPT_FILENAME'], ':')) {
+        if (false !== mb_strpos((string) $_SERVER['SCRIPT_FILENAME'], ':')) {
             $subDirectories = explode('\\', str_replace($this->docRoot, '', $_SERVER['SCRIPT_FILENAME']));
         } else {
             $subDirectories = explode('/', str_replace($this->docRoot, '', $_SERVER['SCRIPT_FILENAME']));
@@ -1105,12 +1089,12 @@ class Timthumb
     {
         //try to remove any relative paths
         $removeRelatives = '/\w+\/\.\.\//';
-        while (preg_match($removeRelatives, $path)) {
-            $path = preg_replace($removeRelatives, '', $path);
+        while (preg_match($removeRelatives, (string) $path)) {
+            $path = preg_replace($removeRelatives, '', (string) $path);
         }
         //if any remain use PHP realpath to strip them out, otherwise return $path
         //if using realpath, any symlinks will also be resolved
-        return preg_match('#^\.\./|/\.\./#', $path) ? realpath($path) : $path;
+        return preg_match('#^\.\./|/\.\./#', (string) $path) ? realpath($path) : $path;
     }
 
     /**
@@ -1149,10 +1133,10 @@ class Timthumb
         $proxy     = WEBSHOT_PROXY ? ' --http-proxy=' . WEBSHOT_PROXY : '';
         $tempfile  = tempnam($this->cacheDirectory, 'timthumb_webshot');
         $url       = $this->src;
-        if (!preg_match('/^https?:\/\/[a-zA-Z0-9\.\-]+/i', $url)) {
+        if (!preg_match('/^https?:\/\/[a-zA-Z0-9\.\-]+/i', (string) $url)) {
             return $this->error('Invalid URL supplied.');
         }
-        $url = preg_replace('/[^A-Za-z0-9\-\.\_:\/\?\&\+\;\=]+/', '', $url); //RFC 3986 plus ()$ chars to prevent exploit below. Plus the following are also removed: @*!~#[]',
+        $url = preg_replace('/[^A-Za-z0-9\-\.\_:\/\?\&\+\;\=]+/', '', (string) $url); //RFC 3986 plus ()$ chars to prevent exploit below. Plus the following are also removed: @*!~#[]',
         // 2014 update by Mark Maunder: This exploit: https://cxsecurity.com/issue/WLB-2014060134
         // uses the $(command) shell execution syntax to execute arbitrary shell commands as the web server user.
         // So we're now filtering out the characters: '$', '(' and ')' in the above regex to avoid this.
@@ -1187,7 +1171,7 @@ class Timthumb
      */
     protected function serveExternalImage()
     {
-        if (!preg_match('/^https?:\/\/[a-zA-Z0-9\-\.]+/i', $this->src)) {
+        if (!preg_match('/^https?:\/\/[a-zA-Z0-9\-\.]+/i', (string) $this->src)) {
             $this->error('Invalid URL supplied.');
 
             return false;
@@ -1231,13 +1215,13 @@ class Timthumb
      */
     public static function curlWrite($h, $d)
     {
-        fwrite(self::$curlFH, $d);
-        self::$curlDataWritten += \mb_strlen($d);
+        fwrite(self::$curlFH, (string) $d);
+        self::$curlDataWritten += \mb_strlen((string) $d);
         if (self::$curlDataWritten > MAX_FILE_SIZE) {
             return 0;
         }
 
-        return mb_strlen($d);
+        return mb_strlen((string) $d);
     }
 
     /**
@@ -1255,15 +1239,15 @@ class Timthumb
         if (!$fp) {
             return $this->error('Could not open cachefile.');
         }
-        fseek($fp, mb_strlen($this->filePrependSecurityBlock), SEEK_SET);
+        fseek($fp, mb_strlen((string) $this->filePrependSecurityBlock), SEEK_SET);
         $imgType = fread($fp, 3);
         fseek($fp, 3, SEEK_CUR);
-        if (ftell($fp) != \mb_strlen($this->filePrependSecurityBlock) + 6) {
+        if (ftell($fp) != \mb_strlen((string) $this->filePrependSecurityBlock) + 6) {
             @unlink($this->cachefile);
 
             return $this->error('The cached image file seems to be corrupt.');
         }
-        $imageDataSize = filesize($this->cachefile) - (mb_strlen($this->filePrependSecurityBlock) + 6);
+        $imageDataSize = filesize($this->cachefile) - (mb_strlen((string) $this->filePrependSecurityBlock) + 6);
         $this->sendImageHeaders($imgType, $imageDataSize);
         $bytesSent = @fpassthru($fp);
         fclose($fp);
@@ -1272,7 +1256,7 @@ class Timthumb
         }
         $content = file_get_contents($this->cachefile);
         if (false !== $content) {
-            $content = mb_substr($content, mb_strlen($this->filePrependSecurityBlock) + 6);
+            $content = mb_substr($content, mb_strlen((string) $this->filePrependSecurityBlock) + 6);
             echo $content;
             $this->debug(3, 'Served using file_get_contents and echo');
 
@@ -1291,10 +1275,10 @@ class Timthumb
      */
     protected function sendImageHeaders($mimeType, $dataSize)
     {
-        if (!preg_match('/^image\//i', $mimeType)) {
+        if (!preg_match('/^image\//i', (string) $mimeType)) {
             $mimeType = 'image/' . $mimeType;
         }
-        if ('image/jpg' === \mb_strtolower($mimeType)) {
+        if ('image/jpg' === \mb_strtolower((string) $mimeType)) {
             $mimeType = 'image/jpeg';
         }
         $gmdateExpires   = gmdate('D, d M Y H:i:s', strtotime('now +10 days')) . ' GMT';
@@ -1374,10 +1358,10 @@ class Timthumb
      */
     protected function getIP()
     {
-        $rem = @$_SERVER['REMOTE_ADDR'];
-        $ff  = @$_SERVER['HTTP_X_FORWARDED_FOR'];
-        $ci  = @$_SERVER['HTTP_CLIENT_IP'];
-        if (preg_match('/^(?:192\.168|172\.16|10\.|127\.)/', $rem)) {
+        $rem = $_SERVER['REMOTE_ADDR'] ?? '';
+        $ff  = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '';
+        $ci  = $_SERVER['HTTP_CLIENT_IP'] ?? '';
+        if (preg_match('/^(?:192\.168|172\.16|10\.|127\.)/', (string) $rem)) {
             if ($ff) {
                 return $ff;
             }
@@ -1462,23 +1446,12 @@ class Timthumb
      */
     protected static function returnBytes($sizeString)
     {
-        switch (mb_substr($sizeString, -1)) {
-            case 'M':
-
-            case 'm':
-
-                return (int)$sizeString * 1048576;
-            case 'K':
-            case 'k':
-
-                return (int)$sizeString * 1024;
-            case 'G':
-            case 'g':
-
-                return (int)$sizeString * 1073741824;
-            default:
-                return $sizeString;
-        }
+        return match (mb_substr((string) $sizeString, -1)) {
+            'M', 'm' => (int)$sizeString * 1048576,
+            'K', 'k' => (int)$sizeString * 1024,
+            'G', 'g' => (int)$sizeString * 1073741824,
+            default => $sizeString,
+        };
     }
 
     /**
@@ -1490,7 +1463,7 @@ class Timthumb
     protected function getURL($url, $tempfile)
     {
         $this->lastURLError = false;
-        $url                = preg_replace('/ /', '%20', $url);
+        $url                = preg_replace('/ /', '%20', (string) $url);
         if (function_exists('curl_init')) {
             $this->debug(3, 'Curl is installed so using it to fetch URL.');
             self::$curlFH = fopen($tempfile, 'wb');

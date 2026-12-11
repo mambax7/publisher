@@ -17,29 +17,18 @@ namespace XoopsModules\Publisher\Common;
  *
  * @category  Migrate Helper
  * @author    Goffy <webmmaster@wedega.com>
- * @copyright 2021 XOOPS Project (https://xoops.org)
+ * @copyright 2000-2026 XOOPS Project (https://xoops.org)
  * @license   GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @link      https://xoops.org
  */
 class MigrateHelper
 {
     /**
-     * @var string
-     */
-    private $fileYaml;
-    /**
-     * @var string
-     */
-    private $fileSql;
-
-    /**
      * @param string $fileSql
      * @param string $fileYaml
      */
-    public function __construct(string $fileSql, string $fileYaml)
+    public function __construct(private readonly string $fileSql, private readonly string $fileYaml)
     {
-        $this->fileSql  = $fileSql;
-        $this->fileYaml = $fileYaml;
     }
 
     /**
@@ -64,13 +53,13 @@ class MigrateHelper
 
         // remove unnecessary lines
         foreach ($lines as $key => $value) {
-            $line = \trim($value);
+            $line = \trim((string) $value);
             // remove blank lines
             if ('' === $line) {
                 unset($lines[$key]);
             }
             // remove comment lines
-            if (0 === \strpos($line, '#')) {
+            if (str_starts_with($line, '#')) {
                 unset($lines[$key]);
             }
         }
@@ -80,7 +69,7 @@ class MigrateHelper
         $options   = '';
         // read remaining lines line by line and create new schema
         foreach ($lines as $key => $value) {
-            $line = \trim($value);
+            $line = \trim((string) $value);
             foreach ($skipWords as $skipWord) {
                 if (0 === \stripos($line, $skipWord)) {
                     $skip = true;
@@ -97,7 +86,7 @@ class MigrateHelper
                 $tables[$tableName]['options'] = '';
                 $tables[$tableName]['columns'] = [];
                 $tables[$tableName]['keys']    = [];
-            } elseif (false == $skip) {
+            } elseif (false === $skip) {
                 if (0 === \stripos($line, ')')) {
                     // end of table definition
                     // get options
@@ -161,7 +150,7 @@ class MigrateHelper
 
         // create new file and write schema array into this file
         $myfile = \fopen($this->fileYaml, 'wb');
-        if (false == $myfile || null === $myfile) {
+        if (false === $myfile || null === $myfile) {
             \xoops_error('Error: Unable to open sql file!');
             return false;
         }

@@ -10,16 +10,17 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
  */
 
-use XoopsModules\Publisher\Constants;
-use XoopsModules\Publisher\Helper;
-use XoopsModules\Publisher\Utility;
+use XoopsModules\Publisher\{Constants,
+    Helper,
+    Utility
+};
 
 require_once __DIR__ . '/admin_header.php';
 require_once \dirname(__DIR__) . '/include/common.php';
@@ -36,12 +37,12 @@ $block_view     = [];
 Utility::openCollapsableBar('permissionstable_view', 'permissionsicon_view', _AM_PUBLISHER_PERMISSIONSVIEWMAN, _AM_PUBLISHER_VIEW_CATS);
 
 $result_view = $GLOBALS['xoopsDB']->query('SELECT categoryid, name FROM ' . $GLOBALS['xoopsDB']->prefix($helper->getDirname() . '_categories') . ' ');
-if ($GLOBALS['xoopsDB']->getRowsNum($result_view)) {
+if ((($GLOBALS['xoopsDB']->isResultSet($result_view) && ($result_view instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->getRowsNum($result_view) : 0)) {
     $form_submit = new \XoopsGroupPermForm(
         '', $helper->getModule()
                    ->mid(), 'category_read', '', 'admin/permissions.php'
     );
-    while (false !== ($myrow_view = $GLOBALS['xoopsDB']->fetchArray($result_view))) {
+    while (false !== ($myrow_view = (($GLOBALS['xoopsDB']->isResultSet($result_view) && ($result_view instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result_view) : false))) {
         $form_submit->addItem($myrow_view['categoryid'], $myts->displayTarea($myrow_view['name']));
     }
     echo $form_submit->render();
@@ -54,12 +55,12 @@ Utility::closeCollapsableBar('permissionstable_view', 'permissionsicon_view');
 echo "<br>\n";
 Utility::openCollapsableBar('permissionstable_submit', 'permissionsicon_submit', _AM_PUBLISHER_PERMISSIONS_CAT_SUBMIT, _AM_PUBLISHER_PERMISSIONS_CAT_SUBMIT_DSC);
 $result_view = $GLOBALS['xoopsDB']->query('SELECT categoryid, name FROM ' . $GLOBALS['xoopsDB']->prefix($helper->getDirname() . '_categories') . ' ');
-if ($GLOBALS['xoopsDB']->getRowsNum($result_view)) {
+if ((($GLOBALS['xoopsDB']->isResultSet($result_view) && ($result_view instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->getRowsNum($result_view) : 0)) {
     $form_submit = new \XoopsGroupPermForm(
         '', $helper->getModule()
                    ->mid(), 'item_submit', '', 'admin/permissions.php'
     );
-    while (false !== ($myrow_view = $GLOBALS['xoopsDB']->fetchArray($result_view))) {
+    while (false !== ($myrow_view = (($GLOBALS['xoopsDB']->isResultSet($result_view) && ($result_view instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result_view) : false))) {
         $form_submit->addItem($myrow_view['categoryid'], $myts->displayTarea($myrow_view['name']));
     }
     echo $form_submit->render();
@@ -72,12 +73,12 @@ Utility::closeCollapsableBar('permissionstable_submit', 'permissionsicon_submit'
 echo "<br>\n";
 Utility::openCollapsableBar('permissionstable_moderation', 'permissionsicon_moderation', _AM_PUBLISHER_PERMISSIONS_CAT_MODERATOR, _AM_PUBLISHER_PERMISSIONS_CAT_MODERATOR_DSC);
 $result_view = $GLOBALS['xoopsDB']->query('SELECT categoryid, name FROM ' . $GLOBALS['xoopsDB']->prefix($helper->getDirname() . '_categories') . ' ');
-if ($GLOBALS['xoopsDB']->getRowsNum($result_view)) {
+if ((($GLOBALS['xoopsDB']->isResultSet($result_view) && ($result_view instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->getRowsNum($result_view) : 0)) {
     $form_submit = new \XoopsGroupPermForm(
         '', $helper->getModule()
                    ->mid(), 'category_moderation', '', 'admin/permissions.php'
     );
-    while (false !== ($myrow_view = $GLOBALS['xoopsDB']->fetchArray($result_view))) {
+    while (false !== ($myrow_view = (($GLOBALS['xoopsDB']->isResultSet($result_view) && ($result_view instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result_view) : false))) {
         $form_submit->addItem($myrow_view['categoryid'], $myts->displayTarea($myrow_view['name']));
     }
     echo $form_submit->render();

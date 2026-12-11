@@ -13,8 +13,8 @@ namespace XoopsModules\Publisher;
  */
 
 /**
- * @copyright         XOOPS Project (https://xoops.org)
- * @license           GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright         2000-2026 XOOPS Project (https://xoops.org)
+ * @license           https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since             1.0
  * @author            trabis <lusopoemas@gmail.com>
  * @author            Taiwen Jiang (phppp or D.J.) <php_pp@hotmail.com>

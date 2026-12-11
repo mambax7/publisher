@@ -14,8 +14,8 @@ namespace XoopsModules\Publisher;
 /**
  *  Publisher class
  *
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  */
@@ -26,10 +26,10 @@ require_once \dirname(__DIR__) . '/include/common.php';
  */
 class RatingHandler extends \XoopsPersistableObjectHandler
 {
-    private const TABLE      = 'publisher_rating';
-    private const ENTITY     = Rating::class;
-    private const KEYNAME    = 'ratingid';
-    private const IDENTIFIER = 'itemid';
+    private const string TABLE      = 'publisher_rating';
+    private const string ENTITY     = Rating::class;
+    private const string KEYNAME    = 'ratingid';
+    private const string IDENTIFIER = 'itemid';
 
     /**
      * RatingHandler constructor.

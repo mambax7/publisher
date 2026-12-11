@@ -2,6 +2,14 @@
 *~
 \#*
 *.bak
-
 .idea/
 tests/_output/*
+
+build/
+# Ignore Composer dependencies
+vendor/
+# Ignore Composer lock file
+composer.lock
+*.neon
+*.cache
+phpunit.xml

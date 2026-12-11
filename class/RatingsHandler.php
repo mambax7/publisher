@@ -21,18 +21,20 @@ namespace XoopsModules\Publisher;
  * @min_xoops      2.5.10
  * @author         XOOPS Development Team
  */
-\defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+if (!defined('XOOPS_ROOT_PATH')) {
+    throw new \RuntimeException('Restricted access');
+}
 
 /**
  * Class Object RatingsHandler
  */
 class RatingsHandler extends \XoopsPersistableObjectHandler
 {
-    private const TABLE      = 'publisher_liking';
-    private const ENTITY     = Ratings::class;
-    private const ENTITYNAME = 'Ratings';
-    private const KEYNAME    = 'rate_id';
-    private const IDENTIFIER = 'rate_itemid';
+    private const string TABLE      = 'publisher_liking';
+    private const string ENTITY     = Ratings::class;
+    private const string ENTITYNAME = 'Ratings';
+    private const string KEYNAME    = 'rate_id';
+    private const string IDENTIFIER = 'rate_itemid';
 
     /**
      * Constructor
@@ -48,6 +50,7 @@ class RatingsHandler extends \XoopsPersistableObjectHandler
      *
      * @return \XoopsObject
      */
+    #[\Override]
     public function create($isNew = true)
     {
         return parent::create($isNew);
@@ -60,6 +63,7 @@ class RatingsHandler extends \XoopsPersistableObjectHandler
      * @param array $fields
      * @return mixed reference to the {@link Get} object
      */
+    #[\Override]
     public function get($i = null, $fields = null)
     {
         return parent::get($i, $fields);
@@ -233,11 +237,9 @@ class RatingsHandler extends \XoopsPersistableObjectHandler
 
     /**
      * delete ratings of given item
-     * @param mixed $itemId
-     * @param mixed $source
      * @return bool
      */
-    public function deleteAllRatings($itemId, $source)
+    public function deleteAllRatings(mixed $itemId, mixed $source)
     {
         $criteria = new \CriteriaCompo();
         $criteria->add(new \Criteria('rate_itemid', $itemId));

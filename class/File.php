@@ -13,12 +13,17 @@ namespace XoopsModules\Publisher;
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
  */
+
+use XoopsModules\Publisher\{
+    Form
+};
+
 require_once \dirname(__DIR__) . '/include/common.php';
 
 // File status
@@ -36,10 +41,22 @@ class File extends \XoopsObject
      */
     public $helper;
     /** @var \XoopsMySQLDatabase */
-    public $db;
+    public        $db;
+
+    public int    $fileid;
+    public int    $itemid;
+    public string $name;
+    public string $description;
+    public string $filename;
+    public string $mimetype;
+    public int    $uid;
+    public int    $datesub;
+    public int    $status;
+    public int    $notifypub;
+    public int    $counter;
 
     /**
-     * @param null|int $id
+     * @param int|null $id
      */
     public function __construct($id = null)
     {
@@ -160,7 +177,7 @@ class File extends \XoopsObject
     }
 
     /**
-     * @param null|array $allowedMimetypes
+     * @param array|null $allowedMimetypes
      * @param bool       $force
      * @param bool       $doupload
      *

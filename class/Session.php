@@ -14,8 +14,8 @@ namespace XoopsModules\Publisher;
 /**
  *  Publisher class
  *
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          Harry Fuecks (PHP Anthology Volume II)
@@ -46,7 +46,7 @@ class Session
      * @param string $name  name of variable
      * @param mixed  $value value of variable
      */
-    public function set($name, $value): void
+    public function set($name, mixed $value): void
     {
         $_SESSION[$name] = $value;
     }

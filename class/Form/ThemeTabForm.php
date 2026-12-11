@@ -14,8 +14,8 @@ namespace XoopsModules\Publisher\Form;
 /**
  *  Publisher class
  *
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          John Neill <catzwolf@xoosla.com>
@@ -31,36 +31,6 @@ require_once \dirname(__DIR__, 2) . '/include/common.php';
 class ThemeTabForm extends \XoopsForm
 {
     public $formTabs = [];
-    /**
-     * "action" attribute for the html form
-     *
-     * @var string
-     */
-    public $action;
-    /**
-     * "method" attribute for the form.
-     *
-     * @var string
-     */
-    public $method;
-    /**
-     * "name" attribute of the form
-     *
-     * @var string
-     */
-    public $name;
-    /**
-     * title for the form
-     *
-     * @var string
-     */
-    public $title;
-    /**
-     * summary for the form (WGAC2 Requirement)
-     *
-     * @var string
-     */
-    public $summary = '';
     /**
      * array of {@link XoopsFormElement} objects
      *
@@ -88,7 +58,22 @@ class ThemeTabForm extends \XoopsForm
      * @param bool   $addtoken
      * @param string $summary
      */
-    public function __construct($title, $name, $action, $method = 'post', $addtoken = false, $summary = '')
+    public function __construct(/**
+     * title for the form
+     */
+    public $title, /**
+     * "name" attribute of the form
+     */
+    public $name, /**
+     * "action" attribute for the html form
+     */
+    public $action, /**
+     * "method" attribute for the form.
+     */
+    public $method = 'post', $addtoken = false, /**
+     * summary for the form (WGAC2 Requirement)
+     */
+    public $summary = '')
     {
         //        global $xoTheme;
         //        $GLOBALS['xoTheme']->addScript(PUBLISHER_URL . '/assets/js/ui.core.js');
@@ -97,12 +82,6 @@ class ThemeTabForm extends \XoopsForm
 
         $GLOBALS['xoTheme']->addScript('browse.php?Frameworks/jquery/plugins/jquery.ui.js');
         $GLOBALS['xoTheme']->addStylesheet(XOOPS_URL . '/modules/system/css/ui/' . \xoops_getModuleOption('jquery_theme', 'system') . '/ui.all.css');
-
-        $this->title   = $title;
-        $this->name    = $name;
-        $this->action  = $action;
-        $this->method  = $method;
-        $this->summary = $summary;
         if ($addtoken) {
             $this->addElement(new \XoopsFormHiddenToken());
         }
@@ -165,10 +144,8 @@ class ThemeTabForm extends \XoopsForm
 
     /**
      * XoopsThemeTabForm::startTab()
-     *
-     * @param mixed $tabText
      */
-    public function startTab($tabText): void
+    public function startTab(mixed $tabText): void
     {
         $temp = $this->startFormTabs($tabText);
         $this->addElement($temp);
@@ -284,7 +261,7 @@ class ThemeTabForm extends \XoopsForm
                 if (\method_exists($formElement, 'setRequired')) {
                     $formElement->setRequired(true);
                 } else {
-                    $formElement->required = true;
+                    $formElement->_required = true;
                 }
                 $this->required[] = &$formElement;
             }
@@ -321,7 +298,7 @@ class ThemeTabForm extends \XoopsForm
     public function getElementNames()
     {
         $ret      = [];
-        $elements = &$this->getElements(true);
+        $elements = $this->getElements(true);
         foreach ($elements as $iValue) {
             $ret[] = $iValue->getName();
         }
@@ -338,7 +315,7 @@ class ThemeTabForm extends \XoopsForm
      */
     public function &getElementByName($name)
     {
-        $elements = &$this->getElements(true);
+        $elements = $this->getElements(true);
         foreach ($elements as $i => $iValue) {
             if ($name == $iValue->getName(false)) {
                 return $iValue;
@@ -357,7 +334,7 @@ class ThemeTabForm extends \XoopsForm
      */
     public function setElementValue($name, $value): void
     {
-        $ele = &$this->getElementByName($name);
+        $ele = $this->getElementByName($name);
         if (\is_object($ele) && \method_exists($ele, 'setValue')) {
             $ele->setValue($value);
         }
@@ -372,7 +349,7 @@ class ThemeTabForm extends \XoopsForm
     {
         if (\is_array($values) && !empty($values)) {
             // will not use getElementByName() for performance..
-            $elements = &$this->getElements(true);
+            $elements = $this->getElements(true);
             foreach ($elements as $i => $iValue) {
                 $name = $iValue->getName(false);
                 if ($name && isset($values[$name]) && \method_exists($iValue, 'setValue')) {
@@ -392,7 +369,7 @@ class ThemeTabForm extends \XoopsForm
      */
     public function getElementValue($name, $encode = false)
     {
-        $ele = &$this->getElementByName($name);
+        $ele = $this->getElementByName($name);
         if (\is_object($ele) && \method_exists($ele, 'getValue')) {
             return $ele->getValue($encode);
         }
@@ -410,7 +387,7 @@ class ThemeTabForm extends \XoopsForm
     public function getElementValues($encode = false)
     {
         // will not use getElementByName() for performance..
-        $elements = &$this->getElements(true);
+        $elements = $this->getElements(true);
         $values   = [];
         foreach ($elements as $i => $iValue) {
             $name = $iValue->getName(false);
@@ -539,7 +516,7 @@ class ThemeTabForm extends \XoopsForm
         }
         $formname = $this->getName();
         $js       .= "function xoopsFormValidate_{$formname}() { var myform = window.document.{$formname}; ";
-        $elements = &$this->getElements(true);
+        $elements = $this->getElements(true);
         foreach ($elements as $elt) {
             if (\method_exists($elt, 'renderValidationJS')) {
                 $js .= $elt->renderValidationJS();

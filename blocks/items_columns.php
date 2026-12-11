@@ -10,18 +10,20 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          Bandit-x
  */
 
-use XoopsModules\Publisher\BlockForm;
-use XoopsModules\Publisher\CategoryHandler;
-use XoopsModules\Publisher\Helper;
-use XoopsModules\Publisher\ItemHandler;
-use XoopsModules\Publisher\Utility;
+use XoopsModules\Publisher\{
+    BlockForm,
+    CategoryHandler,
+    Helper,
+    ItemHandler,
+    Utility
+};
 
 require_once \dirname(__DIR__) . '/include/common.php';
 
@@ -42,7 +44,7 @@ function publisher_items_columns_show($options)
     $itemHandler = $helper->getHandler('Item');
     //Column Settings
     $optNumColumns  = isset($options[0]) ? (int)$options[0] : '2';
-    $selCategories  = isset($options[1]) ? array_map('\intval', explode(',', $options[1])) : [];
+    $selCategories  = isset($options[1]) ? array_map('\intval', explode(',', (string) $options[1])) : [];
     $optCatItems    = (int)$options[2];
     $optCatTruncate = isset($options[3]) ? (int)$options[3] : '0';
 
@@ -90,7 +92,7 @@ function publisher_items_columns_show($options)
             $thisItem = array_values($categoryItemsObj)[0];
 
             $mainItem['item_title']      = $thisItem->getTitle();
-            $mainItem['item_cleantitle'] = strip_tags($thisItem->getTitle());
+            $mainItem['item_cleantitle'] = strip_tags((string) $thisItem->getTitle());
             $mainItem['item_link']       = $thisItem->itemid();
             $mainItem['itemurl']         = $thisItem->getItemUrl();
             $mainItem['date']            = $thisItem->getDatesub();
@@ -115,11 +117,11 @@ function publisher_items_columns_show($options)
 
             //The Rest
             if ($scount > 1) {
-                //                while ((list($itemId, $thisItem) = each($categoryItemsObj)) !== false) {
+                // Legacy loop kept for reference before foreach conversion:
                 foreach ($categoryItemsObj as $itemId => $thisItem) {
                     //TODO do I need to start with 2nd element?
                     $subItem['title']      = $thisItem->getTitle();
-                    $subItem['cleantitle'] = strip_tags($thisItem->getTitle());
+                    $subItem['cleantitle'] = strip_tags((string) $thisItem->getTitle());
                     $subItem['link']       = $thisItem->getItemLink();
                     $subItem['itemurl']    = $thisItem->getItemUrl();
                     $subItem['summary']    = $thisItem->getBlockSummary($optCatTruncate);

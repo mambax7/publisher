@@ -10,18 +10,20 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
  */
 
-use XoopsModules\Publisher\BlockForm;
-use XoopsModules\Publisher\Constants;
-use XoopsModules\Publisher\Helper;
-use XoopsModules\Publisher\ItemHandler;
-use XoopsModules\Publisher\Utility;
+use XoopsModules\Publisher\{
+    BlockForm,
+    Constants,
+    Helper,
+    ItemHandler,
+    Utility
+};
 
 require_once \dirname(__DIR__) . '/include/common.php';
 
@@ -39,7 +41,7 @@ function publisher_items_recent_show($options)
 
     $block = $newItems = [];
 
-    $selectedcatids = explode(',', $options[0]);
+    $selectedcatids = explode(',', (string) $options[0]);
 
     $allcats = false;
     if (in_array(0, $selectedcatids, false)) {
@@ -77,7 +79,7 @@ function publisher_items_recent_show($options)
             $newItems['itemid']       = $iValue->itemid();
             $newItems['itemurl']      = $iValue->getItemUrl();
             $newItems['title']        = $iValue->getTitle();
-            $newItems['alt']          = strip_tags($iValue->getItemLink());
+            $newItems['alt']          = strip_tags((string) $iValue->getItemLink());
             $newItems['categoryname'] = $iValue->getCategoryName();
             $newItems['categoryid']   = $iValue->categoryid();
             $newItems['date']         = $iValue->getDatesub();
@@ -101,7 +103,7 @@ function publisher_items_recent_show($options)
             $comments               = $iValue->comments();
             if ($comments > 0) {
                 //shows 1 comment instead of 1 comm. if comments ==1
-                //langugage file modified accordingly
+                //language file modified accordingly
                 if (1 == $comments) {
                     $newItems['comment'] = '&nbsp;' . _MB_PUBLISHER_ONECOMMENT . '&nbsp;';
                 } else {

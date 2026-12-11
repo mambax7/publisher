@@ -97,26 +97,26 @@
 
             <a class="blog-rate-dislike" href="ratelike.php?op=save&amp;<{$itemid}>=<{$item.id}>&rating=-1&amp;source=1" title="<{$smarty.const._MA_PUBLISHER_RATING_DISLIKE}>" rel="nofollow">
                     <span class="btn btn-danger  btn-xs">
-                <{$item.rating.dislikes}> <i class="fa fa-thumbs-down fa-lg"></i>
+                <{$item.rating.dislikes}> <i class="fa-solid fa-thumbs-down fa-lg"></i>
                     </span>
             </a>
 
             <a class="blog-rate-like" href="ratelike.php?op=save&amp;<{$itemid}>=<{$item.id}>&rating=1&amp;source=1" title="<{$smarty.const._MA_PUBLISHER_RATING_LIKE}>" rel="nofollow">
                   <span class="btn btn-success  btn-xs">
-                 <i class="fa fa-thumbs-up fa-lg"></i> <{$item.rating.likes}>
+                 <i class="fa-solid fa-thumbs-up fa-lg"></i> <{$item.rating.likes}>
                     </span>
             </a>
 
 
 
-<{*            <button  class="btn btn-danger btn-xs"><i class="fa fa fa-thumbs-down fa-lg"></i></button>*}>
+<{*            <button  class="btn btn-danger btn-xs"><i class="fa-solid fa-thumbs-down fa-lg"></i></button>*}>
 
 <{*            <button  class="btn btn-danger  btn-xs">*}>
-<{*                (<{$item.rating.dislikes}>) <i class="fa fa-thumbs-down fa-lg"></i>*}>
+<{*                (<{$item.rating.dislikes}>) <i class="fa-solid fa-thumbs-down fa-lg"></i>*}>
 <{*            </button>*}>
 
 <{*            <button  class="btn btn-success  btn-xs">*}>
-<{*                <i class="fa fa-thumbs-up fa-lg"></i> (<{$item.rating.likes}>)*}>
+<{*                <i class="fa-solid fa-thumbs-up fa-lg"></i> (<{$item.rating.likes}>)*}>
 <{*            </button>*}>
 
 

@@ -15,8 +15,8 @@ namespace XoopsModules\Publisher;
 /**
  *  Publisher class
  *
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
@@ -49,6 +49,7 @@ class MimetypeHandler extends BaseObjectHandler
      * @param array|null $fields
      * @return bool|Mimetype
      */
+    #[\Override]
     public function get($id = null, $fields = null)
     {
         $id = (int)$id;
@@ -57,9 +58,9 @@ class MimetypeHandler extends BaseObjectHandler
             if (!$result = $this->db->query($sql)) {
                 return false;
             }
-            $numrows = $this->db->getRowsNum($result);
+            $numrows = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->getRowsNum($result) : 0);
             if (1 == $numrows) {
-                $obj = new $this->className($this->db->fetchArray($result));
+                $obj = new $this->className((($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false));
 
                 return $obj;
             }
@@ -77,6 +78,7 @@ class MimetypeHandler extends BaseObjectHandler
      * @return array array of <a href='psi_element://Mimetype'>Mimetype</a> objects
      *                                                objects
      */
+    #[\Override]
     public function &getObjects($criteria = null, $id_as_key = false, $as_object = true) //&getObjects($criteria = null)
     {
         $ret   = [];
@@ -93,7 +95,7 @@ class MimetypeHandler extends BaseObjectHandler
             return $ret;
         }
         // Add each returned record to the result array
-        while (false !== ($myrow = $this->db->fetchArray($result))) {
+        while (false !== ($myrow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
             $obj   = new $this->className($myrow);
             $ret[] = $obj;
             unset($obj);
@@ -131,7 +133,7 @@ class MimetypeHandler extends BaseObjectHandler
             return $ret;
         }
         foreach ($result as $mime) {
-            $line = \explode(' ', $mime->getVar('mime_types'));
+            $line = \explode(' ', (string) $mime->getVar('mime_types'));
             foreach ($line as $row) {
                 $ret[] = ['type' => $row, 'ext' => $mime->getVar('mime_ext')];
             }
@@ -224,6 +226,7 @@ class MimetypeHandler extends BaseObjectHandler
      *
      * @return bool|string
      */
+    #[\Override]
     protected function insertQuery($obj)
     {
         // Copy all object vars into local variables
@@ -235,9 +238,9 @@ class MimetypeHandler extends BaseObjectHandler
             (%u, %s, %s, %s, %u, %u)',
             $this->db->prefix($this->dbtable),
             $obj->getVar('mime_id'),
-            $this->db->quoteString($obj->getVar('mime_ext')),
-            $this->db->quoteString($obj->getVar('mime_types')),
-            $this->db->quoteString($obj->getVar('mime_name')),
+            $this->db->quote($obj->getVar('mime_ext')),
+            $this->db->quote($obj->getVar('mime_types')),
+            $this->db->quote($obj->getVar('mime_name')),
             $obj->getVar('mime_admin'),
             $obj->getVar('mime_user')
         );
@@ -250,6 +253,7 @@ class MimetypeHandler extends BaseObjectHandler
      *
      * @return bool|string
      */
+    #[\Override]
     protected function updateQuery($obj)
     {
         // Copy all object vars into local variables
@@ -260,9 +264,9 @@ class MimetypeHandler extends BaseObjectHandler
             'UPDATE `%s` SET mime_ext = %s, mime_types = %s, mime_name = %s, mime_admin = %u, mime_user = %u WHERE
             mime_id = %u',
             $this->db->prefix($this->dbtable),
-            $this->db->quoteString($obj->getVar('mime_ext')),
-            $this->db->quoteString($obj->getVar('mime_types')),
-            $this->db->quoteString($obj->getVar('mime_name')),
+            $this->db->quote($obj->getVar('mime_ext')),
+            $this->db->quote($obj->getVar('mime_types')),
+            $this->db->quote($obj->getVar('mime_name')),
             $obj->getVar('mime_admin'),
             $obj->getVar('mime_user'),
             $obj->getVar('mime_id')
@@ -276,6 +280,7 @@ class MimetypeHandler extends BaseObjectHandler
      *
      * @return bool|string
      */
+    #[\Override]
     protected function deleteQuery($obj)
     {
         $sql = \sprintf('DELETE FROM `%s` WHERE mime_id = %u', $this->db->prefix($this->dbtable), $obj->getVar('mime_id'));

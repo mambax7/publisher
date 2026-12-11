@@ -27,12 +27,12 @@ namespace XoopsModules\Publisher;
  */
 class VoteHandler extends \XoopsPersistableObjectHandler
 {
-    private const TABLE      = 'publisher_rating';
-    private const ENTITY     = Vote::class;
-    private const ENTITYNAME = 'Vote';
-    private const KEYNAME    = 'ratingid';
-    private const IDENTIFIER = 'itemid';
-    private const SOURCE     = 'source';
+    private const string TABLE      = 'publisher_rating';
+    private const string ENTITY     = Vote::class;
+    private const string ENTITYNAME = 'Vote';
+    private const string KEYNAME    = 'ratingid';
+    private const string IDENTIFIER = 'itemid';
+    private const string SOURCE     = 'source';
     /**
      * @var Helper
      */
@@ -68,8 +68,8 @@ class VoteHandler extends \XoopsPersistableObjectHandler
      */
     public function getItemRating($itemId = null, $source = null): array
     {
-        $itemId    = $itemId ?? 0;
-        $source    = $source ?? 0;
+        $itemId ??= 0;
+        $source ??= 0;
         $xoopsUser = $GLOBALS['xoopsUser'];
 
         $itemRating            = [];
@@ -239,7 +239,7 @@ class VoteHandler extends \XoopsPersistableObjectHandler
     public function getItemRating5($itemObj = null, $source = null): array
     {
         $itemId    = $itemObj->itemid();
-        $source    = $source ?? 0;
+        $source ??= 0;
         $xoopsUser = $GLOBALS['xoopsUser'];
 
         $itemRating            = [];
@@ -418,10 +418,8 @@ class VoteHandler extends \XoopsPersistableObjectHandler
 
     /**
      * delete vote of given item
-     * @param mixed $itemId
-     * @param mixed $source
      */
-    public function deleteAllVote($itemId, $source): bool
+    public function deleteAllVote(mixed $itemId, mixed $source): bool
     {
         $criteria = new \CriteriaCompo();
         $criteria->add(new \Criteria(static::IDENTIFIER, $itemId));

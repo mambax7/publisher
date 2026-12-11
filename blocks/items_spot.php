@@ -10,20 +10,22 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
  */
 
-use XoopsModules\Publisher\BlockForm;
-use XoopsModules\Publisher\Category;
-use XoopsModules\Publisher\CategoryHandler;
-use XoopsModules\Publisher\Helper;
-use XoopsModules\Publisher\Item;
-use XoopsModules\Publisher\ItemHandler;
-use XoopsModules\Publisher\Utility;
+use XoopsModules\Publisher\{
+    BlockForm,
+    Category,
+    CategoryHandler,
+    Helper,
+    Item,
+    ItemHandler,
+    Utility
+};
 
 require_once \dirname(__DIR__) . '/include/common.php';
 
@@ -45,7 +47,7 @@ function publisher_items_spot_show($options)
     $optDisplayLast         = $options[0];
     $optItemsCount          = $options[1];
     $optCategoryId          = $options[2];
-    $selItems               = isset($options[3]) ? explode(',', $options[3]) : '';
+    $selItems               = isset($options[3]) ? explode(',', (string) $options[3]) : '';
     $optDisplayPoster       = $options[4];
     $optDisplayComment      = $options[5];
     $optDisplayType         = $options[6];
@@ -209,7 +211,7 @@ function publisher_items_spot_edit($options)
     if (empty($options[3]) || (0 == $options[3])) {
         $selItems = $keys[0] ?? 0;
     } else {
-        $selItems = explode(',', $options[3]);
+        $selItems = explode(',', (string) $options[3]);
     }
     $itemEle = new \XoopsFormSelect(_MB_PUBLISHER_SELECT_ITEMS, 'options[3]', $selItems, 10, true);
     $itemEle->addOptionArray($itemsObj);

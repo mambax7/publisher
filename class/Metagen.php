@@ -13,8 +13,8 @@ namespace XoopsModules\Publisher;
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
@@ -89,7 +89,7 @@ class Metagen
         $titleTag            = [];
         $titleTag['module']  = $this->helper->getModule()
                                             ->getVar('name');
-        if (isset($this->title) && ('' != $this->title) && (\mb_strtoupper($this->title) != \mb_strtoupper($titleTag['module']))) {
+        if (isset($this->title) && ('' != $this->title) && (\mb_strtoupper((string) $this->title) != \mb_strtoupper((string) $titleTag['module']))) {
             $titleTag['title'] = $this->title;
         }
         if (isset($this->categoryPath) && ('' != $this->categoryPath)) {
@@ -154,7 +154,7 @@ class Metagen
     {
         $description = $this->purifyText($this->description);
         $description = $this->html2text($description);
-        $words       = \explode(' ', $description);
+        $words       = \explode(' ', (string) $description);
         $ret         = '';
         $i           = 1;
         $wordCount   = \count($words);
@@ -180,7 +180,7 @@ class Metagen
         $keywords         = [];
         $text             = $this->purifyText($text);
         $text             = $this->html2text($text);
-        $originalKeywords = \explode(' ', $text);
+        $originalKeywords = \explode(' ', (string) $text);
         foreach ($originalKeywords as $originalKeyword) {
             $secondRoundKeywords = \explode("'", $originalKeyword);
             foreach ($secondRoundKeywords as $secondRoundKeyword) {
@@ -203,7 +203,7 @@ class Metagen
         $keywords       = $this->findMetaKeywords($this->originalTitle . ' ' . $this->description, $this->minChar);
         $moduleKeywords = $this->helper->getConfig('seo_meta_keywords');
         if ('' != $moduleKeywords) {
-            $moduleKeywords = \explode(',', $moduleKeywords);
+            $moduleKeywords = \explode(',', (string) $moduleKeywords);
             $keywords       = \array_merge($keywords, \array_map('\trim', $moduleKeywords));
         }
         $ret = \implode(',', $keywords);
@@ -249,10 +249,9 @@ class Metagen
      * Return true if the string is length > 0
      *
      * @credit psylove
-     * @param mixed $var
      * @return bool
      */
-    public static function emptyString($var)
+    public static function emptyString(mixed $var)
     {
         return ('' !== $var);
     }
@@ -326,9 +325,9 @@ class Metagen
             '/%F6/', // ö
         ];
         $repPat  = ['-', 'e', 'e', 'e', 'e', 'c', 'a', 'a', 'a', 'i', 'i', 'u', 'u', 'u', 'o', 'o'];
-        $title   = \preg_replace($pattern, $repPat, $title);
-        $tableau = \explode('-', $title); // Transforms the string in table //Transforme la chaine de caractères en tableau
-        $tableau = \array_filter($tableau, [__CLASS__, 'emptyString']); // Remove empty strings of the table //Supprime les chaines vides du tableau
+        $title   = \preg_replace($pattern, $repPat, (string) $title);
+        $tableau = \explode('-', (string) $title); // Transforms the string in table //Transforme la chaine de caractères en tableau
+        $tableau = \array_filter($tableau, [self::class, 'emptyString']); // Remove empty strings of the table //Supprime les chaines vides du tableau
         $title   = \implode('-', $tableau); // Transforms a character string in table separated by a hyphen //Transforme un tableau en chaine de caractères séparé par un tiret
         if ($title && !(\is_array($title))) {
             if ($withExt) {
@@ -433,9 +432,7 @@ class Metagen
 
         \preg_replace_callback(
             '/&#(\d+);/',
-            static function ($matches) {
-                return \chr((int)($matches[1]));
-            },
+            static fn($matches) => \chr((int)($matches[1])),
             $document
         );
 

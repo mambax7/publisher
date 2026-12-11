@@ -10,15 +10,17 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  */
 
 use Xmf\Request;
-use XoopsModules\Publisher\Cloner;
-use XoopsModules\Publisher\Utility;
+use XoopsModules\Publisher\{
+    Cloner,
+    Utility
+};
 
 require_once __DIR__ . '/admin_header.php';
 
@@ -39,7 +41,7 @@ if ('submit' === Request::getString('op', '', 'POST')) {
         redirect_header('clone.php', 3, sprintf(_AM_PUBLISHER_CLONE_INVALIDNAME, $clone));
     }
 
-    // Check wether the cloned module exists or not
+    // Check if the cloned module exists or not
     if ($clone && is_dir($GLOBALS['xoops']->path('modules/' . $clone))) {
         redirect_header('clone.php', 3, sprintf(_AM_PUBLISHER_CLONE_EXISTS, $clone));
     }

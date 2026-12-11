@@ -10,18 +10,20 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  */
 
-use XoopsModules\Publisher\BlockForm;
-use XoopsModules\Publisher\CategoryHandler;
-use XoopsModules\Publisher\Constants;
-use XoopsModules\Publisher\Helper;
-use XoopsModules\Publisher\ItemHandler;
-use XoopsModules\Publisher\Utility;
+use XoopsModules\Publisher\{
+    BlockForm,
+    CategoryHandler,
+    Constants,
+    Helper,
+    ItemHandler,
+    Utility
+};
 
 require_once \dirname(__DIR__) . '/include/common.php';
 
@@ -44,7 +46,7 @@ function publisher_category_items_sel_show($options)
         return $block;
     }
 
-    $selectedcatids = explode(',', $options[0]);
+    $selectedcatids = explode(',', (string) $options[0]);
     $sort           = $options[1];
     $order          = Utility::getOrderBy($sort);
     $limit          = $options[2];

@@ -63,7 +63,7 @@ function smarty_modifier_rewrite_url($url, $insert_param, $param_value = null, $
         }
         $newurl .= '?';
         if (isset($newurl_arr['query'])) {
-            parse_str($newurl_arr['query'], $url_arr);
+            parse_str((string) $newurl_arr['query'], $url_arr);
         }
     } else {
         //assume just query string
@@ -74,7 +74,7 @@ function smarty_modifier_rewrite_url($url, $insert_param, $param_value = null, $
             $url                    = $temp_arr[0];
         }
         $newurl = '';
-        parse_str($url, $url_arr);
+        parse_str((string) $url, $url_arr);
     }
 
     //remove params from array
@@ -88,7 +88,7 @@ function smarty_modifier_rewrite_url($url, $insert_param, $param_value = null, $
     //add current param to array, params separated by semi-colon
     if (isset($insert_param) && ('' != $insert_param)) {
         !is_array($insert_param) ? $insert_param = explode(',', $insert_param) : '';
-        !is_array($param_value) ? $param_value = explode(',', $param_value) : '';
+        !is_array($param_value) ? $param_value = explode(',', (string) $param_value) : '';
         for ($i = 0, $size = count($param_value); $i < $size; ++$i) {
             if ('' != trim($param_value[$i])) {
                 $url_arr[trim($insert_param[$i])] = trim($param_value[$i]);

@@ -46,7 +46,7 @@ class Seo
 
         // Transformation de la chaine en minuscule
         // Codage de la chaine afin d'éviter les erreurs 500 en cas de caractères imprévus
-        $title = \rawurlencode(\mb_strtolower($title));
+        $title = \rawurlencode(\mb_strtolower((string) $title));
 
         // Transformation des ponctuations
         $pattern    = [
@@ -86,7 +86,7 @@ class Seo
         //                  è        é        ê        ë        ç        à        â        ä        î        ï        ù        ü        û        ô        ö
         $pattern    = ['/%B0/', '/%E8/', '/%E9/', '/%EA/', '/%EB/', '/%E7/', '/%E0/', '/%E2/', '/%E4/', '/%EE/', '/%EF/', '/%F9/', '/%FC/', '/%FB/', '/%F4/', '/%F6/'];
         $repPattern = ['-', 'e', 'e', 'e', 'e', 'c', 'a', 'a', 'a', 'i', 'i', 'u', 'u', 'u', 'o', 'o'];
-        $title      = \preg_replace($pattern, $repPattern, $title);
+        $title      = \preg_replace($pattern, $repPattern, (string) $title);
 
         if (\count($title) > 0) {
             if ($withExt) {

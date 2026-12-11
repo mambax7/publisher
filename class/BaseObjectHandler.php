@@ -15,8 +15,8 @@ namespace XoopsModules\Publisher;
 /**
  *  Publisher class
  *
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
@@ -26,8 +26,8 @@ require_once \dirname(__DIR__) . '/include/common.php';
 /**
  * BaseObjectHandler class
  *
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          Nazar Aziz <nazar@panthersoftware.com>
@@ -62,6 +62,7 @@ class BaseObjectHandler extends \XoopsPersistableObjectHandler
      * @param bool $isNew
      * @return \XoopsObject
      */
+    #[\Override]
     public function create($isNew = true)
     {
         return new $this->className();
@@ -75,6 +76,7 @@ class BaseObjectHandler extends \XoopsPersistableObjectHandler
      * @param array|null $fields
      * @return mixed object if id exists, false if not
      */
+    #[\Override]
     public function get($id = null, $fields = null)
     {
         $id = (int)$id;
@@ -83,9 +85,9 @@ class BaseObjectHandler extends \XoopsPersistableObjectHandler
             if (!$result = $this->db->query($sql)) {
                 return false;
             }
-            $numrows = $this->db->getRowsNum($result);
+            $numrows = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->getRowsNum($result) : 0);
             if (1 == $numrows) {
-                $obj = new $this->className($this->db->fetchArray($result));
+                $obj = new $this->className((($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false));
 
                 return $obj;
             }
@@ -119,7 +121,7 @@ class BaseObjectHandler extends \XoopsPersistableObjectHandler
             return $ret;
         }
         // Add each returned record to the result array
-        while (false !== ($myrow = $this->db->fetchArray($result))) {
+        while (false !== ($myrow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
             $obj = new $this->className($myrow);
             if ($idAsKey) {
                 $ret[$obj->getVar($id)] = $obj;
@@ -137,10 +139,11 @@ class BaseObjectHandler extends \XoopsPersistableObjectHandler
      *
      * @return bool
      */
+    #[\Override]
     public function insert(\XoopsObject $obj, $force = false)// insert($obj, $force = false)
     {
         // Make sure object is of correct type
-        if (0 != \strcasecmp($this->className, \get_class($obj))) {
+        if (0 != \strcasecmp($this->className, $obj::class)) {
             return false;
         }
         // Make sure object needs to be stored in DB
@@ -160,12 +163,7 @@ class BaseObjectHandler extends \XoopsPersistableObjectHandler
             $sql = $this->updateQuery($obj);
         }
         // Update DB
-        if ($force) {
-            $result = $this->db->queryF($sql);
-        } else {
-            $result = $this->db->query($sql);
-        }
-        if (!$result) {
+        if (!$this->db->exec($sql)) {
             $obj->setErrors('The query returned an error. ' . $this->db->error());
 
             return false;
@@ -206,6 +204,7 @@ class BaseObjectHandler extends \XoopsPersistableObjectHandler
      *
      * @return int count of objects
      */
+    #[\Override]
     public function getCount(?\CriteriaElement $criteria = null) //getCount($criteria = null)
     {
         $sql = 'SELECT COUNT(*) FROM ' . $this->db->prefix($this->dbtable);
@@ -215,8 +214,7 @@ class BaseObjectHandler extends \XoopsPersistableObjectHandler
         if (!$result = $this->db->query($sql)) {
             return 0;
         }
-        [$count] = $this->db->fetchRow($result);
-
+        [$count] = \is_array($_xfRow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchRow($result) : false)) ? $_xfRow : [null];
         return $count;
     }
 
@@ -229,18 +227,14 @@ class BaseObjectHandler extends \XoopsPersistableObjectHandler
      *
      * @return bool deletion successful?
      */
+    #[\Override]
     public function delete(\XoopsObject $obj, $force = false) //delete($obj, $force = false)
     {
-        if (0 != \strcasecmp($this->className, \get_class($obj))) {
+        if (0 != \strcasecmp($this->className, $obj::class)) {
             return false;
         }
         $sql = $this->deleteQuery($obj);
-        if ($force) {
-            $result = $this->db->queryF($sql);
-        } else {
-            $result = $this->db->query($sql);
-        }
-        if (!$result) {
+        if (!$this->db->exec($sql)) {
             return false;
         }
 
@@ -256,13 +250,14 @@ class BaseObjectHandler extends \XoopsPersistableObjectHandler
      * @param bool                  $asObject
      * @return bool FALSE if deletion failed
      */
+    #[\Override]
     public function deleteAll(?\CriteriaElement $criteria = null, $force = true, $asObject = false) //deleteAll($criteria = null)
     {
         $sql = 'DELETE FROM ' . $this->db->prefix($this->dbtable);
         if (null !== $criteria && ($criteria instanceof \Criteria || $criteria instanceof \CriteriaCompo)) {
             $sql .= ' ' . $criteria->renderWhere();
         }
-        if (!$result = $this->db->query($sql)) {
+        if (!$this->db->exec($sql)) {
             return false;
         }
 
@@ -281,12 +276,12 @@ class BaseObjectHandler extends \XoopsPersistableObjectHandler
      */
     public function updateAll($fieldname, $fieldvalue, $criteria = null, $force = false) //updateAll($fieldname, $fieldvalue, $criteria = null)
     {
-        $setClause = \is_numeric($fieldvalue) ? $fieldname . ' = ' . $fieldvalue : $fieldname . ' = ' . $this->db->quoteString($fieldvalue);
+        $setClause = \is_numeric($fieldvalue) ? $fieldname . ' = ' . $fieldvalue : $fieldname . ' = ' . $this->db->quote($fieldvalue);
         $sql       = 'UPDATE ' . $this->db->prefix($this->dbtable) . ' SET ' . $setClause;
         if (null !== $criteria && ($criteria instanceof \Criteria || $criteria instanceof \CriteriaCompo)) {
             $sql .= ' ' . $criteria->renderWhere();
         }
-        if (!$result = $this->db->query($sql)) {
+        if (!$this->db->exec($sql)) {
             return false;
         }
 

@@ -182,5 +182,6 @@ define('_MD_PUBLISHER_NO_COMMENTS', 'No comments');
 
 // Admin link
 \define('_MA_PUBLISHER_ADMIN', 'Admin');
-define('_MD_PUBLISHER_PDF', 'TCPDF for XOOPS installed in /class/libraries/vendor/tecnickcom/tcpdf/');
+\define('_MD_PUBLISHER_PDF', 'TCPDF for XOOPS installed in /vendor/tecnickcom/tcpdf/');
+\define('_MD_PUBLISHER_VIEWMORE', 'View more');
 // ---------------- End ----------------

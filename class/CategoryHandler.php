@@ -13,8 +13,8 @@ namespace XoopsModules\Publisher;
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
@@ -30,11 +30,11 @@ require_once \dirname(__DIR__) . '/include/common.php';
  */
 class CategoryHandler extends \XoopsPersistableObjectHandler
 {
-    private const TABLE      = 'publisher_categories';
-    private const ENTITY     = Category::class;
-    private const ENTITYNAME = 'Category';
-    private const KEYNAME    = 'categoryid';
-    private const IDENTIFIER = 'name';
+    private const string TABLE      = 'publisher_categories';
+    private const string ENTITY     = Category::class;
+    private const string ENTITYNAME = 'Category';
+    private const string KEYNAME    = 'categoryid';
+    private const string IDENTIFIER = 'name';
     /**
      * @var Helper
      */
@@ -55,6 +55,7 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
      *
      * @return \XoopsObject
      */
+    #[\Override]
     public function create($isNew = true)
     {
         $obj = parent::create($isNew);
@@ -75,6 +76,7 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
      * @return mixed reference to the <a href='psi_element://Category'>Category</a> object, FALSE if failed
      *                      object, FALSE if failed
      */
+    #[\Override]
     public function get($id = null, $fields = null)
     {
         static $cats;
@@ -94,6 +96,7 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
      * @param bool         $force
      * @return bool        FALSE if failed, TRUE if already present and unchanged or successful
      */
+    #[\Override]
     public function insert(\XoopsObject $category, $force = false) //insert(&$category, $force = false)
     {
         // Auto create meta tags if empty
@@ -124,6 +127,7 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
      *
      * @return bool FALSE if failed.
      */
+    #[\Override]
     public function delete(\XoopsObject $category, $force = false) //delete(&$category, $force = false)
     {
         /** @var Category $category */
@@ -133,7 +137,7 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
                      ->deleteAll($criteria);
         unset($criteria);
         // Deleting the sub categories
-        $subcats = &$this->getCategories(0, 0, $category->categoryid());
+        $subcats = $this->getCategories(0, 0, $category->categoryid());
         foreach ($subcats as $subcat) {
             $this->delete($subcat);
         }
@@ -163,7 +167,10 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
     public function &getObjects(?\CriteriaElement $criteria = null, $idAsKey = false, $as_object = true) //&getObjects($criteria = null, $idAsKey = false)
     {
         $ret        = [];
-        $theObjects = parent::getObjects($criteria, true);
+        $theObjects = & parent::getObjects($criteria, $idAsKey, $as_object);
+        if (!\is_array($theObjects)) {
+            return $ret;
+        }
         foreach ($theObjects as $theObject) {
             if ($idAsKey) {
                 $ret[$theObject->categoryid()] = $theObject;
@@ -201,12 +208,12 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
             $permissionHandler = $this->helper->getHandler('Permission');
             $categoriesGranted = $permissionHandler->getGrantedItems('category_read');
             if (\count($categoriesGranted) > 0) {
-                $criteria2->add(new \Criteria('categoryid', '(' . \implode(',', $categoriesGranted) . ')', 'IN'));
+                $criteria2->add(new \Criteria('categoryid', \array_map('intval', $categoriesGranted), 'IN'));
             } else {
                 return $ret;
             }
             if (\is_object($GLOBALS['xoopsUser'])) {
-                $criteria2->add(new \Criteria('moderator', $GLOBALS['xoopsUser']->getVar('uid')), 'OR');
+                $criteria2->add(new \Criteria('moderator', $GLOBALS['xoopsUser']->getVar('uid')));
             }
             $criteria->add($criteria2);
         }
@@ -253,12 +260,12 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
             $categoriesGranted = $this->helper->getHandler('Permission')
                                               ->getGrantedItems('item_submit');
             if (\count($categoriesGranted) > 0) {
-                $criteria->add(new \Criteria('categoryid', '(' . \implode(',', $categoriesGranted) . ')', 'IN'));
+                $criteria->add(new \Criteria('categoryid', \array_map('intval', $categoriesGranted), 'IN'));
             } else {
                 return $ret;
             }
             if (\is_object($GLOBALS['xoopsUser'])) {
-                $criteria->add(new \Criteria('moderator', $GLOBALS['xoopsUser']->getVar('uid')), 'OR');
+                $criteria->add(new \Criteria('moderator', $GLOBALS['xoopsUser']->getVar('uid')));
             }
         }
         $categories = $this->getAll($criteria, ['categoryid', 'parentid', 'name'], false, false);
@@ -297,12 +304,12 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
             $categoriesGranted = $this->helper->getHandler('Permission')
                                               ->getGrantedItems('category_read');
             if (\count($categoriesGranted) > 0) {
-                $criteria->add(new \Criteria('categoryid', '(' . \implode(',', $categoriesGranted) . ')', 'IN'));
+                $criteria->add(new \Criteria('categoryid', \array_map('intval', $categoriesGranted), 'IN'));
             } else {
                 return $ret;
             }
             if (\is_object($GLOBALS['xoopsUser'])) {
-                $criteria->add(new \Criteria('moderator', $GLOBALS['xoopsUser']->getVar('uid')), 'OR');
+                $criteria->add(new \Criteria('moderator', $GLOBALS['xoopsUser']->getVar('uid')));
             }
         }
         $categories = $this->getAll($criteria, ['categoryid', 'parentid', 'name'], false, false);
@@ -343,12 +350,12 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
                 $categoriesGranted = $this->helper->getHandler('Permission')
                                                   ->getGrantedItems('category_read');
                 if (\count($categoriesGranted) > 0) {
-                    $criteria->add(new \Criteria('categoryid', '(' . \implode(',', $categoriesGranted) . ')', 'IN'));
+                    $criteria->add(new \Criteria('categoryid', \array_map('intval', $categoriesGranted), 'IN'));
                 } else {
                     return 0;
                 }
                 if (\is_object($GLOBALS['xoopsUser'])) {
-                    $criteria->add(new \Criteria('moderator', $GLOBALS['xoopsUser']->getVar('uid')), 'OR');
+                    $criteria->add(new \Criteria('moderator', $GLOBALS['xoopsUser']->getVar('uid')));
                 }
             }
         }
@@ -365,19 +372,19 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
      */
     public function getSubCats($categories)
     {
-        $criteria = new \CriteriaCompo(new \Criteria('parentid', '(' . \implode(',', \array_keys($categories)) . ')', 'IN'));
+        $criteria = new \CriteriaCompo(new \Criteria('parentid', \array_map('intval', \array_keys($categories)), 'IN'));
         $ret      = [];
         if (!$this->publisherIsAdmin) {
             $categoriesGranted = $this->helper->getHandler('Permission')
                                               ->getGrantedItems('category_read');
             if (\count($categoriesGranted) > 0) {
-                $criteria->add(new \Criteria('categoryid', '(' . \implode(',', $categoriesGranted) . ')', 'IN'));
+                $criteria->add(new \Criteria('categoryid', \array_map('intval', $categoriesGranted), 'IN'));
             } else {
                 return $ret;
             }
 
             if (\is_object($GLOBALS['xoopsUser'])) {
-                $criteria->add(new \Criteria('moderator', $GLOBALS['xoopsUser']->getVar('uid')), 'OR');
+                $criteria->add(new \Criteria('moderator', $GLOBALS['xoopsUser']->getVar('uid')));
             }
         }
         $criteria->setSort('weight');
@@ -400,6 +407,7 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
      * @param bool                  $asObject
      * @return bool FALSE if deletion failed
      */
+    #[\Override]
     public function deleteAll(?\CriteriaElement $criteria = null, $force = true, $asObject = false) //deleteAll($criteria = null)
     {
         $categories = $this->getObjects($criteria);

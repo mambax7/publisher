@@ -10,15 +10,17 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
  */
 
 use Xmf\Request;
+use Xmf\Editor\Contract\EditorModuleProviderInterface;
 use XoopsModules\Publisher\{
+	Form\ArticleForm,
     Category,
     Constants,
     GroupPermHandler,
@@ -32,8 +34,7 @@ require_once __DIR__ . '/header.php';
 $helper->loadLanguage('admin');
 
 // Get the total number of categories
-$categoriesArray = $helper->getHandler('Category')
-                          ->getCategoriesForSubmit();
+$categoriesArray = $helper->getHandler('Category')->getCategoriesForSubmit();
 
 if (!$categoriesArray) {
     redirect_header('index.php', 1, _MD_PUBLISHER_NEED_CATEGORY_ITEM);
@@ -41,17 +42,85 @@ if (!$categoriesArray) {
 
 $groups = $GLOBALS['xoopsUser'] ? $GLOBALS['xoopsUser']->getGroups() : XOOPS_GROUP_ANONYMOUS;
 /** @var GroupPermHandler $grouppermHandler */
-$grouppermHandler = Helper::getInstance()
-                          ->getHandler('GroupPerm'); //xoops_getModuleHandler('groupperm');
-$moduleId         = $helper->getModule()
-                           ->getVar('mid');
+$grouppermHandler = Helper::getInstance()->getHandler('GroupPerm'); //xoops_getModuleHandler('groupperm');
+$moduleId         = $helper->getModule()->getVar('mid');
+
+
+
+
+
+
+//
+//
+//
+//// Create form instance
+///** @var EditorModuleProviderInterface $articleForm */
+//$articleForm = new ArticleForm();
+//
+//// Handle form submission
+//if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+//	$article = $articleForm->processSubmit($_POST);
+//	if ($helper->getHandler('Item')->insert($article)) {
+//		redirect_header('article.php?itemid=' . $article->getVar('itemid'), 3, _MD_PUBLISHER_ITEM_RECEIVED);
+//	}
+//}
+//
+//
+//
+//// Display form
+//$form = $articleForm->createForm();
+//$form->display();
+//
+//
+
+
+
+
+
+
+
+// Create form instance
+/** @var EditorModuleProviderInterface $articleForm */
+
+//$articleForm = new ArticleForm();
+
+// Handle form submission
+//if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+//	$article = $articleForm->processSubmit($_POST);
+//	if ($helper->getHandler('Item')->insert($article)) {
+//		redirect_header('article.php?itemid=' . $article->getVar('itemid'), 3, _MD_PUBLISHER_ITEM_RECEIVED);
+//	}
+//}
+
+
+
+// Display form
+//$form = $articleForm->createForm();
+
+//$form->display();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 $itemId = Request::getInt('itemid', Request::getInt('itemid', 0, 'POST'), 'GET');
 if (0 != $itemId) {
     // We are editing or deleting an article
     /** @var Item $itemObj */
-    $itemObj = $helper->getHandler('Item')
-                      ->get($itemId);
+    $itemObj = $helper->getHandler('Item')->get($itemId);
     if (!(Utility::userIsAdmin() || Utility::userIsAuthor($itemObj) || Utility::userIsModerator($itemObj))) {
         redirect_header('index.php', 1, _NOPERM);
     }
@@ -71,11 +140,9 @@ if (0 != $itemId) {
         redirect_header('index.php', 1, _NOPERM);
     }
     /** @var Item $itemObj */
-    $itemObj = $helper->getHandler('Item')
-                      ->create();
+    $itemObj = $helper->getHandler('Item')->create();
     /** @var Category $categoryObj */
-    $categoryObj = $helper->getHandler('Category')
-                          ->create();
+    $categoryObj = $helper->getHandler('Category')->create();
 }
 
 if ('clone' === Request::getString('op', '', 'GET')) {
@@ -164,7 +231,7 @@ switch ($op) {
 
         $GLOBALS['xoopsOption']['template_main'] = 'publisher_submit.tpl';
         require_once XOOPS_ROOT_PATH . '/header.php';
-        $xoTheme->addScript(XOOPS_URL . '/browse.php?Frameworks/jquery/jquery.js');
+//        $xoTheme->addScript(XOOPS_URL . '/browse.php?Frameworks/jquery/jquery.js');
         $xoTheme->addScript(PUBLISHER_URL . '/assets/js/publisher.js');
         require_once PUBLISHER_ROOT_PATH . '/footer.php';
 
@@ -190,7 +257,7 @@ switch ($op) {
             $xoopsTpl->assign(
                 'langIntroTitle', sprintf(
                 _MD_PUBLISHER_SUB_SNEWNAME, ucwords(
-                $helper->getModule()
+                (string) $helper->getModule()
                        ->name()
             )
             )
@@ -258,7 +325,7 @@ switch ($op) {
     default:
         $GLOBALS['xoopsOption']['template_main'] = 'publisher_submit.tpl';
         require_once XOOPS_ROOT_PATH . '/header.php';
-        $GLOBALS['xoTheme']->addScript(XOOPS_URL . '/browse.php?Frameworks/jquery/jquery.js');
+//        $GLOBALS['xoTheme']->addScript(XOOPS_URL . '/browse.php?Frameworks/jquery/jquery.js');
         $GLOBALS['xoTheme']->addScript(PUBLISHER_URL . '/assets/js/publisher.js');
         require_once PUBLISHER_ROOT_PATH . '/footer.php';
 
@@ -277,7 +344,7 @@ switch ($op) {
             $xoopsTpl->assign(
                 'langIntroTitle', sprintf(
                 _MD_PUBLISHER_SUB_SNEWNAME, ucwords(
-                $helper->getModule()
+                (string) $helper->getModule()
                        ->name()
             )
             )

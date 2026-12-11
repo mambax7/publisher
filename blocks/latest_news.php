@@ -10,20 +10,22 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          Bandit-x
  * @author          Mowaffak
  */
 
-use XoopsModules\Publisher\Common\Configurator;
-use XoopsModules\Publisher\Constants;
-use XoopsModules\Publisher\Helper;
-use XoopsModules\Publisher\ItemHandler;
-use XoopsModules\Publisher\Seo;
-use XoopsModules\Publisher\Utility;
+use XoopsModules\Publisher\{
+    Common\Configurator,
+    Constants,
+    Helper,
+    ItemHandler,
+    Seo,
+    Utility
+};
 
 require_once \dirname(__DIR__) . '/include/common.php';
 
@@ -62,7 +64,7 @@ function publisher_latest_news_show($options)
     $allcats = false;
     if (empty($options[31])) {
         $allcats = true;
-    } elseif (in_array(0, explode(',', $options[31]), true)) {
+    } elseif (in_array(0, explode(',', (string) $options[31]), true)) {
         $allcats = true;
     }
 
@@ -104,7 +106,7 @@ function publisher_latest_news_show($options)
         $item            = [];
         $item['itemurl'] = $itemObj->getItemUrl();
         $item['title']   = $itemObj->getItemLink();
-        $item['alt']     = strip_tags($itemObj->getItemLink());
+        $item['alt']     = strip_tags((string) $itemObj->getItemLink());
         $mainImage       = $itemObj->getMainImage();
         if (empty($mainImage['image_path'])) {
             $mainImage['image_path'] = PUBLISHER_URL . '/assets/images/default_image.jpg';
@@ -197,7 +199,7 @@ function publisher_latest_news_show($options)
         $item['topic_title'] = '';
         if (1 == $options[21]) {
             $item['topic_title']    = $itemObj->getCategoryLink();
-            $item['category']       = strip_tags($itemObj->getCategoryLink());
+            $item['category']       = strip_tags((string) $itemObj->getCategoryLink());
             $block['lang_category'] = _MB_PUBLISHER_CATEGORY;
         }
 

@@ -13,12 +13,16 @@ namespace XoopsModules\Publisher;
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
  */
+
+use XoopsModules\Publisher\{
+    Form
+};
 
 /** @var Helper $this- >helper */
 require_once \dirname(__DIR__) . '/include/common.php';
@@ -301,7 +305,7 @@ class Category extends \XoopsObject
         $tags['CATEGORY_NAME'] = $this->name();
         $tags['CATEGORY_URL']  = $this->getCategoryUrl();
         /** @var \XoopsNotificationHandler $notificationHandler */
-        $notificationHandler = \xoops_getHandler('notification');
+        $notificationHandler = xoops_getHandler('notification');
         $notificationHandler->triggerEvent('global_item', 0, 'category_created', $tags);
     }
 

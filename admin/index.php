@@ -20,14 +20,17 @@
 
 use Xmf\Module\Admin;
 use Xmf\Request;
-use XoopsModules\Publisher\Common\Configurator;
-use XoopsModules\Publisher\Common\TestdataButtons;
-use XoopsModules\Publisher\Helper;
-use XoopsModules\Publisher\Utility;
+use XoopsModules\Publisher\{
+    Common\Configurator,
+    Common\TestdataButtons,
+    Helper,
+    Utility
+};
 
 require_once __DIR__ . '/admin_header.php';
 
 xoops_cp_header();
+/** @var Admin $adminObject */
 $adminObject  = Admin::getInstance();
 $utility      = new Utility();
 $configurator = new Configurator();
@@ -50,7 +53,7 @@ foreach (array_keys($copyFiles) as $i) {
 }
 */
 
-if (\is_file(XOOPS_ROOT_PATH . '/class/libraries/vendor/tecnickcom/tcpdf/tcpdf.php')) {
+if (\is_file(XOOPS_ROOT_PATH . '/class/libraries/vendor/tecnickcom/tcpdf/tcpdf.php') || \is_file(XOOPS_TRUST_PATH . '/vendor/tecnickcom/tcpdf/tcpdf.php')) {
     $adminObject->addConfigBoxLine('<span style="color:green;"><img src="' . $pathIcon16 . '/1.png" alt="!">' . _MD_PUBLISHER_PDF . '</span>', 'default');
 } else {
     $adminObject->addConfigBoxLine('<span style="color:#ff0000;"><img src="' . $pathIcon16 . '/0.png" alt="!">' . _MD_PUBLISHER_ERROR_NO_PDF . '</span>', 'default');
@@ -59,7 +62,7 @@ if (\is_file(XOOPS_ROOT_PATH . '/class/libraries/vendor/tecnickcom/tcpdf/tcpdf.p
 $modStats    = [];
 $moduleStats = $utility::getModuleStats($configurator);
 
-$adminObject->addInfoBox(constant('CO_' . $moduleDirNameUpper . '_' . 'STATS_SUMMARY'));
+$adminObject->addInfoBox(constant('_CO_' . $moduleDirNameUpper . '_' . 'STATS_SUMMARY'));
 if ($moduleStats && \is_array($moduleStats)) {
     foreach ($moduleStats as $key => $value) {
         switch ($key) {
@@ -104,7 +107,7 @@ if ($helper->getConfig('displaySampleButton')) {
     TestdataButtons::loadButtonConfig($adminObject);
     $adminObject->displayButton('left', '');
 }
-$op = Request::getString('op', 0, 'GET');
+$op = Request::getString('op', '0', 'GET');
 switch ($op) {
     case 'hide_buttons':
         TestdataButtons::hideButtons();

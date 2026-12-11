@@ -10,8 +10,8 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
@@ -113,11 +113,11 @@ if ($term && 'none' !== Request::getString('submit', 'none', 'POST')) {
     if (!empty($search_username)) {
         $uname_required  = true;
         $search_username = $GLOBALS['xoopsDB']->escape($search_username);
-        if (!$result = $GLOBALS['xoopsDB']->query('SELECT uid FROM ' . $GLOBALS['xoopsDB']->prefix('users') . ' WHERE uname LIKE ' . $GLOBALS['xoopsDB']->quoteString("%$search_username%"))) {
+        if (!$result = $GLOBALS['xoopsDB']->query('SELECT uid FROM ' . $GLOBALS['xoopsDB']->prefix('users') . ' WHERE uname LIKE ' . $GLOBALS['xoopsDB']->quote("%$search_username%"))) {
             redirect_header(PUBLISHER_URL . '/search.php', 1, _CO_PUBLISHER_ERROR);
         }
         $uid = [];
-        while (false !== ($row = $GLOBALS['xoopsDB']->fetchArray($result))) {
+        while (false !== ($row = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false))) {
             $uid[] = $row['uid'];
         }
     } else {
@@ -178,7 +178,7 @@ if ($term && 'none' !== Request::getString('submit', 'none', 'POST')) {
         if ($search_info) {
             $search_info .= '<br>';
         }
-        $search_info .= _CO_PUBLISHER_UID . ': ' . htmlspecialchars($search_username, ENT_QUOTES | ENT_HTML5);
+        $search_info .= _CO_PUBLISHER_UID . ': ' . htmlspecialchars((string) $search_username, ENT_QUOTES | ENT_HTML5);
     }
     $xoopsTpl->assign('search_info', $search_info);
 }
@@ -283,7 +283,7 @@ $xoopsTpl->assign('searchin_select', $searchSelect);
 $xoopsTpl->assign('category_select', $categorySelect);
 $xoopsTpl->assign('sortby_select', $sortbySelect);
 $xoopsTpl->assign('search_term', htmlspecialchars($term, ENT_QUOTES | ENT_HTML5));
-$xoopsTpl->assign('search_user', $username);
+$xoopsTpl->assign('search_user', htmlspecialchars($username, ENT_QUOTES | ENT_HTML5));
 
 $xoopsTpl->assign(
     'modulename', $helper->getModule()

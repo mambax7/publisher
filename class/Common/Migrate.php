@@ -17,7 +17,7 @@ namespace XoopsModules\Publisher\Common;
  *
  * @category  Migrate
  * @author    Richard Griffith <richard@geekwright.com>
- * @copyright 2016 XOOPS Project (https://xoops.org)
+ * @copyright 2000-2026 XOOPS Project (https://xoops.org)
  * @license   GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @link      https://xoops.org
  */
@@ -65,8 +65,8 @@ class Migrate extends \Xmf\Database\Migrate
     {
         if ($this->tableHandler->useTable($tableName)) {
             $attributes = $this->tableHandler->getColumnAttributes($tableName, $columnName);
-            if (false !== \mb_strpos($attributes, ' int(')) {
-                if (false === \mb_strpos($attributes, 'unsigned')) {
+            if (false !== \mb_strpos((string) $attributes, ' int(')) {
+                if (false === \mb_strpos((string) $attributes, 'unsigned')) {
                     $this->tableHandler->alterColumn($tableName, $columnName, " bigint(16) NOT NULL  DEFAULT '0' ");
                     $this->tableHandler->update($tableName, [$columnName => "4294967296 + $columnName"], "WHERE $columnName < 0", false);
                 }

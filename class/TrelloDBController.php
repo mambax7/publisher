@@ -7,16 +7,12 @@ namespace XoopsModules\Publisher;
  */
 class TrelloDBController
 {
-    /** @var \XoopsMySQLDatabase */
-    private $db;
-
     /**
      * TrelloDBController constructor.
-     * @param \XoopsMySQLDatabase $xoopsDb
+     * @param \XoopsMySQLDatabase $db
      */
-    public function __construct($xoopsDb)
+    public function __construct(private $db)
     {
-        $this->db = $xoopsDb;
     }
 
     /**

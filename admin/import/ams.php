@@ -10,8 +10,8 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
@@ -48,8 +48,8 @@ if ('start' === $op) {
 
     $sql = 'SELECT COUNT(*) FROM ' . $GLOBALS['xoopsDB']->prefix('ams_topics');
     $result = $GLOBALS['xoopsDB']->query($sql);
-    if ($GLOBALS['xoopsDB']->isResultSet($result)) {
-        [$totalCat] = $GLOBALS['xoopsDB']->fetchRow($result);
+    if ($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) {
+        [$totalCat] = \is_array($_xfRow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchRow($result) : false)) ? $_xfRow : [null];
     } else {
         $totalCat = 0;
     }
@@ -61,8 +61,7 @@ if ('start' === $op) {
         require_once $GLOBALS['xoops']->path('class/xoopstree.php');
 
         $result = $GLOBALS['xoopsDB']->query('SELECT COUNT(*) FROM ' . $GLOBALS['xoopsDB']->prefix('nw_stories'));
-        [$totalArticles] = $GLOBALS['xoopsDB']->fetchRow($result);
-
+        [$totalArticles] = \is_array($_xfRow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchRow($result) : false)) ? $_xfRow : [null];
         if (0 == $totalArticles) {
             echo '<span style="color: #567; margin: 3px 0 12px 0; font-size: small; display: block; ">' . sprintf(_AM_PUBLISHER_IMPORT_MODULE_FOUND_NO_ITEMS, $importFromModuleName, $totalArticles) . '</span>';
         } else {
@@ -139,7 +138,7 @@ if ('start' === $op) {
             $result         = $GLOBALS['xoopsDB']->query($sql);
             $catCboxOptions = [];
 
-            while ([$cid, $pid, $catTitle, $articleCount] = $GLOBALS['xoopsDB']->fetchRow($result)) {
+            while (\is_array($_xfRow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchRow($result) : false)) && ([$cid, $pid, $catTitle, $articleCount] = $_xfRow)) {
                 $catTitle             = $myts->displayTarea($catTitle);
                 $catCboxOptions[$cid] = "$catTitle ($articleCount)";
             }
@@ -229,7 +228,7 @@ if ('go' === $op) {
     //    $newid = $resultImageCategory->getVar('imgcat_id');
 
     $oldToNew = [];
-    while (false !== ($arrCat = $GLOBALS['xoopsDB']->fetchArray($resultCat))) {
+    while (false !== ($arrCat = (($GLOBALS['xoopsDB']->isResultSet($resultCat) && ($resultCat instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($resultCat) : false))) {
         $newCat           = [];
         $newCat['oldid']  = $arrCat['topic_id'];
         $newCat['oldpid'] = $arrCat['topic_pid'];
@@ -299,7 +298,7 @@ if ('go' === $op) {
        WHERE s.picture <> ''
        AND c.imgcat_name = '" . PUBLISHER_DIRNAME . "'";
 
-        $resultPictures = $GLOBALS['xoopsDB']->query($sql);
+        $resultPictures = $GLOBALS['xoopsDB']->exec($sql);
 
         $newCat['newid'] = $categoryObj->categoryid();
         ++$cnt_imported_cat;
@@ -308,7 +307,7 @@ if ('go' === $op) {
 
         $sql            = 'SELECT * FROM ' . $GLOBALS['xoopsDB']->prefix('ams_article') . ' WHERE topicid=' . $arrCat['topic_id'];
         $resultArticles = $GLOBALS['xoopsDB']->query($sql);
-        while (false !== ($arrArticle = $GLOBALS['xoopsDB']->fetchArray($resultArticles))) {
+        while (false !== ($arrArticle = (($GLOBALS['xoopsDB']->isResultSet($resultArticles) && ($resultArticles instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($resultArticles) : false))) {
             // insert article
 
             /** @var \XoopsPersistableObjectHandler $itemObj */
@@ -371,7 +370,7 @@ if ('go' === $op) {
             $sql              = 'SELECT * FROM ' . $GLOBALS['xoopsDB']->prefix('ams_article_files') . ' WHERE storyid=' . $arrArticle['storyid'];
             $resultFiles      = $GLOBALS['xoopsDB']->query($sql);
             $allowedMimetypes = '';
-            while (false !== ($arrFile = $GLOBALS['xoopsDB']->fetchArray($resultFiles))) {
+            while (false !== ($arrFile = (($GLOBALS['xoopsDB']->isResultSet($resultFiles) && ($resultFiles instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($resultFiles) : false))) {
                 $filename = $GLOBALS['xoops']->path('uploads/AMS/attached/' . $arrFile['downloadname']);
                 if (file_exists($filename)) {
                     if (copy($filename, $GLOBALS['xoops']->path('uploads/publisher/' . $arrFile['filerealname']))) {

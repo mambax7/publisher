@@ -7,15 +7,12 @@ namespace XoopsModules\Publisher;
  */
 class TrelloManagement
 {
-    private $xoopsDb;
-
     /**
      * TrelloManagement constructor.
      * @param $xoopsDb
      */
-    public function __construct($xoopsDb)
+    public function __construct(private $xoopsDb)
     {
-        $this->xoopsDb = $xoopsDb;
     }
 
     /**
