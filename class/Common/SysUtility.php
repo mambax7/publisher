@@ -453,7 +453,7 @@ class SysUtility
      */
     public static function renameUploadFolder(): bool
     {
-        $moduleDirName      = \basename(\dirname(__DIR__));
+        $moduleDirName      = \basename(\dirname(__DIR__, 2));
         $moduleDirNameUpper = \mb_strtoupper($moduleDirName);
         $helper             = Helper::getInstance();
 
