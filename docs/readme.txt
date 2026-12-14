@@ -1,70 +1,49 @@
-READ ME FIRST
-_____________________________________________________________________
+Publisher 2.0.0 RC1
+===================
+14 December 2026
 
-Forked from SmartSection 2.14 as a starting base, but redone somewhat from the ground up to reduce the overall server load and deal with bugs and such.
+Organize articles in categories, schedule publication and expiry, and manage submissions, images and attachments.
 
-Features:
+Requires PHP 8.2 or later and XOOPS 2.7.0 or later.
+Use a database supported by your XOOPS installation.
 
-- Categories and Subcategories
-- Pages
-- Four basic templates, custom templates
-- File Wrapping
-- Page/Category images
-- File attachments
-- Scheduled publishing and expiration
-- Order by date, ratings, sort order
-- Ratings
-- Comments
-- SEO
-- Permissions: Submissions, Submit/Edit fields, Categories, Pages, Moderation (global)
-- CK Editor and others using XOOPSeditors
-- Import from SmartSection and News modules
-- Easy cloning (change the directory name)
+Installation and updates
+------------------------
+1. Use a test site for this release candidate. Before an update, back up
+   the database, module directory and uploads. Test restoring them together.
+2. Extract the ZIP. Rename the folder containing xoops_version.php to
+   publisher and place it under the site's modules directory. Check that
+   modules/publisher/xoops_version.php exists without an extra directory.
+3. In Administration, open System > Modules. Install Publisher on a new site
+   or update the existing module. Do not uninstall it to perform an update.
+4. Review preferences and group permissions. Clear the caches through
+   System > Maintenance and test with a non-administrator account.
 
+Import sample data only on a disposable site. The import can replace
+existing content and permissions. Skip it when testing an upgrade with
+a populated database.
 
- REQUIREMENTS
- _____________________________________________________________________
+First article
+-------------
+Create a category and grant category read access to the intended groups.
+Create an article in that category and publish it. Check its publication
+date and expiry. A reader needs both a readable category and a published,
+current article. Verify the result with a member account and a guest.
+Keep an offline article for a direct access check.
 
-- PHP version >= 5.5
-- XOOPS version >= 2.5.8
+Optional PDF output
+-------------------
+Publisher checks the following TCPDF locations in order.
 
-INSTALLATION
-_____________________________________________________________________
+1. XOOPS_ROOT_PATH/class/libraries/vendor/tecnickcom/tcpdf/tcpdf.php
+2. XOOPS_TRUST_PATH/vendor/tecnickcom/tcpdf/tcpdf.php
 
-1) You install the module as just any other XOOPS module.
-Detailed instructions on installing modules are available in the XOOPS Operations Manual:
-https://xoops.gitbook.io/xoops-operations-guide/details"
+Use a compatible TCPDF installation in one of these locations. Enable the
+PDF option only after verifying the library, then open a PDF for a published
+article. Article publishing itself does not require TCPDF.
 
-2) PDF in XOOPS 2.5.8
-If you want to use the PDF feature in Publisher, you will need to copy the TCPDF library to your XOOPS folder:
+Before an update, preserve uploaded files, category images, attachments
+and custom theme templates. Check article URLs and attachments afterwards.
 
-/class/libraries/vendor/
-
-a) create the folders there:
-
-/tecnickcom/tcpdf/
-
-so it looks like:
-
-/class/libraries/vendor/tecnickcom/tcpdf/
-
-b) download the TCPDF library. You have three choices:
-
- i) download the streamlined XOOPS version from: https://sourceforge.net/projects/chgxoops/files/Frameworks/tcpdf_for_xoops/
-
- ii) download the latest full release from: https://github.com/tecnickcom/TCPDF/releases
-
- iii) If you feel comfortable with Composer (https://getcomposer.org/) add this line to your "composer.js" file located in /class/libraries/:
-
-  "tecnickcom/tcpdf":"6.*"
-
-and then run the command:
-
-    composer update
-
-Your PDF should now work.
-
-Enjoy your XOOPS Publisher module!
-
-Your XOOPS Development Team
-
+See docs/changelog.txt for the release history.
+https://github.com/mambax7/publisher/issues

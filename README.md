@@ -1,21 +1,25 @@
-![alt XOOPS CMS](https://xoops.org/images/logoXoopsPhp81.png)
-## Publisher module for [XOOPS CMS 2.5.10+](https://xoops.org)
-[![XOOPS CMS Module](https://img.shields.io/badge/XOOPS%20CMS-Module-blue.svg)](https://xoops.org)
-[![Software License](https://img.shields.io/badge/license-GPL-brightgreen.svg?style=flat)](https://www.gnu.org/licenses/gpl-2.0.html)
+# Publisher 2.0.0 RC1
 
-[![Scrutinizer Code Quality](https://img.shields.io/scrutinizer/g/mambax7/publisher.svg?style=flat)](https://scrutinizer-ci.com/g/mambax7/publisher/?branch=master)
-[![Codacy Badge](https://api.codacy.com/project/badge/grade/2d27c0023ee54f0b9ba2b5d17a68b2a5)](https://www.codacy.com/app/mambax7/publisher)
-[![Code Climate](https://img.shields.io/codeclimate/github/mambax7/publisher.svg?style=flat)](https://codeclimate.com/github/mambax7/publisher)
-[![Latest Pre-Release](https://img.shields.io/github/tag/XoopsModules25x/publisher.svg?style=flat)](https://github.com/XoopsModules25x/publisher/tags/)
-[![Latest Version](https://img.shields.io/github/release/XoopsModules25x/publisher.svg?style=flat)](https://github.com/XoopsModules25x/publisher/releases/)
+Organize articles in categories, schedule publication and expiry, and manage submissions, images and attachments.
 
-**Content Publishing module** for [XOOPS CMS](https://xoops.org) for static/HTML content and dynamic articles stored and presented in a hierarchical manner
+**Requires PHP 8.2 or later and XOOPS 2.7.0 or later.** This release candidate is intended for testing.
 
-[![Tutorial Available](https://xoops.org/images/tutorial-available-blue.svg)](https://xoops.gitbook.io/publisher-tutorial/) Tutorial: see [GitBook](https://xoops.gitbook.io/publisher-tutorial/).
-To contribute to the Tutorial, [fork it on GitHub](https://github.com/XoopsDocs/publisher-tutorial)
+## Installation
 
-[![Translations on Transifex](https://xoops.org/images/translations-transifex-blue.svg)](https://www.transifex.com/xoops)
+Extract the source ZIP and rename the directory containing `xoops_version.php` to `publisher`. Place it in `htdocs/modules/` and install or update **Publisher** in System → Modules. Back up your database and uploads before updating. Import sample data only on a disposable site because it can replace existing data.
 
-Please visit us on https://xoops.org
+[Installation and configuration](docs/readme.txt) · [Release history](docs/changelog.txt) · [License](LICENSE)
 
-Current and upcoming "next generation" versions of XOOPS CMS are crafted on GitHub at: https://github.com/XOOPS
+## Changes in RC1
+
+- Restore PHP 8.2 compatibility in the article, category, file, rating and vote handlers and the sample data controls.
+- Rename the correct module upload directory on uninstall.
+- Document the XOOPS 2.7.0 minimum and the optional TCPDF locations.
+
+## Testing
+
+Tested on XOOPS 2.7.5 RC1 with PHP 8.2. Live access checks passed for guests, members and administrators. The optional PDF export was outside these checks. Publisher 2.0.0 targets the XOOPS 2.7 series.
+
+[Report a problem](https://github.com/mambax7/publisher/issues) with your module, XOOPS, PHP and database versions, the affected user group, and steps to reproduce it.
+
+[Module tutorial](https://xoops.gitbook.io/publisher-tutorial/) · [Translations](https://github.com/XoopsLanguages) · [XOOPS](https://xoops.org/)

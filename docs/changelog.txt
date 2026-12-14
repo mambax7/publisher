@@ -1,3 +1,9 @@
+<h5>2.0.0 RC1 [2026-12-14]</h5>  XOOPS 2.7.0+, PHP 8.2+
+<hr>
+- Restore PHP 8.2 compatibility in the article, category, file, rating and vote handlers and the sample data controls.
+- Rename the correct module upload directory on uninstall.
+- Document the XOOPS 2.7.0 minimum and the optional TCPDF locations.
+
 <h5>2.0.0 Alpha.1       [NOT RELEASED]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.33, PHP 8.2.3
 <hr>
 - refactoring (mamba)
