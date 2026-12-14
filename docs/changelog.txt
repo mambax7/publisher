@@ -1,15 +1,23 @@
-<h5>2.0.0 RC1 [2026-12-14]</h5>  XOOPS 2.7.0+, PHP 8.2+
-<hr>
+<h1>Publisher changelog</h1>
+
+<h2>2.0.0 RC1 [2026-12-14]</h2>
+
+XOOPS 2.7.0+, PHP 8.2+
+
 - Restore PHP 8.2 compatibility in the article, category, file, rating and vote handlers and the sample data controls.
 - Rename the correct module upload directory on uninstall.
 - Document the XOOPS 2.7.0 minimum and the optional TCPDF locations.
+- Correct the installation directory in the setup guide and remove development files from the release archive.
+- Add a private reporting link for Publisher through GitHub Security Advisories.
 
 <h5>2.0.0 Alpha.1       [NOT RELEASED]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.33, PHP 8.2.3
 <hr>
+
 - refactoring (mamba)
 
 <h5>1.8.0 Alpha.12       [NOT RELEASED]</h5>  Dev: XOOPS 2.7.0, PHP 7.4.33, PHP 8.2.5, PHP 8.4.3
 <hr>
+
 - add cleanCache and renameUploadFolder to SysUtility (mamba)
 - add onuninstall.php (mamba)
 - fix for types (heyula/mamba)
@@ -17,6 +25,7 @@
 
 <h5>1.8.0 Alpha.11       [2022-01-25]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.26, PHP 8.1.2
 <hr>
+
 - delete /custom folders from /templates_bootstrap (alain01/mamba)
 - cosmetics (mamba)
 - added field for custom templates for category view (heyula/mamba)
@@ -24,16 +33,19 @@
 
 <h5>1.8.0 Alpha.10b       [2022-01-23]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.26, PHP 8.1.2
 <hr>
+
 - fix for self-submitting CategoryForm (heyula/mamba)
 
 <h5>1.8.0 Alpha.10       [2022-01-23]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.26, PHP 8.1.2
 <hr>
+
 - replaced <{$newitems.itemurl}> with <{$item.itemurl}> (heyula)
 - fix for ThemeTabForm (missing access to /include/common.php) (Mason Chang/mamba)
 
 
 <h5>1.8.0 Alpha.9       [2022-01-23]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.26, PHP 8.1.2
 <hr>
+
 - missing (int) cast (heyula/mamba)
 - added Confirm and MigrateHelper classes (goffy/mamba)
 - added option for custom templates for articles in individual categories (heyula/mamba)
@@ -41,6 +53,7 @@
 
 <h5>1.8.0 Alpha.8       [2022-01-14]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.26, PHP 8.1.1
 <hr>
+
 - updated calls to Tagbar and Formtag to use the new classes (mamba)
 - https cosmetics (mamba)
 - removed hidden form field for uid (@ihackcode)
@@ -54,10 +67,12 @@
 
 <h5>1.8.0 Alpha.7       [2021-12-06]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.26, PHP 8.1.0
 <hr>
+
 - temp fixes for XoopsUser in JSON-LD, when user not logged in (mamba)
 
 <h5>1.8.0 Alpha.6       [2021-12-06]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.26, PHP 8.1.0
 <hr>
+
 - added Blocksadmin class (mamba)
 - semantic versioning (mamba)
 - added test images (mamba)
@@ -71,6 +86,7 @@
 
 <h5>1.08 Alpha 5       [2021-08-28]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.22, PHP 8.0.9
 <hr>
+
 - updated articles testdata with voting (mamba)
 - set $icons in ItemForm (mamba)
 - added votetype to Vote/Ratings classes (mamba)
@@ -90,12 +106,14 @@
 
 <h5>1.08 Alpha 4       [2021-01-12]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.14, PHP 8.0.1
 <hr>
+
 - added votetype column in update (goffy)
 - added rating selection in item form (mamba)
 
 
 <h5>1.08 Alpha 3       [2021-01-01]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.13, PHP 8.0
 <hr>
+
 - fix in_array() for anonymous permissions (oswaldo/mamba)
 - new voting/rating system (goffy/mamba)
 - Category Moderator Fix for XoopsModules25x/publisher#151 (ihackcode)
@@ -111,6 +129,7 @@
 
 <h5>1.08 Alpha 2       [2020-07-08]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.7
 <hr>
+
 - Various fixes (ihackcode)
 - timezone conversion (ihackcode)
 - Convert user time to Server time on saving items (ihackcode)
@@ -120,14 +139,15 @@
 
 <h5>1.08 Alpha 1       [2020-05-18]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.6
 <hr>
+
 - added Option to display default image if no article image selected in article page (liomj)
 - separate Latest Published Article in Index/Category and Article Page (liomj)
-- changed Preferences order and add new option for better readibility (liomj)  
- --Latest Published Articles in Index and Category Page 
- --Article page 
- --All Latest Published Articles in Article Page 
- --Archive Page 
- --Item by The Same Author Page 
+- changed Preferences order and add new option for better readibility (liomj)
+ --Latest Published Articles in Index and Category Page
+ --Article page
+ --All Latest Published Articles in Article Page
+ --Archive Page
+ --Item by The Same Author Page
 - added new options to enabled/disable item in article page (liomj)
 - added new options to enabled/disable item in item by the same author page (liomj)
 - added new options to enabled/disable item in blocks (liomj)
@@ -142,7 +162,7 @@
 - added new options in preferences to enable/disable item in archive page (liomj)
 - restructured Archive page templates (liomj)
 - restructured Item by the same Author page templates (liomj)
-- separate Poster and Date in index,article page & blocks (liomj)   
+- separate Poster and Date in index,article page & blocks (liomj)
 - separate PDF and Print Button from AdminLinks (liomj)
 - removed unused tellafriend module support from AdminLinks (liomj)
 - removed unused Poster avatar from article page (liomj)
@@ -162,7 +182,7 @@
 - added check uid (goffy)
   -- new item get current uid as default
   -- if access user is not granted then current uid will be used as default
-- added option to display number of reads in block spotlight (goffy)  
+- added option to display number of reads in block spotlight (goffy)
 - Notification Title tag inadvertently overloaded (zyspec)
 - config updates, moved to /config (mamba)
 - use __NAMESPACE__ in Helper (mamba)
@@ -177,12 +197,14 @@
 
 <h5>1.07 Final       [2019-06-08]</h5>  Dev: XOOPS 2.5.10, PHP 7.3.6
 <hr>
+
 - Unnecessary closures (mamba)
 - fix: delete $publisherIsAdmin check (mamba)
 
 
 <h5>1.07 RC2       [2019-06-08]</h5>  Dev: XOOPS 2.5.10, PHP 7.3.6
 <hr>
+
 - reverted in_array() true check (mamba)
 - added language folder for test data (mamba)
 - added expiration date (goffy)
@@ -207,6 +229,7 @@
 
 <h5>1.07 RC1       [2019-02-09]</h5>  Dev: XOOPS 2.5.10, PHP 7.2.8
 <hr>
+
 - added Resizer class for image upload (goffy)
 - added check for cloned repository existence on GitHub (goffy/mamba)
 - fixed block selection bug (liomj/mamba)
@@ -215,6 +238,7 @@
 
 <h5>1.07 Beta 1       [NOT RELEASED]</h5> Dev: XOOPS 2.5.9, PHP 7.3.1
 <hr>
+
 - fix missing /admin folder (SMEDrieben/mamba)
 - add fpm-fcgi for htaccess (alfredsx)
 - fix rss feed  (alfredsx)
@@ -226,6 +250,7 @@
 
 <h5>1.06 Final       [2018-08-01]</h5>  Dev: XOOPS 2.5.9, PHP 7.2.8
 <hr>
+
 - cosmetics (mamba)
 - reversing to old way of checking editors (mamba)
 - fix installation error (mamba)
@@ -233,6 +258,7 @@
 
 <h5>1.06 RC 1       [2018-07-15]</h5>  Dev: XOOPS 2.5.9, PHP 7.2.7
 <hr>
+
 - fix countable in install (mamba)
 - improved FilesManagement (mamba)
 - fix Configurator (mamba)
@@ -244,12 +270,14 @@
 
 <h5>1.06 Beta 4       [2018-05-07]</h5>  Dev: XOOPS 2.5.9, PHP 7.2.5
 <hr>
+
 - fixed notifications bug (mamba)
 - added responsive image (mamba)
 
 
 <h5>1.06 Beta 3       [2018-03-15]</h5>  Dev: XOOPS 2.5.9, PHP 7.2.3
 <hr>
+
 - added Constants (mamba)
 - added truncateHTML (mamba)
 - replaced truncateTagSafe with truncateHTML (mamba)
@@ -257,12 +285,14 @@
 
 <h5>1.06 Beta 2       [2017-12-09]</h5>  Dev: XOOPS 2.5.9, PHP 7.2.1
 <hr>
+
 - addded missing common traits (goffy/mamba)
 - fix for page styling in categories (liomj/mamba)
 
 
 <h5>1.06 Beta 1       [NOT RELEASED]</h5>
 <hr>
+
 - namespaces (mamba)
 - work in progress
 
@@ -271,6 +301,7 @@
 
 <h5>1.05 RC 4       [2017-11-15]</h5>
 <hr>
+
 - fix breadcrumb for subcategories (bleekk)
 - change checkVerXoops(mamba)
 - fix confurator link (zyspec)
@@ -279,6 +310,7 @@
 
 <h5>1.05 RC 3       [2017-11-10]</h5>
 <hr>
+
 - fix bug in item class using $publisher helper (mydarkglobe/mamba)
 - added getDirname() to helper class (mamba)
 - replace $xoopsModule->getVar('dirname', 'n') with helper publisher->getDirname() (mamba)
@@ -286,6 +318,7 @@
 
 <h5>1.05 RC 2       [2017-09-08]</h5>
 <hr>
+
 - update Help, .html to .tpl (mamba)
 - conversion of Publisher helper class to XMF (mamba)
 - short array syntax (mamba)
@@ -294,6 +327,7 @@
 
 
 <h5>1.05 RC 1       [NOT RELEASED]</h5>
+
 - fixed Pagination issues (geekwright)
 - check nonce and file path (geekwright)
 - escape search string (geekwright)
@@ -307,6 +341,7 @@
 
 
 <h5>1.05 Beta 1       [NOT RELEASED]</h5>
+
 - PSR-2 code cosmetics (mamba)
 - addNavigation(basename(__FILE__))  (mamba)
 - dirname(__FILE__) to __DIR__ (mamba)
@@ -336,12 +371,14 @@
 - changed 'include_once' to 'require_once' (mamba)
 
 <h5>1.04 FINAL       [2015-10-21]</h5>
+
 - added XoopsLocal::number_format for rating in author_items.php (mamba)
 - added _SHORTDATESTRING to use for date formatting in author_items.php (mamba)
 - added "img-responsive" to all images in index.php and item.php (mamba) (temporary fix for Bootstrap)
 - cosmetics in publisher_author_items.tpl (mamba)
 
 <h5>1.04 RC 2       [NOT RELEASED]</h5>
+
 - change TEXT fields to allow NULL, needed for import in "strict" mode (mamba)
 - changed min_db to 5.5 (mamba)
 - changed "emptyString" function in metagen.php to static to allow a callback from a static "generateSeoTitle" (mamba)
@@ -349,6 +386,7 @@
 - updated import from News 1.71 (mamba)
 
 <h5>1.04 RC 1       [NOT RELEASED]</h5>
+
 - fix bug when date change by user is not allowed (cesagonchu/mamba)
 - fix case when TCPDF is not available, incl. warning in Admin (cesagonchu/mamba)
 - fix for HTML in Category description (mage)
@@ -358,25 +396,30 @@
 - onupdate remove all .html templates from DB (mamba)
 
 <h5>1.03 FINAL       (2015-07-10)</h5>
+
 - Fix preg_replace /e ( (cesagonchu/mamba)
 - fixed link to PHP Date info (cesagonchu/mamba)
 
 <h5>1.03 RC 2       (2016-07-09)</h5>
+
 - fixed New/Recent blocks not visible if only 1 article (cesagonchu/bleekk)
 - fixed Invalid argument supplied for foreach() in profile/userinfo.php?uid=1 if user has no articles (cesagonchu/mamba)
 - moved Clone icon to the right side (mamba)
 
 <h5>1.03 RC 1       (2016-07-07)</h5>
+
 - fixed Undefined offset: 0 in file /modules/publisher/class/file.php (bleekk/mamba)
 - fixed Recent Articles List Block (bleekk/mamba)
 - fixed Recent Articles Details Block (mamba)
 - changed: if selected "Display block summary on articles page", both Summary & Body are displayed (bleekk/mamba)
 
 <h5>1.03 Beta 4       [NOT RELEASED]</h5>
+
 - fixed bug in Latest news block (mamba)
 - added copy blank.png in index.php (mamba)
 
 <h5>1.03 Beta 3       [NOT RELEASED]</h5>
+
 - removed @version (mamba)
 - standardization on addNavigation(basename(__FILE__) (mamba)
 - standardize HTML $lt;br&gt; tags
@@ -394,11 +437,13 @@
 - remove pass-by-ref for non-vars (zyspec)
 
 <h5>1.03 Beta 2       (2016-03-20)</h5>
+
 - fixed: bugs on submit (mamba)
 - replaced XoopsFormTag with TagFormTag (mamba)
 - adjusted TCPDF location to /class/libraries/vendor/tecnickcom/tcpdf/ for Composer (mamba)
 
 <h5>1.03 Beta 1       (2016-03-19)</h5>
+
 - fixed: deleting item image (ggoffy)
 - fixed: calling getSummary & getBody (bleekk)
 - fixed: ->itemId (SMEDrieben/mamba)
@@ -406,6 +451,7 @@
 - updates for PHP7, XOOPS 2.5.8 (mamba)
 
 <h5>1.02 Final       (2016-01-05)</h5>
+
 - fixed bug: wrong options in Latest News block (mamba)
 - added "All" checkbox in Category for group permissions (mamba)
 - fixes in clone.php (ggoffy)
@@ -416,11 +462,13 @@
 - adding link to on-line Tutorial (mamba)
 
 <h5>1.02 RC4       [NOT RELEASED]</h5>
+
 - fix issues with Popeye images (mamba)
 - removed 500px hardcoded width for image preview in Admin, as it looks bad for small images (mamba)
 - fixed bug: wrong flag for status after modification in frontend (Dante7237/mamba)
 
 <h5>1.02 RC3       (2015-11-14)</h5>
+
 - added sort by Rating, Hits, # of Votes and Comments (brutalicuss/mamba)
 - added extra columns in Admin's Summary view (mamba)
 - remove non-existent XoopsFormCalendar in blocks (mamba)
@@ -433,6 +481,7 @@
 
 
 <h5>1.02 RC1       (2015-05-26)</h5>
+
 - updated to XOOPS 2.5.7 version of jQuery UI Tabs (noo-b/mamba)
 - replaced PublisherRequest with calls to XoopsRequest (mamba)
 - redesigned archives section to have months horizontally (mjoel/Mithrandir/mamba)
@@ -457,6 +506,7 @@ TODO:
 
 
 <h5>1.02 Beta 2       (2014-xx-xx)</h5>
+
 - added ID column in Admin's Category view (mamba)
 - fixed preg_replace /e in request.php (mamba)
 - added Views column in Admin's Articles view (mamba)
@@ -468,21 +518,26 @@ TODO:
 - added Preference option for PDF icon (cifug/mamba)
 
 <h5>1.01 Final (2013-10-22)</h5>
+
 - fixed two templates (bleekk)
 
 <h5>1.0 Final (2013-07-18)</h5>
+
 - added missing URL for doc image in \blocks\items_spot.php
 
 <h5>1.0 RC (2011-12-04)</h5>
+
 - Converted to XOOPS 2.5.0 ModuleAdmin GUI
 
 <h5>1.0 Beta (2010-04-02)</h5>
+
 - Improved : Images sorted by Name in submit form (trabis)
 - Added : Class for handling block forms (trabis)
 - Fixed : Date to date block blank page (trabis)
 - Fixed : Extra '-' in page title (trabis/mboyden)
 
 <h5>1.0 Alpha (2009-08-24)</h5>
+
 - Imported : smartsection Version 2.14 Final (trabis)
 - Removed : dependecy from smartobject (trabis)
 - Removed : unused files (trabis)
