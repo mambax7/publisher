@@ -2,6 +2,10 @@ name: Publisher bug report
 description: Report a reproducible problem in Publisher.
 labels: [bug]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        For security concerns, [report privately through GitHub Security Advisories](https://github.com/mambax7/publisher/security/advisories/new).
   - type: textarea
     id: what-happened
     attributes:
