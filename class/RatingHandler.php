@@ -26,10 +26,10 @@ require_once \dirname(__DIR__) . '/include/common.php';
  */
 class RatingHandler extends \XoopsPersistableObjectHandler
 {
-    private const string TABLE      = 'publisher_rating';
-    private const string ENTITY     = Rating::class;
-    private const string KEYNAME    = 'ratingid';
-    private const string IDENTIFIER = 'itemid';
+    private const TABLE      = 'publisher_rating';
+    private const ENTITY     = Rating::class;
+    private const KEYNAME    = 'ratingid';
+    private const IDENTIFIER = 'itemid';
 
     /**
      * RatingHandler constructor.

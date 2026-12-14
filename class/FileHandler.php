@@ -35,11 +35,11 @@ require_once \dirname(__DIR__) . '/include/common.php';
  */
 class FileHandler extends \XoopsPersistableObjectHandler
 {
-    private const string TABLE      = 'publisher_files';
-    private const string ENTITY     = File::class;
-    private const string ENTITYNAME = 'File';
-    private const string KEYNAME    = 'fileid';
-    private const string IDENTIFIER = 'name';
+    private const TABLE      = 'publisher_files';
+    private const ENTITY     = File::class;
+    private const ENTITYNAME = 'File';
+    private const KEYNAME    = 'fileid';
+    private const IDENTIFIER = 'name';
     public $table_link = '';
     /**
      * @var Helper

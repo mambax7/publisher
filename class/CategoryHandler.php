@@ -30,11 +30,11 @@ require_once \dirname(__DIR__) . '/include/common.php';
  */
 class CategoryHandler extends \XoopsPersistableObjectHandler
 {
-    private const string TABLE      = 'publisher_categories';
-    private const string ENTITY     = Category::class;
-    private const string ENTITYNAME = 'Category';
-    private const string KEYNAME    = 'categoryid';
-    private const string IDENTIFIER = 'name';
+    private const TABLE      = 'publisher_categories';
+    private const ENTITY     = Category::class;
+    private const ENTITYNAME = 'Category';
+    private const KEYNAME    = 'categoryid';
+    private const IDENTIFIER = 'name';
     /**
      * @var Helper
      */

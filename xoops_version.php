@@ -34,7 +34,7 @@ $xoops_url = parse_url(XOOPS_URL);
 
 $modversion = [
     'version'             => '2.0.0',
-    'module_status'       => 'Alpha.1 NOT RELEASED',
+    'module_status'       => 'RC1',
     'release_date'        => '2025/06/27',
     'name'                => _MI_PUBLISHER_MD_NAME,
     'description'         => _MI_PUBLISHER_MD_DESC,

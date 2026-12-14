@@ -33,11 +33,11 @@ require_once \dirname(__DIR__) . '/include/common.php';
  */
 class ItemHandler extends \XoopsPersistableObjectHandler
 {
-    private const string TABLE      = 'publisher_items';
-    private const string ENTITY     = Item::class;
-    private const string ENTITYNAME = 'Item';
-    private const string KEYNAME    = 'itemid';
-    private const string IDENTIFIER = 'title';
+    private const TABLE      = 'publisher_items';
+    private const ENTITY     = Item::class;
+    private const ENTITYNAME = 'Item';
+    private const KEYNAME    = 'itemid';
+    private const IDENTIFIER = 'title';
     /**
      * @var Helper
      */

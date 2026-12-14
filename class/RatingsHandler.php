@@ -30,11 +30,11 @@ if (!defined('XOOPS_ROOT_PATH')) {
  */
 class RatingsHandler extends \XoopsPersistableObjectHandler
 {
-    private const string TABLE      = 'publisher_liking';
-    private const string ENTITY     = Ratings::class;
-    private const string ENTITYNAME = 'Ratings';
-    private const string KEYNAME    = 'rate_id';
-    private const string IDENTIFIER = 'rate_itemid';
+    private const TABLE      = 'publisher_liking';
+    private const ENTITY     = Ratings::class;
+    private const ENTITYNAME = 'Ratings';
+    private const KEYNAME    = 'rate_id';
+    private const IDENTIFIER = 'rate_itemid';
 
     /**
      * Constructor

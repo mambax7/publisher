@@ -27,12 +27,12 @@ namespace XoopsModules\Publisher;
  */
 class VoteHandler extends \XoopsPersistableObjectHandler
 {
-    private const string TABLE      = 'publisher_rating';
-    private const string ENTITY     = Vote::class;
-    private const string ENTITYNAME = 'Vote';
-    private const string KEYNAME    = 'ratingid';
-    private const string IDENTIFIER = 'itemid';
-    private const string SOURCE     = 'source';
+    private const TABLE      = 'publisher_rating';
+    private const ENTITY     = Vote::class;
+    private const ENTITYNAME = 'Vote';
+    private const KEYNAME    = 'ratingid';
+    private const IDENTIFIER = 'itemid';
+    private const SOURCE     = 'source';
     /**
      * @var Helper
      */
