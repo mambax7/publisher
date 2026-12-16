@@ -1,5 +1,14 @@
 <h1>Publisher changelog</h1>
 
+<h2>2.0.0 RC2 [2026-12-16]</h2>
+
+XOOPS 2.7.5+, PHP 8.2+, ModuleTools 1.9
+
+- Restore category access for members and the original combinations of search and status filters. Handle missing search result fields.
+- Select and export named samples. The second sample is a machine translation of the default articles into Arabic for right-to-left testing.
+- Generate English or Arabic articles with the supplied field map and Faker. Replace on MyISAM cannot roll back.
+- Refuse installation on XOOPS versions older than 2.7.5 before changing any tables.
+
 <h2>2.0.0 RC1 [2026-12-14]</h2>
 
 XOOPS 2.7.0+, PHP 8.2+

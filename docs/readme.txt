@@ -1,10 +1,10 @@
-Publisher 2.0.0 RC1
+Publisher 2.0.0 RC2
 ===================
-14 December 2026
+16 December 2026
 
 Organize articles in categories, schedule publication and expiry, and manage submissions, images and attachments.
 
-Requires PHP 8.2 or later and XOOPS 2.7.0 or later.
+Requires PHP 8.2 or later and XOOPS 2.7.5 or later with ModuleTools 1.9.
 Use a database supported by your XOOPS installation.
 
 Installation and updates

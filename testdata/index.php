@@ -18,6 +18,7 @@ use Xmf\Database\TableLoad;
 use Xmf\Database\Tables;
 use Xmf\Request;
 use Xmf\Yaml;
+use Xoops\ModuleTools\Common\TestdataSample;
 use XoopsModules\Publisher\{
     Helper,
     Common\Configurator,
@@ -39,6 +40,14 @@ $helper = Helper::getInstance();
 $helper->loadLanguage('common');
 
 switch ($op) {
+    case 'generate':
+    case 'datasets':
+        $sample = new TestdataSample($helper);
+        $html = 'generate' === $op ? $sample->generateData() : $sample->dataSets();
+        xoops_cp_header();
+        echo $html;
+        xoops_cp_footer();
+        break;
     case 'load':
         if (Request::hasVar('ok', 'REQUEST') && 1 === Request::getInt('ok', 0)) {
             if (!$GLOBALS['xoopsSecurity']->check()) {
@@ -52,7 +61,13 @@ switch ($op) {
         }
         break;
     case 'save':
-        saveSampleData();
+        if ('POST' === $_SERVER['REQUEST_METHOD'] && $GLOBALS['xoopsSecurity']->check()) {
+            saveSampleData();
+        } else {
+            xoops_cp_header();
+            xoops_confirm(['op' => 'save'], 'index.php', constant('_CO_' . $moduleDirNameUpper . '_SAVE_SAMPLEDATA'));
+            xoops_cp_footer();
+        }
         break;
     case 'clear':
         if (Request::hasVar('ok', 'REQUEST') && 1 === Request::getInt('ok', 0)) {

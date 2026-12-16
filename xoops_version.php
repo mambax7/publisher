@@ -34,8 +34,8 @@ $xoops_url = parse_url(XOOPS_URL);
 
 $modversion = [
     'version'             => '2.0.0',
-    'module_status'       => 'RC1',
-    'release_date'        => '2026/12/14',
+    'module_status'       => 'RC2',
+    'release_date'        => '2026/12/16',
     'name'                => _MI_PUBLISHER_MD_NAME,
     'description'         => _MI_PUBLISHER_MD_DESC,
     'author'              => 'Trabis (www.xoops.org)',
@@ -62,7 +62,7 @@ $modversion = [
     'onUninstall'         => 'include/onuninstall.php',
     // ------------------- Min Requirements -------------------
     'min_php'             => '8.2',
-    'min_xoops'           => '2.7.0',
+    'min_xoops'           => '2.7.5',
     'min_admin'           => '1.2',
     'min_db'              => ['mysql' => '5.5'],
     // ------------------- Admin Menu -------------------
@@ -75,6 +75,8 @@ $modversion = [
     // ------------------- Mysql -------------------
     'sqlfile'             => ['mysql' => 'sql/mysql.sql'],
     // ------------------- Tables -------------------
+    'testdata_sets'       => true,
+    'testdata_uploads'    => ['publisher_files' => ['filename' => '']],
     'tables'              => [
         $moduleDirName . '_' . 'categories',
         $moduleDirName . '_' . 'items',

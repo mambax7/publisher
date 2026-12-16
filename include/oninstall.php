@@ -30,6 +30,13 @@ use XoopsModules\Publisher\{
  */
 function xoops_module_pre_install_publisher(\XoopsModule $module)
 {
+    // Older cores may lack the version helper. Refuse before loading module code or touching tables.
+    $minimum = (string) $module->getInfo('min_xoops');
+    if (!preg_match('/\b\d+\.\d+\.\d+/', XOOPS_VERSION, $version) || version_compare($version[0], $minimum, '<')) {
+        $module->setErrors(sprintf('Publisher requires XOOPS %s or later (%s installed).', $minimum, XOOPS_VERSION));
+        return false;
+    }
+
     require \dirname(__DIR__) . '/preloads/autoloader.php';
     $utility = new Utility();
 
