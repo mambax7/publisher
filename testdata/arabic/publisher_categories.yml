@@ -1,0 +1,90 @@
+-
+    categoryid: '1'
+    parentid: '0'
+    name: 'فئة المثال 1'
+    description: 'هناك حقيقة مثبتة منذ زمن طويل وهي أن المحتوى المقروء لصفحة ما سيلهي القارئ عن التركيز على الشكل الخارجي للنص أو شكل توضع الفقرات في الصفحة التي يقرأها. لذلك يُستخدم نص لوريم إيبسوم لأنه يعطي توزيعاً طبيعياً للحروف أقرب إلى النص المقروء، حتى لا يلفت الشكل انتباه القارئ بعيداً عن المعنى. والاستثناء أن بعض العبارات تبقى في موضعها حتى لا يضيع القصد، ويبقى اللوم على من يترك العمل ويطلب الراحة.'
+    image: ''
+    total: '0'
+    weight: '1'
+    created: '1033141070'
+    template: ''
+    header: ''
+    meta_keywords: 'XOOPS,Publisher'
+    meta_description: 'هذا وصف تعريفي'
+    short_url: example_category_1
+    moderator: '0'
+-
+    categoryid: '2'
+    parentid: '0'
+    name: 'فئة المثال 2'
+    description: 'هناك حقيقة مثبتة منذ زمن طويل وهي أن المحتوى المقروء لصفحة ما سيلهي القارئ عن التركيز على الشكل الخارجي للنص أو شكل توضع الفقرات في الصفحة التي يقرأها. لذلك يُستخدم نص لوريم إيبسوم لأنه يعطي توزيعاً طبيعياً للحروف أقرب إلى النص المقروء، حتى لا يلفت الشكل انتباه القارئ بعيداً عن المعنى. والاستثناء أن بعض العبارات تبقى في موضعها حتى لا يضيع القصد، ويبقى اللوم على من يترك العمل ويطلب الراحة.'
+    image: ''
+    total: '0'
+    weight: '1'
+    created: '1033141070'
+    template: ''
+    header: ''
+    meta_keywords: 'XOOPS,Publisher'
+    meta_description: 'هذا وصف تعريفي'
+    short_url: example_category_2
+    moderator: '0'
+-
+    categoryid: '3'
+    parentid: '2'
+    name: 'فئة المثال 3'
+    description: 'هناك حقيقة مثبتة منذ زمن طويل وهي أن المحتوى المقروء لصفحة ما سيلهي القارئ عن التركيز على الشكل الخارجي للنص أو شكل توضع الفقرات في الصفحة التي يقرأها. لذلك يُستخدم نص لوريم إيبسوم لأنه يعطي توزيعاً طبيعياً للحروف أقرب إلى النص المقروء، حتى لا يلفت الشكل انتباه القارئ بعيداً عن المعنى. والاستثناء أن بعض العبارات تبقى في موضعها حتى لا يضيع القصد، ويبقى اللوم على من يترك العمل ويطلب الراحة.'
+    image: ''
+    total: '0'
+    weight: '1'
+    created: '1033141070'
+    template: ''
+    header: ''
+    meta_keywords: 'XOOPS,Publisher'
+    meta_description: 'هذا وصف تعريفي'
+    short_url: example_category_3
+    moderator: '0'
+-
+    categoryid: '4'
+    parentid: '1'
+    name: 'الفئة الفرعية المثال 4'
+    description: 'الفئة الفرعية المثال 4'
+    image: blank.png
+    total: '0'
+    weight: '1'
+    created: '1033141070'
+    template: ''
+    header: '<p>الفئة الفرعية المثال 4</p>'
+    meta_keywords: 'مثال، فئة فرعية، 4'
+    meta_description: 'الفئة الفرعية المثال 4'
+    short_url: ''
+    moderator: '0'
+-
+    categoryid: '5'
+    parentid: '0'
+    name: اختبار
+    description: zzzzzz
+    image: blank.png
+    total: '0'
+    weight: '1'
+    created: '1033141070'
+    template: ''
+    header: '<p>فئة الاختبار</p>'
+    meta_keywords: zzzzzz
+    meta_description: zzzzzz
+    short_url: ''
+    moderator: '0'
+-
+    categoryid: '6'
+    parentid: '5'
+    name: 'اختبار فرعي'
+    description: 'اختبار فرعي لفئة الاختبار'
+    image: blank.png
+    total: '0'
+    weight: '1'
+    created: '1033141070'
+    template: ''
+    header: '<p>اختبار فرعي لفئة الاختبار</p>'
+    meta_keywords: sntsntns
+    meta_description: 'اختبار فرعي لفئة الاختبار'
+    short_url: ''
+    moderator: '0'
