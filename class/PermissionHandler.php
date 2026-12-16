@@ -75,7 +75,7 @@ class PermissionHandler extends \XoopsObjectHandler
             $limit = $criteria->getLimit();
             $start = $criteria->getStart();
         }
-        $result = $db->query($sql);
+        $result = $db->query($sql, $limit, $start);
         /** @var array $myrow */
         while (false !== ($myrow = (($db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $db->fetchArray($result) : false))) {
             $groups[$myrow['gperm_groupid']] = $myrow['gperm_groupid'];

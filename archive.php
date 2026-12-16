@@ -92,8 +92,8 @@ if (is_object($GLOBALS['xoopsUser'])) {
 $useroffset = (float) $useroffset;
 
 $criteria = new \CriteriaCompo();
-$criteria->add(new \Criteria('status', 2));
-$criteria->add(new \Criteria('datesub', time(), '<='));
+$criteria->add(new \Criteria('status', 2), 'AND');
+$criteria->add(new \Criteria('datesub', time(), '<='), 'AND');
 $categoriesGranted = $helper->getHandler('Permission')
                             ->getGrantedItems('category_read');
 $criteria->add(new \Criteria('categoryid', '(' . implode(',', $categoriesGranted) . ')', 'IN'));
@@ -205,11 +205,11 @@ if (0 != $fromyear && 0 != $frommonth) {
                                 ->getGrantedItems('category_read');
     $grantedCategories = new \Criteria('l.categoryid', '(' . implode(',', $categoriesGranted) . ')', 'IN');
     $criteria          = new \CriteriaCompo();
-    $criteria->add($grantedCategories);
-    $criteria->add(new \Criteria('o.status', 2));
+    $criteria->add($grantedCategories, 'AND');
+    $criteria->add(new \Criteria('o.status', 2), 'AND');
     $critdatesub = new \CriteriaCompo();
-    $critdatesub->add(new \Criteria('o.datesub', $monthstart, '>='));
-    $critdatesub->add(new \Criteria('o.datesub', $monthend, '<='));
+    $critdatesub->add(new \Criteria('o.datesub', $monthstart, '>='), 'AND');
+    $critdatesub->add(new \Criteria('o.datesub', $monthend, '<='), 'AND');
     $criteria->add($critdatesub);
     $criteria->setSort('o.datesub');
     $criteria->setOrder('DESC');

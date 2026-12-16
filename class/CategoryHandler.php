@@ -167,7 +167,7 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
     public function &getObjects(?\CriteriaElement $criteria = null, $idAsKey = false, $as_object = true) //&getObjects($criteria = null, $idAsKey = false)
     {
         $ret        = [];
-        $theObjects = & parent::getObjects($criteria, $idAsKey, $as_object);
+        $theObjects = parent::getObjects($criteria, true);
         if (!\is_array($theObjects)) {
             return $ret;
         }
@@ -208,7 +208,7 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
             $permissionHandler = $this->helper->getHandler('Permission');
             $categoriesGranted = $permissionHandler->getGrantedItems('category_read');
             if (\count($categoriesGranted) > 0) {
-                $criteria2->add(new \Criteria('categoryid', \array_map('intval', $categoriesGranted), 'IN'));
+                $criteria2->add(new \Criteria('categoryid', '(' . \implode(',', $categoriesGranted) . ')', 'IN'));
             } else {
                 return $ret;
             }
@@ -260,7 +260,7 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
             $categoriesGranted = $this->helper->getHandler('Permission')
                                               ->getGrantedItems('item_submit');
             if (\count($categoriesGranted) > 0) {
-                $criteria->add(new \Criteria('categoryid', \array_map('intval', $categoriesGranted), 'IN'));
+                $criteria->add(new \Criteria('categoryid', '(' . \implode(',', $categoriesGranted) . ')', 'IN'));
             } else {
                 return $ret;
             }
@@ -304,7 +304,7 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
             $categoriesGranted = $this->helper->getHandler('Permission')
                                               ->getGrantedItems('category_read');
             if (\count($categoriesGranted) > 0) {
-                $criteria->add(new \Criteria('categoryid', \array_map('intval', $categoriesGranted), 'IN'));
+                $criteria->add(new \Criteria('categoryid', '(' . \implode(',', $categoriesGranted) . ')', 'IN'));
             } else {
                 return $ret;
             }
@@ -350,7 +350,7 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
                 $categoriesGranted = $this->helper->getHandler('Permission')
                                                   ->getGrantedItems('category_read');
                 if (\count($categoriesGranted) > 0) {
-                    $criteria->add(new \Criteria('categoryid', \array_map('intval', $categoriesGranted), 'IN'));
+                    $criteria->add(new \Criteria('categoryid', '(' . \implode(',', $categoriesGranted) . ')', 'IN'));
                 } else {
                     return 0;
                 }
@@ -372,13 +372,13 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
      */
     public function getSubCats($categories)
     {
-        $criteria = new \CriteriaCompo(new \Criteria('parentid', \array_map('intval', \array_keys($categories)), 'IN'));
+        $criteria = new \CriteriaCompo(new \Criteria('parentid', '(' . \implode(',', \array_keys($categories)) . ')', 'IN'));
         $ret      = [];
         if (!$this->publisherIsAdmin) {
             $categoriesGranted = $this->helper->getHandler('Permission')
                                               ->getGrantedItems('category_read');
             if (\count($categoriesGranted) > 0) {
-                $criteria->add(new \Criteria('categoryid', \array_map('intval', $categoriesGranted), 'IN'));
+                $criteria->add(new \Criteria('categoryid', '(' . \implode(',', $categoriesGranted) . ')', 'IN'));
             } else {
                 return $ret;
             }

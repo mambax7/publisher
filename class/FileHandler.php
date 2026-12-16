@@ -130,7 +130,7 @@ class FileHandler extends \XoopsPersistableObjectHandler
                 }
             } elseif (-1 != $status) {
                 $hasStatusCriteria = true;
-                $criteriaStatus->add(new \Criteria('o.status', $status));
+                $criteriaStatus->add(new \Criteria('o.status', $status), 'OR');
             }
             $hasCategoryCriteria = false;
             $criteriaCategory    = new \CriteriaCompo();

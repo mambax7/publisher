@@ -295,7 +295,7 @@ class ItemHandler extends \XoopsPersistableObjectHandler
                 $criteriaStatus->add(new \Criteria('status', $v), 'OR');
             }
         } elseif (!empty($status) && -1 !== $status) {
-            $criteriaStatus->add(new \Criteria('status', $status));
+            $criteriaStatus->add(new \Criteria('status', $status), 'OR');
         }
 
         $criteria = new \CriteriaCompo();
@@ -331,8 +331,8 @@ class ItemHandler extends \XoopsPersistableObjectHandler
             $categoriesGranted = $this->helper->getHandler('Permission')
                                               ->getGrantedItems('category_read');
             if (!empty($categoriesGranted)) {
-                $grantedCategories = new \Criteria('categoryid', \array_map('intval', $categoriesGranted), 'IN');
-                $criteriaPermissions->add($grantedCategories);
+                $grantedCategories = new \Criteria('categoryid', '(' . \implode(',', $categoriesGranted) . ')', 'IN');
+                $criteriaPermissions->add($grantedCategories, 'AND');
             } else {
                 return 0;
             }
@@ -369,7 +369,7 @@ class ItemHandler extends \XoopsPersistableObjectHandler
         if ($excludeExpired) {
             // by default expired items are excluded from list of published items
             $criteriaExpire = new \CriteriaCompo();
-            $criteriaExpire->add(new \Criteria('dateexpire', '0'));
+            $criteriaExpire->add(new \Criteria('dateexpire', '0'), 'OR');
             $criteriaExpire->add(new \Criteria('dateexpire', \time(), '>='), 'OR');
             $otherCriteria->add($criteriaExpire);
         }
@@ -513,8 +513,8 @@ class ItemHandler extends \XoopsPersistableObjectHandler
             $categoriesGranted = $this->helper->getHandler('Permission')
                                               ->getGrantedItems('category_read');
             if (!empty($categoriesGranted)) {
-                $grantedCategories = new \Criteria('categoryid', \array_map('intval', $categoriesGranted), 'IN');
-                $criteriaPermissions->add($grantedCategories);
+                $grantedCategories = new \Criteria('categoryid', '(' . \implode(',', $categoriesGranted) . ')', 'IN');
+                $criteriaPermissions->add($grantedCategories, 'AND');
             } else {
                 return [];
             }
@@ -677,10 +677,10 @@ class ItemHandler extends \XoopsPersistableObjectHandler
         if ($userid && \is_array($userid)) {
             $userid       = \array_map('\intval', $userid);
             $criteriaUser = new \CriteriaCompo();
-            $criteriaUser->add(new \Criteria('uid', $userid, 'IN'));
+            $criteriaUser->add(new \Criteria('uid', '(' . \implode(',', $userid) . ')', 'IN'), 'OR');
         } elseif (\is_numeric($userid) && $userid > 0) {
             $criteriaUser = new \CriteriaCompo();
-            $criteriaUser->add(new \Criteria('uid', $userid));
+            $criteriaUser->add(new \Criteria('uid', $userid), 'OR');
         }
 
         //        if (is_array($queryArray)) {
@@ -710,7 +710,7 @@ class ItemHandler extends \XoopsPersistableObjectHandler
                     $criteriaKeyword->add(new \Criteria('meta_keywords', '%' . $iValue . '%', 'LIKE'), 'OR');
                 }
                 */
-                $criteriaKeywords->add($criteriaKeyword);
+                $criteriaKeywords->add($criteriaKeyword, $andor);
                 unset($criteriaKeyword);
             }
         }
@@ -725,27 +725,27 @@ class ItemHandler extends \XoopsPersistableObjectHandler
             if (0 === \count($categoriesGranted)) {
                 return $ret;
             }
-            $grantedCategories = new \Criteria('categoryid', \array_map('intval', $categoriesGranted), 'IN');
-            $criteriaPermissions->add($grantedCategories);
+            $grantedCategories = new \Criteria('categoryid', '(' . \implode(',', $categoriesGranted) . ')', 'IN');
+            $criteriaPermissions->add($grantedCategories, 'AND');
         } elseif (\count($categories) > 0) {
             $criteriaPermissions = new \CriteriaCompo();
-            $grantedCategories   = new \Criteria('categoryid', \array_map('intval', $categories), 'IN');
-            $criteriaPermissions->add($grantedCategories);
+            $grantedCategories   = new \Criteria('categoryid', '(' . \implode(',', $categories) . ')', 'IN');
+            $criteriaPermissions->add($grantedCategories, 'AND');
         }
         $criteriaItemsStatus = new \CriteriaCompo();
         $criteriaItemsStatus->add(new \Criteria('status', Constants::PUBLISHER_STATUS_PUBLISHED));
         $criteria = new \CriteriaCompo();
         if (null !== $criteriaUser) {
-            $criteria->add($criteriaUser);
+            $criteria->add($criteriaUser, 'AND');
         }
         if (null !== $criteriaKeywords) {
-            $criteria->add($criteriaKeywords);
+            $criteria->add($criteriaKeywords, 'AND');
         }
         if (null !== $criteriaPermissions) {
             $criteria->add($criteriaPermissions);
         }
         if (null !== $criteriaItemsStatus) {
-            $criteria->add($criteriaItemsStatus);
+            $criteria->add($criteriaItemsStatus, 'AND');
         }
         $criteria->setLimit($limit);
         $criteria->setStart($offset);

@@ -761,7 +761,7 @@ class Item extends \XoopsObject
             $imageObjs = [];
             if (\count($imagesIds) > 0) {
                 $imageHandler = xoops_getHandler('image');
-                $criteria     = new \CriteriaCompo(new \Criteria('image_id', \array_map('intval', $imagesIds), 'IN'));
+                $criteria     = new \CriteriaCompo(new \Criteria('image_id', '(' . \implode(',', $imagesIds) . ')', 'IN'));
                 $imageObjs    = $imageHandler->getObjects($criteria, true);
                 unset($criteria);
             }

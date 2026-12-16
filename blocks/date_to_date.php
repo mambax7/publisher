@@ -38,8 +38,8 @@ function publisher_date_to_date_show($options)
     $block = $newItems = [];
 
     $criteria = new \CriteriaCompo();
-    $criteria->add(new \Criteria('datesub', strtotime((string) $options[0]), '>'));
-    $criteria->add(new \Criteria('datesub', isset($options[1]) ? strtotime((string) $options[1]) : '', '<'));
+    $criteria->add(new \Criteria('datesub', strtotime($options[0]), '>'));
+    $criteria->add(new \Criteria('datesub', isset($options[1]) ? strtotime($options[1]) : '', '<'));
     $criteria->setSort('datesub');
     $criteria->setOrder('DESC');
 
