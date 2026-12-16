@@ -292,7 +292,7 @@ class ItemHandler extends \XoopsPersistableObjectHandler
         $criteriaStatus = new \CriteriaCompo();
         if (!empty($status) && \is_array($status)) {
             foreach ($status as $v) {
-                $criteriaStatus->add(new \Criteria('status', $v));
+                $criteriaStatus->add(new \Criteria('status', $v), 'OR');
             }
         } elseif (!empty($status) && -1 !== $status) {
             $criteriaStatus->add(new \Criteria('status', $status));
@@ -691,7 +691,7 @@ class ItemHandler extends \XoopsPersistableObjectHandler
             foreach ($queryArray as $iValue) {
                 $criteriaKeyword = new \CriteriaCompo();
                 foreach ($searchin as $searchField) {
-                    $criteriaKeyword->add(new \Criteria($searchField, '%' . $iValue . '%', 'LIKE'));
+                    $criteriaKeyword->add(new \Criteria($searchField, '%' . $iValue . '%', 'LIKE'), 'OR');
                 }
                 /*
                 if (in_array('title', $searchin)) {
