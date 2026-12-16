@@ -213,7 +213,7 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
                 return $ret;
             }
             if (\is_object($GLOBALS['xoopsUser'])) {
-                $criteria2->add(new \Criteria('moderator', $GLOBALS['xoopsUser']->getVar('uid')));
+                $criteria2->add(new \Criteria('moderator', $GLOBALS['xoopsUser']->getVar('uid')), 'OR');
             }
             $criteria->add($criteria2);
         }
@@ -265,7 +265,7 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
                 return $ret;
             }
             if (\is_object($GLOBALS['xoopsUser'])) {
-                $criteria->add(new \Criteria('moderator', $GLOBALS['xoopsUser']->getVar('uid')));
+                $criteria->add(new \Criteria('moderator', $GLOBALS['xoopsUser']->getVar('uid')), 'OR');
             }
         }
         $categories = $this->getAll($criteria, ['categoryid', 'parentid', 'name'], false, false);
@@ -309,7 +309,7 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
                 return $ret;
             }
             if (\is_object($GLOBALS['xoopsUser'])) {
-                $criteria->add(new \Criteria('moderator', $GLOBALS['xoopsUser']->getVar('uid')));
+                $criteria->add(new \Criteria('moderator', $GLOBALS['xoopsUser']->getVar('uid')), 'OR');
             }
         }
         $categories = $this->getAll($criteria, ['categoryid', 'parentid', 'name'], false, false);
@@ -355,7 +355,7 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
                     return 0;
                 }
                 if (\is_object($GLOBALS['xoopsUser'])) {
-                    $criteria->add(new \Criteria('moderator', $GLOBALS['xoopsUser']->getVar('uid')));
+                    $criteria->add(new \Criteria('moderator', $GLOBALS['xoopsUser']->getVar('uid')), 'OR');
                 }
             }
         }
@@ -384,7 +384,7 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
             }
 
             if (\is_object($GLOBALS['xoopsUser'])) {
-                $criteria->add(new \Criteria('moderator', $GLOBALS['xoopsUser']->getVar('uid')));
+                $criteria->add(new \Criteria('moderator', $GLOBALS['xoopsUser']->getVar('uid')), 'OR');
             }
         }
         $criteria->setSort('weight');
