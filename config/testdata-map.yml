@@ -17,7 +17,7 @@ tables:
       summary: {text: 160}
       body: {text: 600}
       uid: {user: current}
-      datesub: 1704067200
+      datesub: {date: [-365 days, now]}
       dateexpire: 0
       status: 2
       short_url: {unique: article}
