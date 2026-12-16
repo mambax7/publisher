@@ -126,7 +126,7 @@ class FileHandler extends \XoopsPersistableObjectHandler
             if (\is_array($status)) {
                 $hasStatusCriteria = true;
                 foreach ($status as $v) {
-                    $criteriaStatus->add(new \Criteria('o.status', $v));
+                    $criteriaStatus->add(new \Criteria('o.status', $v), 'OR');
                 }
             } elseif (-1 != $status) {
                 $hasStatusCriteria = true;
@@ -138,7 +138,7 @@ class FileHandler extends \XoopsPersistableObjectHandler
             if (isset($category[0]) && 0 != $category[0] && \count($category) > 0) {
                 $hasCategoryCriteria = true;
                 foreach ($category as $cat) {
-                    $criteriaCategory->add(new \Criteria('l.categoryid', $cat));
+                    $criteriaCategory->add(new \Criteria('l.categoryid', $cat), 'OR');
                 }
             }
             $criteriaItemid = new \Criteria('o.itemid', $itemId);
