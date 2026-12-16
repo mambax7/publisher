@@ -1,0 +1,29 @@
+format: 1
+module: publisher
+locales: {english: en_US, arabic: ar_EG}
+tables:
+  - name: publisher_categories
+    key: categoryid
+    rows: 1
+    fields:
+      name: {text: 40}
+      short_url: {unique: category}
+  - name: publisher_items
+    key: itemid
+    rows: count
+    fields:
+      categoryid: {ref: publisher_categories.categoryid}
+      title: {text: 80}
+      summary: {text: 160}
+      body: {text: 600}
+      uid: {user: current}
+      datesub: 1704067200
+      dateexpire: 0
+      status: 2
+      short_url: {unique: article}
+      dohtml: 0
+      notifypub: 0
+  - {name: publisher_files, rows: empty}
+  - {name: publisher_rating, rows: empty}
+  - {name: publisher_meta, rows: keep}
+  - {name: publisher_mimetypes, rows: keep}
