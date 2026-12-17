@@ -1,7 +1,7 @@
 <{if $isAdmin|default:0 == 1}>
     <div class="publisher_adminlinks"><{$publisher_adminpage}></div><{/if}>
 
-<{if ($commentatarticlelevel|default:false && $item.cancomment|default:false) || $com_rule|default:0 != 0}>
+<{if ($com_rule|default:0 != 0) && (($item.cancomment|default:0 == 1) || ($commentatarticlelevel|default:0 == 0))}>
     <table border="0" width="100%" cellspacing="1" cellpadding="0" align="center">
     <tr>
         <td colspan="3" align="left">
