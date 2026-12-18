@@ -4,6 +4,7 @@
 
 XOOPS 2.7.5+, PHP 8.2+, ModuleTools 1.9
 
+- Show the article comment footer only when comments are included, in both the standard and Bootstrap 4 templates.
 - Restore category access for members and the original combinations of search and status filters. Handle missing search result fields.
 - Select and export named samples. The second sample is a machine translation of the default articles into Arabic for right-to-left testing.
 - Generate English or Arabic articles with the supplied field map and Faker. Replace on MyISAM cannot roll back.
