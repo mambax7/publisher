@@ -68,6 +68,10 @@ foreach (['english', 'arabic'] as $language) {
         $table = basename($file, '.yml');
         $rows[$table] = count($records);
         $checksums[basename($file)] = hash_file('sha256', $file);
+        if ($language === 'arabic' && $table === 'publisher_mimetypes'
+            && count(preg_grep('/\p{Arabic}/u', array_column($records, 'mime_name'))) !== 121) {
+            throw new RuntimeException('Missing Arabic file type descriptions.');
+        }
         if ($table === 'image') {
             foreach ($records as $image) {
                 if (!is_file($root . '/testdata/uploads/' . basename($image['image_name']))) {
