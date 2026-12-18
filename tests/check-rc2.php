@@ -55,21 +55,86 @@ if ($map->locales() != ['english' => 'en_US', 'arabic' => 'ar_EG']) {
     throw new RuntimeException('Expected English and Arabic locales.');
 }
 $manifest = json_decode(file_get_contents($root . '/testdata/arabic/manifest.json'), true, flags: JSON_THROW_ON_ERROR);
-if (!str_contains($manifest['label'], 'machine-translated') || $manifest['module_version'] !== '2.0.0 RC2') {
+if (!str_contains($manifest['label'], 'machine-translated') || $manifest['module_version'] !== '2.0.0 RC3') {
     throw new RuntimeException('Incorrect Arabic sample label or version.');
 }
 foreach (['english', 'arabic'] as $language) {
+    $manifest = json_decode(file_get_contents($root . '/testdata/' . $language . '/manifest.json'), true, flags: JSON_THROW_ON_ERROR);
     $rows = [];
+    $checksums = [];
     foreach (glob($root . '/testdata/' . $language . '/*.yml') as $file) {
         $records = Yaml::readWrapped($file);
         $table = basename($file, '.yml');
         $rows[$table] = count($records);
+        $checksums[basename($file)] = hash_file('sha256', $file);
+        if ($table === 'image') {
+            foreach ($records as $image) {
+                if (!is_file($root . '/testdata/uploads/' . basename($image['image_name']))) {
+                    throw new RuntimeException('Missing image in ' . $language);
+                }
+            }
+        }
         if ($language === 'arabic' && $table === 'publisher_items' && !preg_match('/\p{Arabic}/u', $records[0]['title'])) {
             throw new RuntimeException('Expected Arabic articles.');
         }
     }
-    if ($rows != $manifest['rows'] || array_sum($rows) !== 357) {
+    if ($rows != $manifest['rows'] || array_sum($rows) !== 356 || $rows['publisher_files'] !== 0
+        || $checksums != $manifest['checksums'] || $manifest['module_version'] !== '2.0.0 RC3') {
         throw new RuntimeException('Sample counts differ for ' . $language);
     }
 }
-echo "Publisher minimum, map and both samples verified.\n";
+class XoopsUser
+{
+    public function isAdmin(): bool
+    {
+        return true;
+    }
+}
+
+define('XOOPS_ROOT_PATH', $root);
+define('XOOPS_UPLOAD_PATH', sys_get_temp_dir() . '/publisher-' . bin2hex(random_bytes(8)));
+$xoopsUser = new XoopsUser();
+require $root . '/include/onupdate.php';
+$xoopsDB = new class {
+    public object $conn;
+    public int $affected_rows = 0;
+    public bool $record = true;
+
+    public function prefix(string $name): string
+    {
+        return 'test_' . $name;
+    }
+
+    public function execute_query(string $sql, array $params): bool
+    {
+        if ($sql !== 'DELETE FROM test_publisher_files WHERE BINARY filename = ?' || $params !== ['7_XoopsHappyBirthday2015a.jpg']) {
+            throw new RuntimeException('Unexpected repair query.');
+        }
+        $this->affected_rows = (int) $this->record;
+        $this->record = false;
+        return true;
+    }
+};
+$xoopsDB->conn = $xoopsDB;
+$folder = XOOPS_UPLOAD_PATH . '/publisher';
+$file = $folder . '/7_XoopsHappyBirthday2015a.jpg';
+mkdir($folder, 0700, true);
+try {
+    touch($file);
+    $module = new XoopsModule();
+    if (!publisher_repair_sample_file($module) || !$xoopsDB->record || $module->error !== '') {
+        throw new RuntimeException('Existing upload was not preserved.');
+    }
+    unlink($file);
+    if (!publisher_repair_sample_file($module) || $xoopsDB->record || !str_contains($module->error, basename($file))) {
+        throw new RuntimeException('Missing upload was not repaired.');
+    }
+    $module = new XoopsModule();
+    if (!publisher_repair_sample_file($module) || $module->error !== '') {
+        throw new RuntimeException('Empty table should be a silent no-op.');
+    }
+} finally {
+    rmdir($folder);
+    rmdir(XOOPS_UPLOAD_PATH);
+}
+echo "Publisher minimum, map, samples and update repair verified.\n";

@@ -1,5 +1,10 @@
 <h1>Publisher changelog</h1>
 
+<h2>2.0.0 RC3 [2026-12-18]</h2>
+
+- Remove the missing birthday image reference from the English and Arabic samples so they export correctly.
+- On update, remove the stale sample record only if the corresponding upload is missing.
+
 <h2>2.0.0 RC2 [2026-12-16]</h2>
 
 XOOPS 2.7.5+, PHP 8.2+, ModuleTools 1.9

@@ -1,17 +1,28 @@
 {
   "label": "Arabic — machine-translated default sample",
   "language": "arabic",
-  "created": "2026-12-16T21:01:26Z",
-  "module_version": "2.0.0 RC2",
+  "created": "2026-12-18T11:14:50Z",
+  "module_version": "2.0.0 RC3",
   "rows": {
     "group_permission": 80,
     "image": 18,
     "imagecategory": 1,
     "publisher_categories": 6,
-    "publisher_files": 1,
+    "publisher_files": 0,
     "publisher_items": 14,
     "publisher_meta": 1,
     "publisher_mimetypes": 123,
     "publisher_rating": 113
+  },
+  "checksums": {
+    "group_permission.yml": "8c2c222d81a4bfd14081b46bc8a0334c1f7ca624e4506d908b2f70a46a6e35bb",
+    "image.yml": "3c444c6a4a1fda077648c99eca051aa8bcfae81ddf6770b42df48c942b89da1f",
+    "imagecategory.yml": "e781558743574b2d416c90d4f596c82ad43f6f48ad8cde8fa753cdcb34996f6f",
+    "publisher_categories.yml": "e993af109d061a4f78c0736256d1e5dee4db0b7222e8132e4eec828cfac1a6c3",
+    "publisher_files.yml": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "publisher_items.yml": "b7af97fc5144fa733cc9c342dea0e913f6bcbbc9e802765c5bdbedbca0ed55f5",
+    "publisher_meta.yml": "4e38892f850805299213af545891baef5c844a6eacf273e97b36642c33a44a82",
+    "publisher_mimetypes.yml": "fb0ee92203703f0fe1832433a9ea27cf8500c2780801dbb6230c14b8fdee14a7",
+    "publisher_rating.yml": "ab0e49ec0848a649ca485f08a41db87bfcf1b6d8ca6a2cc2d867d13db0597a09"
   }
 }

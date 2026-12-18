@@ -26,8 +26,29 @@ if ((!defined('XOOPS_ROOT_PATH')) || !($GLOBALS['xoopsUser'] instanceof \XoopsUs
     exit('Restricted access' . PHP_EOL);
 }
 
-$helper = Helper::getInstance();
-$helper->loadLanguage('field');
+function publisher_repair_sample_file(\XoopsModule $module): bool
+{
+    $filename = '7_XoopsHappyBirthday2015a.jpg';
+    $folder = XOOPS_UPLOAD_PATH . '/publisher';
+    if (file_exists($folder . '/' . $filename) || (is_dir($folder) && !is_readable($folder))) {
+        return true;
+    }
+
+    $db = $GLOBALS['xoopsDB'];
+    $table = $db->prefix('publisher_files');
+    try {
+        if (!$db->conn->execute_query("DELETE FROM $table WHERE BINARY filename = ?", [$filename])) {
+            return false;
+        }
+    } catch (\mysqli_sql_exception) {
+        return false;
+    }
+    if ($db->conn->affected_rows > 0) {
+        $module->setErrors("Removed the missing sample image record for $filename.");
+    }
+
+    return true;
+}
 
 /**
  * Prepares system prior to attempting to install module
@@ -67,6 +88,10 @@ function xoops_module_update_publisher(\XoopsModule $module, ?string $previousVe
 
     $helper->loadLanguage('common');
     $helper->loadLanguage('field');
+
+    if (!publisher_repair_sample_file($module)) {
+        return false;
+    }
 
     //delete .html entries from the tpl table
     $sql = 'DELETE FROM ' . $GLOBALS['xoopsDB']->prefix('tplfile') . " WHERE `tpl_module` = '" . $module->getVar('dirname', 'n') . "' AND `tpl_file` LIKE '%.html%'";
