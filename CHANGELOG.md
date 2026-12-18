@@ -2,6 +2,7 @@
 
 <h2>2.0.0 RC3 [2026-12-18]</h2>
 
+- Include referenced downloads in exports with images and check the files before publishing the export.
 - Preserve Arabic file type descriptions when loading the club sample.
 - Replace the English and Arabic samples with 15 Harbor Photo Club articles in six categories, three photos and a downloadable walk guide. The four named guest authors need no accounts. Both languages share the same uploads.
 - Date the club sample when it loads. Saved sets retain their original dates. Clear removes unused club uploads.

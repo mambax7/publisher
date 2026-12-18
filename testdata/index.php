@@ -15,6 +15,8 @@
  */
 
 use Xmf\Database\TableLoad;
+use Xoops\Helpers\Utility\Filesystem;
+use Xoops\ModuleTools\Internal\PathContainment;
 use Xoops\ModuleTools\Internal\SampleDataStore;
 use Xoops\ModuleTools\Internal\SampleSetForm;
 use Xmf\Request;
@@ -23,11 +25,9 @@ use Xoops\ModuleTools\Common\TestdataSample;
 use XoopsModules\Publisher\{
     ClubSample,
     Helper,
-    Common\Configurator,
-    Utility
+    Common\Configurator
 };
 /** @var Helper $helper */
-/** @var Utility $utility */
 /** @var Configurator $configurator */
 require \dirname(__DIR__, 3) . '/include/cp_header.php';
 require \dirname(__DIR__) . '/preloads/autoloader.php';
@@ -93,7 +93,13 @@ switch ($op) {
         break;
     case 'save':
         if ('POST' === $_SERVER['REQUEST_METHOD'] && $GLOBALS['xoopsSecurity']->check()) {
-            saveSampleData();
+            try {
+                $store = new SampleDataStore($GLOBALS['xoopsDB'], $mid, $module->getInfo('tables'));
+                $store->withModuleLock(static fn () => saveSampleData($module, ''));
+                redirect_header($helper->url('admin/index.php'), 1, _CO_PUBLISHER_SAVE_SAMPLEDATA_SUCCESS);
+            } catch (Throwable $error) {
+                redirect_header($helper->url('admin/index.php'), 3, htmlspecialchars($error->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+            }
         } else {
             xoops_cp_header();
             xoops_confirm(['op' => 'save'], 'index.php', constant('_CO_' . $moduleDirNameUpper . '_SAVE_SAMPLEDATA'));
@@ -125,40 +131,56 @@ switch ($op) {
         break;
 }
 
-function saveSampleData(): void
+function saveSampleData(XoopsModule $module, string $label): void
 {
-    global $xoopsConfig;
-    $moduleDirName      = \basename(\dirname(__DIR__));
-    $moduleDirNameUpper = \mb_strtoupper($moduleDirName);
-    $helper             = Helper::getInstance();
-    $tables             = $helper->getModule()
-                                 ->getInfo('tables');
-    $configurator       = new Configurator();
-
-    $languageFolder = __DIR__ . '/' . $xoopsConfig['language'];
-    if (!file_exists($languageFolder . '/')) {
-        Utility::createFolder($languageFolder . '/');
+    $catalog = SampleDataStore::catalog(__DIR__);
+    $language = $GLOBALS['xoopsConfig']['language'];
+    $folder = __DIR__ . '/' . $language;
+    if (!preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/D', $language) || PathContainment::isLink($folder)
+        || (!is_dir($folder) && !mkdir($folder, 0755)) || !Filesystem::isWithin($folder, __DIR__)) {
+        throw new RuntimeException('Invalid Publisher sample directory.');
     }
-    $exportFolder = $languageFolder . '/Exports-' . date('Y-m-d-H-i-s') . '/';
-    Utility::createFolder($exportFolder);
-
-    // save module tables
-    foreach ($tables as $table) {
-        TableLoad::saveTableToYamlFile($table, $exportFolder . $table . '.yml');
+    $suffix = date('Y-m-d-H-i-s') . '-' . bin2hex(random_bytes(4));
+    $stage = $folder . '/.partial-' . $suffix;
+    if (!mkdir($stage, 0755)) {
+        throw new RuntimeException('Cannot stage the Publisher export.');
     }
+    try {
+        $tables = $module->getInfo('tables');
+        $db = $GLOBALS['xoopsDB'];
+        // Include Image Manager in the same snapshot as the MyISAM module tables.
+        $locks = array_map(static fn ($name) => '`' . str_replace('`', '``', $db->prefix($name)) . '`' . ' READ',
+            [...$tables, 'group_permission', 'imagecategory', 'image']);
+        if (!$db->exec('LOCK TABLES ' . implode(', ', $locks))) {
+            throw new RuntimeException('Cannot lock the Publisher export tables.');
+        }
+        try {
+            foreach ($tables as $table) {
+                if (!TableLoad::saveTableToYamlFile($table, "$stage/$table.yml")) {
+                    throw new RuntimeException('Cannot export the Publisher tables.');
+                }
+            }
+            $criteria = new Criteria('gperm_modid', $module->getVar('mid'));
+            if (!TableLoad::saveTableToYamlFile('group_permission', "$stage/group_permission.yml", $criteria, ['gperm_id'])) {
+                throw new RuntimeException('Cannot export the Publisher permissions.');
+            }
+            saveSampleImages($stage . '/');
+            $hash = $catalog->stageManifest($stage, $label, (string) $module->getVar('version'), $module->getInfo('testdata_uploads') ?: []);
+        } finally {
+            if (!$db->exec('UNLOCK TABLES')) {
+                throw new RuntimeException('Cannot unlock the Publisher export tables.');
+            }
+        }
+        $catalog->publish($stage, $folder . '/Exports-' . $suffix, $hash);
+    } catch (Throwable $error) {
+        Filesystem::deleteDirectory($stage);
+        throw $error;
+    }
+}
 
-    // save permissions
-    $criteria = new \CriteriaCompo();
-    $criteria->add(
-        new \Criteria(
-            'gperm_modid', $helper->getModule()
-                                  ->getVar('mid')
-        )
-    );
-    $skipColumns[] = 'gperm_id';
-    TableLoad::saveTableToYamlFile('group_permission', $exportFolder . 'group_permission.yml', $criteria, $skipColumns);
-    unset($criteria);
-
+function saveSampleImages(string $exportFolder): void
+{
+    $configurator = new Configurator();
     // save test image category
     if (1 === $configurator->testimages['images']) {
         // The Image Manager list hides categories without a system group grant.
@@ -180,9 +202,7 @@ function saveSampleData(): void
         }
         if ($club === false || $categories === false || $images === false || ($club && count($images) !== count($club))
             || !Yaml::save($categories, $exportFolder . 'imagecategory.yml') || !Yaml::save($images, $exportFolder . 'image.yml')) {
-            redirect_header($helper->url('admin/index.php'), 3, 'Could not export the Publisher sample images.');
+            throw new RuntimeException('Could not export the Publisher sample images.');
         }
     }
-
-    \redirect_header('../admin/index.php', 1, \constant('_CO_' . $moduleDirNameUpper . '_' . 'SAVE_SAMPLEDATA_SUCCESS'));
 }
