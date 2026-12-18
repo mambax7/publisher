@@ -1,90 +1,90 @@
 -
-    categoryid: '1'
-    parentid: '0'
-    name: 'Example Category 1'
-    description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.'
+    categoryid: 1
+    parentid: 0
+    name: 'Club news'
+    description: 'News from the club: themes, new members, decisions and the calendar.'
     image: ''
-    total: '0'
-    weight: '1'
-    created: '1033141070'
+    total: 4
+    weight: 1
+    created: '-91d 10:00'
     template: ''
     header: ''
-    meta_keywords: 'XOOPS,Publisher'
-    meta_description: 'This is a Meta Description'
-    short_url: example_category_1
-    moderator: '0'
+    meta_keywords: ''
+    meta_description: 'News from the club: themes, new members, decisions and the calendar.'
+    short_url: ''
+    moderator: 0
 -
-    categoryid: '2'
-    parentid: '0'
-    name: 'Example Category 2'
-    description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.'
+    categoryid: 2
+    parentid: 1
+    name: Exhibition
+    description: 'Everything about the yearly exhibition in the Waiting Room.'
     image: ''
-    total: '0'
-    weight: '1'
-    created: '1033141070'
+    total: 2
+    weight: 2
+    created: '-91d 10:00'
     template: ''
     header: ''
-    meta_keywords: 'XOOPS,Publisher'
-    meta_description: 'This is a Meta Description'
-    short_url: example_category_2
-    moderator: '0'
+    meta_keywords: ''
+    meta_description: 'Everything about the yearly exhibition in the Waiting Room.'
+    short_url: ''
+    moderator: 0
 -
-    categoryid: '3'
-    parentid: '2'
-    name: 'Example category 3'
-    description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.'
+    categoryid: 3
+    parentid: 0
+    name: Walks
+    description: 'Reports from the club walks around the harbor.'
     image: ''
-    total: '0'
-    weight: '1'
-    created: '1033141070'
+    total: 1
+    weight: 3
+    created: '-91d 10:00'
     template: ''
     header: ''
-    meta_keywords: 'XOOPS,Publisher'
-    meta_description: 'This is a Meta Description'
-    short_url: example_category_3
-    moderator: '0'
--
-    categoryid: '4'
-    parentid: '1'
-    name: 'Example Sub-Category 4'
-    description: 'Example Sub-Category 4'
-    image: blank.png
-    total: '0'
-    weight: '1'
-    created: '1033141070'
-    template: ''
-    header: '<p>Example Sub-Category 4</p>'
-    meta_keywords: 'Example, Sub-Category, 4'
-    meta_description: 'Example Sub Category 4'
+    meta_keywords: ''
+    meta_description: 'Reports from the club walks around the harbor.'
     short_url: ''
-    moderator: '0'
+    moderator: 0
 -
-    categoryid: '5'
-    parentid: '0'
-    name: TEST
-    description: zzzzzz
-    image: blank.png
-    total: '0'
-    weight: '1'
-    created: '1033141070'
+    categoryid: 4
+    parentid: 3
+    name: 'Walk guides'
+    description: 'Guides to the walk routes, stop by stop.'
+    image: ''
+    total: 1
+    weight: 4
+    created: '-91d 10:00'
     template: ''
-    header: '<p>Testing Category</p>'
-    meta_keywords: zzzzzz
-    meta_description: zzzzzz
+    header: ''
+    meta_keywords: ''
+    meta_description: 'Guides to the walk routes, stop by stop.'
     short_url: ''
-    moderator: '0'
+    moderator: 0
 -
-    categoryid: '6'
-    parentid: '5'
-    name: SUB-TEST
-    description: 'Subtest of the Test category'
-    image: blank.png
-    total: '0'
-    weight: '1'
-    created: '1033141070'
+    categoryid: 5
+    parentid: 0
+    name: How-to
+    description: 'Practical tips from members, for phones and cameras alike.'
+    image: ''
+    total: 4
+    weight: 5
+    created: '-91d 10:00'
     template: ''
-    header: '<p>Subtest of the Test category</p>'
-    meta_keywords: sntsntns
-    meta_description: 'Subtest of the Test category'
+    header: ''
+    meta_keywords: ''
+    meta_description: 'Practical tips from members, for phones and cameras alike.'
     short_url: ''
-    moderator: '0'
+    moderator: 0
+-
+    categoryid: 6
+    parentid: 0
+    name: 'About the club'
+    description: 'Who we are, how we started and how to join in.'
+    image: ''
+    total: 3
+    weight: 6
+    created: '-91d 10:00'
+    template: ''
+    header: ''
+    meta_keywords: ''
+    meta_description: 'Who we are, how we started and how to join in.'
+    short_url: ''
+    moderator: 0

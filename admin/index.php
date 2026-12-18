@@ -114,11 +114,19 @@ if ($helper->getConfig('displaySampleButton')) {
     $config = Yaml::readWrapped($helper->path('config/admin.yml'));
     $show = (int) ($config['displaySampleButton'] ?? 0);
     echo TestdataButtons::renderHtml($helper, $show);
-    if (1 === $show) {
-        // Publisher also supports a separate snapshot with the shared Image Manager records.
-        $adminObject->addItemButton(_AM_PUBLISHER_SAMPLE_IMAGES_LOAD, $helper->url('testdata/index.php?op=load'), 'add');
-        $adminObject->addItemButton(_AM_PUBLISHER_SAMPLE_IMAGES_SAVE, $helper->url('testdata/index.php?op=save'), 'add');
-        $adminObject->displayButton('left', '');
+    // ModuleTools 1.9.0 renders only the standard actions.
+    if (1 === $show && version_compare(\Xoops\ModuleTools\Bootstrap::VERSION, '1.9.1', '<')) {
+        foreach (['load' => 'LOAD', 'save' => 'SAVE'] as $op => $suffix) {
+            $key = '_AM_PUBLISHER_SAMPLE_IMAGES_' . $suffix;
+            // An RC2 language pack still has the full description as its label.
+            if (!defined($key)) {
+                continue;
+            }
+            $description = htmlspecialchars(constant(defined($key . '_DESC') ? $key . '_DESC' : $key), ENT_QUOTES, 'UTF-8');
+            echo '<a class="xo-sd-btn" href="' . $helper->url('testdata/index.php?op=' . $op)
+                . '" title="' . $description . '" aria-description="' . $description . '">'
+                . htmlspecialchars(constant($key), ENT_QUOTES, 'UTF-8') . '</a> ';
+        }
     }
 }
 //------------- End Test Data Buttons ----------------------------

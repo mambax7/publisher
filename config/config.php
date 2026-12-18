@@ -51,16 +51,7 @@ return (object)[
         //XOOPS_UPLOAD_PATH . '/flags'
     ],
 
-    'copyTestFolders' => [
-        [
-            XOOPS_ROOT_PATH . '/modules/' . $moduleDirName . '/testdata/uploads',
-            XOOPS_UPLOAD_PATH . '/' . $moduleDirName,
-        ],
-        //            [
-        //                XOOPS_ROOT_PATH . '/modules/' . $moduleDirName . '/testdata/thumbs',
-        //                XOOPS_UPLOAD_PATH . '/' . $moduleDirName . '/thumbs',
-        //            ],
-    ],
+    'copyTestFolders' => [],
 
     'templateFolders' => [
         '/templates/',

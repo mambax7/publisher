@@ -1,3 +1,15 @@
 -
     metakey: version
     metavalue: '0.1'
+-
+    metakey: club_language
+    metavalue: arabic
+-
+    metakey: publisher-sample-red-rowboat.jpg
+    metavalue: '3'
+-
+    metakey: publisher-sample-yellow-bicycle.jpg
+    metavalue: '7'
+-
+    metakey: publisher-sample-moonrise.jpg
+    metavalue: '8'

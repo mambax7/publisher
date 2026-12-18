@@ -386,8 +386,12 @@ define('_AM_PUBLISHER_MIME_ACCESS_CONFIRM_USER', 'Confirm change to user access 
 // added 201-05-17 by goffy
 define('_AM_PUBLISHER_EXPIRE', 'Expiration date');
 
-define('_AM_PUBLISHER_SAMPLE_IMAGES_LOAD', 'Import site-language sample including Image Manager records');
-define('_AM_PUBLISHER_SAMPLE_IMAGES_SAVE', 'Export tables including Image Manager records');
+if (!defined('_AM_PUBLISHER_SAMPLE_IMAGES_LOAD')) {
+    define('_AM_PUBLISHER_SAMPLE_IMAGES_LOAD', 'Import with images');
+    define('_AM_PUBLISHER_SAMPLE_IMAGES_SAVE', 'Export with images');
+    define('_AM_PUBLISHER_SAMPLE_IMAGES_LOAD_DESC', 'Import the site-language sample. This includes the Image Manager records.');
+    define('_AM_PUBLISHER_SAMPLE_IMAGES_SAVE_DESC', 'Export the tables. This includes the Image Manager records.');
+}
 
 // 1.8.0 Alphpa 11
 define('_AM_PUBLISHER_CUSTOM_CATEGORY_TEMPLATE', 'Custom Category template');
