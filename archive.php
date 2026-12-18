@@ -236,16 +236,8 @@ if (0 != $fromyear && 0 != $frommonth) {
             $story['cancomment'] = $item->cancomment();
 
             $mainImage = $item->getMainImage();
-            if (empty($mainImage['image_path'])) {
-                $mainImage['image_path'] = PUBLISHER_URL . '/assets/images/default_image.jpg';
-            }
-            //check to see if GD function exist
-            if (!empty($mainImage['image_path']) && !function_exists('imagecreatetruecolor')) {
-                $story['item_image'] = $mainImage['path'];
-            } else {
-                $story['item_image'] = PUBLISHER_URL . '/thumb.php?src=' . $mainImage['image_path'];
-                $story['image_path'] = $mainImage['image_path'];
-            }
+            $story['item_image'] = \XoopsModules\Publisher\Utility::thumbnailUrl($mainImage['image_path']);
+            $story['image_path'] = $mainImage['image_path'];
 
             $comments = $item->comments();
             if ($comments > 0) {

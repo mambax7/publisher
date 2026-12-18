@@ -98,15 +98,8 @@ function publisher_items_columns_show($options)
             $mainItem['date']            = $thisItem->getDatesub();
 
             $mainImage = $thisItem->getMainImage();
-            if (empty($mainImage['image_path'])) {
-                $mainImage['image_path'] = PUBLISHER_URL . '/assets/images/default_image.jpg';
-            }
-            // check to see if GD function exist
-            $mainItem['item_image'] = $mainImage['image_path'];
-            if (!empty($mainImage['image_path']) && function_exists('imagecreatetruecolor')) {
-                $mainItem['item_image'] = PUBLISHER_URL . '/thumb.php?src=' . $mainImage['image_path'] . '&amp;w=100';
-                $mainItem['image_path'] = $mainImage['image_path'];
-            }
+            $mainItem['item_image'] = Utility::thumbnailUrl($mainImage['image_path'], 100);
+            $mainItem['image_path'] = $mainImage['image_path'];
 
             $mainItem['item_summary'] = $thisItem->getBlockSummary($optCatTruncate);
 

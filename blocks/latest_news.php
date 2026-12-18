@@ -59,6 +59,7 @@ function publisher_latest_news_show($options)
     $border          = $options[13];
     $bordercolor     = $options[14];
 
+    $block['publisher_url'] = PUBLISHER_URL;
     $block['spec']['columnwidth'] = (1 / $columnCount * 100);
 
     $allcats = false;
@@ -108,16 +109,7 @@ function publisher_latest_news_show($options)
         $item['title']   = $itemObj->getItemLink();
         $item['alt']     = strip_tags((string) $itemObj->getItemLink());
         $mainImage       = $itemObj->getMainImage();
-        if (empty($mainImage['image_path'])) {
-            $mainImage['image_path'] = PUBLISHER_URL . '/assets/images/default_image.jpg';
-        }
-        // check to see if GD function exist
-        if (!empty($mainImage['image_path']) && !function_exists('imagecreatetruecolor')) {
-            $item['item_image'] = $mainImage['image_path'];
-        } else {
-            $item['item_image'] = PUBLISHER_URL . '/thumb.php?src=' . $mainImage['image_path'] . '&amp;w=' . $imgWidth; // No $imgHeight for autoheight option
-            $item['image_path'] = $mainImage['image_path'];
-        }
+        $item['item_image'] = Utility::thumbnailUrl($mainImage['image_path'], (int) $imgWidth);
         $item['text']               = $itemObj->getBlockSummary($letters);
         $item['display_item_image'] = $options[10];
         $item['display_summary']    = $options[16];

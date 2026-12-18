@@ -18,7 +18,7 @@
             </div>
             <{else}>
              <div class="article_full_img_div">
-            <a href="<{$item.itemurl}>"><img class="img-responsive" src="<{$block.publisher_url}>thumb.php?src=<{$block.publisher_url}>/assets/images/default_image.jpg&w=<{$block.imgheight}>" title="<{$item.alt}>" alt="<{$item.alt}>" width="<{$block.imgwidth}>" height="<{$block.imgheight}>" style="border:<{$block.border}>px solid #<{$block.bordercolor}>"></a>
+            <a href="<{$item.itemurl}>"><img class="img-responsive" src="<{$block.publisher_url}>/assets/images/default_image.jpg" title="<{$item.alt}>" alt="<{$item.alt}>" width="<{$block.imgwidth}>" height="<{$block.imgheight}>" style="border:<{$block.border}>px solid #<{$block.bordercolor}>"></a>
            </div>
             <{/if}>
             <{/if}>
@@ -111,7 +111,7 @@
                     <{if $item.item_image|default:'' != ''}>
                    <a href="<{$item.itemurl}>"><img class="img-fluid" src="<{$item.item_image}>" title="<{$item.alt}>" alt="<{$item.alt}>" width="<{$block.imgwidth}>" height="<{$block.imgheight}>" style="border:<{$block.border}>px solid #<{$block.bordercolor}>"></a>
                     <{else}>
-                    <a href="<{$item.itemurl}>"><img class="img-fluid" src="<{$block.publisher_url}>thumb.php?src=<{$block.publisher_url}>/assets/images/default_image.jpg&w=<{$block.imgheight}>" title="<{$item.alt}>" alt="<{$item.alt}>" width="<{$block.imgwidth}>" height="<{$block.imgheight}>"  style="border:<{$block.border}>px solid #<{$block.bordercolor}>></a>
+                    <a href="<{$item.itemurl}>"><img class="img-fluid" src="<{$block.publisher_url}>/assets/images/default_image.jpg" title="<{$item.alt}>" alt="<{$item.alt}>" width="<{$block.imgwidth}>" height="<{$block.imgheight}>"  style="border:<{$block.border}>px solid #<{$block.bordercolor}>></a>
                      <{/if}>
           <{/if}>
      <p><{$item.title}></p>

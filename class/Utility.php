@@ -54,6 +54,43 @@ class Utility extends Common\SysUtility
         }, $html) ?? $html;
     }
 
+    public static function thumbnailSource(string $source): ?string
+    {
+        $base = rtrim(XOOPS_UPLOAD_URL, '/') . '/';
+        $path = parse_url($base, PHP_URL_PATH);
+        if (str_starts_with($source, $base)) {
+            $relative = substr($source, strlen($base));
+        } elseif ($path && str_starts_with($source, $path)) {
+            $relative = substr($source, strlen($path));
+        } else {
+            return null;
+        }
+
+        if ($relative === '' || strpbrk($relative, "\0\\:?#") !== false
+            || in_array('..', explode('/', $relative), true)) {
+            return null;
+        }
+        $image = realpath(XOOPS_UPLOAD_PATH . '/' . $relative);
+        if (!$image || !\Xoops\Helpers\Utility\Filesystem::isWithin($image, XOOPS_UPLOAD_PATH) || !is_file($image)) {
+            return null;
+        }
+        $type = @getimagesize($image)[2] ?? null;
+
+        return in_array($type, [IMAGETYPE_GIF, IMAGETYPE_JPEG, IMAGETYPE_PNG], true) ? $image : null;
+    }
+
+    public static function thumbnailUrl(string $image, int $width = 0): string
+    {
+        if ($image === '') {
+            return PUBLISHER_URL . '/assets/images/default_image.jpg';
+        }
+        if (!function_exists('imagecreatetruecolor')) {
+            return $image;
+        }
+
+        return PUBLISHER_URL . '/thumb.php?src=' . rawurlencode($image) . ($width > 0 ? '&amp;w=' . $width : '');
+    }
+
     public static function requireFormToken(): void
     {
         $token = $_POST['XOOPS_TOKEN_REQUEST'] ?? null;
