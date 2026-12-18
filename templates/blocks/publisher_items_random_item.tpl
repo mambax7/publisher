@@ -3,7 +3,7 @@
        <a href="<{$item.url}>"><img src="<{$item.item_image}>" alt="<{$item.alt}>" title="<{$item.alt}>" style="padding:5px;" align=left></a><br>
     <{/if}>
     <strong dir="auto"><{$item.titlelink}></strong><br>
-         <{if isset($item.display_summary) && $item.display_summary === '1'}><{$item.content|default:''}><br><{/if}>
+         <{if isset($item.display_summary) && $item.display_summary === '1'}><bdi dir="auto"><{$item.content|default:''}></bdi><br><{/if}>
       <small>
           <{if $item.display_categorylink === '1'}> <{$item.lang_category}> : <bdi dir="auto"><{$item.categorylink}></bdi> |<{/if}>
           <{if $item.display_poster === '1'}> <{$item.lang_poster}> <{$item.poster}> | <{/if}>

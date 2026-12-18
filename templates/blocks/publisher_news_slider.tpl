@@ -10,7 +10,7 @@
                         <a href="<{$xoops_url}>/modules/publisher/item.php?itemid=<{$item.itemid}>" class="text-dark">
                             <h4 class="font-weight-semibold text-truncate mb-3" dir="auto"><{$item.title}></h4>
                         </a>
-                        <p class="fix-max-height" dir="auto"><{$item.body|truncate:230}></p>
+                        <div class="fix-max-height" dir="auto"><{$item.body|truncate:230}></div>
                         <br>
                         <a class="btn btn-primary btn-teal" href="<{$xoops_url}>/modules/publisher/item.php?itemid=<{$item.itemid}>">Read more</a>
                     </div>

@@ -165,19 +165,18 @@
 
 
             //append a LI item to the UL list for displaying caption
-            $('ul.pub_slideshow1').append('<LI id=pub_slideshow1-caption class=caption><DIV class=pub_slideshow1-caption-container><H3></H3><P></P></DIV></LI>');
+            $('ul.pub_slideshow1').append('<LI id=pub_slideshow1-caption class=caption><DIV class=pub_slideshow1-caption-container><H3 dir="auto"></H3><P dir="auto"></P></DIV></LI>');
 
             //Set the opacity of all images to 0
             $('ul.pub_slideshow1 li').css({opacity: 0.0});
 
             //Get the first image and display it (set it to full opacity)
-            $('ul.pub_slideshow1 li:first').css({opacity: 1.0});
+            $('ul.pub_slideshow1 li:first').addClass('show').css({opacity: 1.0});
 
             //Get the caption of the first image from REL attribute and display it
-            $('#pub_slideshow1-caption h3').tpl($('ul.pub_slideshow1 a:first').find('img').attr('title'));
-//        $('#pub_slideshow1-caption').find('h3').html($('ul.pub_slideshow1 a:first').find('img').attr('title')); //suggested by PhpStorm
+            $('#pub_slideshow1-caption h3').text($('ul.pub_slideshow1 a:first').find('img').attr('title'));
 
-            $('#pub_slideshow1-caption p').html($('ul.pub_slideshow1 a:first').find('img').attr('alt'));
+            $('#pub_slideshow1-caption p').text($('ul.pub_slideshow1 a:first').find('img').attr('alt'));
 
             //Display the caption
             $('#pub_slideshow1-caption').css({opacity: 0.7, bottom: 0});
@@ -200,8 +199,7 @@
         function gallery() {
 
 
-            //if no IMGs have the show class, grab the first image
-            var current = ($('ul.pub_slideshow1 li.show') ? $('ul.pub_slideshow1 li.show') : $('#ul.pub_slideshow1 li:first'));
+            var current = $('ul.pub_slideshow1 li.show');
 
             //Get next image, if it reached the end of the slideshow, rotate it back to the first image
             var next = ((current.next().length) ? ((current.next().attr('id') == 'pub_slideshow1-caption') ? $('ul.pub_slideshow1 li:first') : current.next()) : $('ul.pub_slideshow1 li:first'));
@@ -216,8 +214,8 @@
             //Hide the caption first, and then set and display the caption
             $('#pub_slideshow1-caption').animate({bottom: -70}, 300, function () {
                 //Display the content
-                $('#pub_slideshow1-caption h3')._createTrPlaceholder(title);
-                $('#pub_slideshow1-caption p').tpl(desc);
+                $('#pub_slideshow1-caption h3').text(title);
+                $('#pub_slideshow1-caption p').text(desc);
                 $('#pub_slideshow1-caption').animate({bottom: 0}, 500);
             });
 
@@ -231,7 +229,7 @@
         <ul class="pub_slideshow1">
         <{foreach item=item from=$block.columns[i]|default:null}>
             <li>
-                <a href="<{$item.itemurl}>"><img src="<{$item.item_image}>" width="100%" height="<{$block.imgheight}>" title="<{$item.alt}>" alt="<{$item.text}>"></a>
+                <a href="<{$item.itemurl}>"><img src="<{$item.item_image}>" width="100%" height="<{$block.imgheight}>" title="<{$item.alt|escape:'html':'UTF-8':false}>" alt="<{$item.text|strip_tags|escape:'html':'UTF-8':false}>"></a>
             </li>
         <{/foreach}>
         </ul><{/section}>
@@ -246,8 +244,8 @@
     <link rel="stylesheet" type="text/css" href="<{$publisher_url}>/assets/css/publisher.css">
 
     <script src="<{xoAppUrl 'browse.php?Frameworks/jquery/jquery.js'}>"></script>
-    <script src="<{$publisher_url}>/assets/js/jquery.easing.js'}>"></script>
-    <script src="<{$publisher_url}>/assets/js/script.easing.js'}>"></script>
+    <script src="<{$publisher_url}>/assets/js/jquery.easing.js"></script>
+    <script src="<{$publisher_url}>/assets/js/script.easing.js"></script>
 
 
     <script type="text/javascript">
@@ -281,7 +279,7 @@
                             <div>
                                 <img src="<{$item.item_image}>" alt="" width="60" height="60">
 
-                                <h3><a href="<{$item.itemurl}>"> <{$item.alt}> </a></h3>
+                                <h3 dir="auto"><a href="<{$item.itemurl}>"> <{$item.alt}> </a></h3>
                             </div>
                         </li>
                     <{/foreach}>

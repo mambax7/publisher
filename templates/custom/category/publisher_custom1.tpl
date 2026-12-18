@@ -68,7 +68,7 @@
                 </div>
             <{/if}>
 
-            <div dir="auto"><p><{$item.maintext|replace:'<blockquote>':'<blockquote dir="auto">'}></p></div>
+            <div dir="auto"><p><{$item.maintext|regex_replace:'~<blockquote(?=[\s>])(?!(?:[^>"\x27]|"[^"]*"|\x27[^\x27]*\x27)*\sdir[\s=/>])~i':'$0 dir="auto"'}></p></div>
         </div>
         <div style="clear:both;"></div>
         <{if $item.embeded_files|default:false}>

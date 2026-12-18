@@ -125,10 +125,10 @@ switch ($op) {
                 redirect_header($helper->url('admin/index.php'), 3, implode(',', $GLOBALS['xoopsSecurity']->getErrors()));
             }
             try {
-                $store = new SampleDataStore($GLOBALS['xoopsDB'], $mid, $module->getInfo('tables'));
-                $owned = $store->withModuleLock(ClubSample::ownedRecords(...));
+                $tables = array_diff($module->getInfo('tables'), ['publisher_meta']);
+                $store = new SampleDataStore($GLOBALS['xoopsDB'], $mid, $tables);
                 $store->clear();
-                $failed = $store->withModuleLock(static fn (): array => ClubSample::removeUnused($owned));
+                $failed = $store->withModuleLock(ClubSample::finishClear(...));
                 $message = _CO_PUBLISHER_CLEAR_SAMPLEDATA_OK;
                 if ($failed) {
                     $message .= ' Could not remove ' . implode(', ', $failed) . '.';
@@ -200,10 +200,11 @@ function saveSampleData(XoopsModule $module, string $label): void
 function saveSampleImages(string $exportFolder): void
 {
     $configurator = new Configurator();
-    // save test image category
-    if (1 === $configurator->testimages['images']) {
-        // The Image Manager list hides categories without a system group grant.
-        $club = TableLoad::extractRows('publisher_meta', new \Criteria('metakey', ClubSample::PHOTOS, 'IN'));
+    $club = TableLoad::extractRows('publisher_meta', new \Criteria('metakey', ClubSample::PHOTOS, 'IN'));
+    if ($club === false) {
+        throw new RuntimeException('Could not check Publisher sample images.');
+    }
+    if ($club || 1 === $configurator->testimages['images']) {
         $name = $club ? ClubSample::CATEGORY : $configurator->testimages['imgcat_name'];
         $criteria = new \CriteriaCompo(new \Criteria('imgcat_name', $name));
         if (!$club) {
@@ -219,7 +220,7 @@ function saveSampleImages(string $exportFolder): void
             }
             $images = TableLoad::extractRows('image', $criteria);
         }
-        if ($club === false || $categories === false || $images === false || ($club && count($images) !== count($club))
+        if ($categories === false || $images === false || ($club && count($images) !== count($club))
             || !Yaml::save($categories, $exportFolder . 'imagecategory.yml') || !Yaml::save($images, $exportFolder . 'image.yml')) {
             throw new RuntimeException('Could not export the Publisher sample images.');
         }

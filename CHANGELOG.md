@@ -2,6 +2,9 @@
 
 <h2>2.0.0 RC3 [2026-12-18]</h2>
 
+- Require webmaster access for upload restores and roll back new uploads on failed imports.
+- Retain image ownership for cleanup retries and export club photos even when general test images are disabled.
+- Preserve list alignment and detect text direction in quoted passages, author links and news blocks.
 - Pass ID lists as arrays to avoid legacy Criteria notices when debugging is enabled.
 - Let the browser detect text direction in articles, categories and article lists independently of the site language.
 - Keep Image Manager categories and records that existed before the sample was imported.

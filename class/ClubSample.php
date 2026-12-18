@@ -23,7 +23,6 @@ use Xmf\Yaml;
 use Xoops\Helpers\Utility\Filesystem;
 use Xoops\ModuleTools\Internal\PathContainment;
 use Xoops\ModuleTools\Internal\SampleDataStore;
-use Xoops\ModuleTools\Internal\SampleFolders;
 use Xoops\ModuleTools\Internal\SampleSets;
 use Xoops\ModuleTools\Internal\Webmaster;
 
@@ -57,20 +56,18 @@ final class ClubSample
         if (!is_array($meta) || !is_array($attachments)) {
             throw new RuntimeException('Missing or invalid Publisher metadata or file records.');
         }
+        $photos = array_intersect(self::PHOTOS, array_column($meta, 'metakey'));
+        if (($shipped || $photos || $pairs) && !Webmaster::isCurrentUser()) {
+            throw new RuntimeException('A webmaster must import the club uploads.');
+        }
         if (!$shipped && in_array(self::GUIDE, array_column($attachments, 'filename'), true)) {
             self::checkGuide($source);
         }
-        $photos = array_intersect(self::PHOTOS, array_column($meta, 'metakey'));
-        $restore = static function () use ($pairs): void {
-            if (SampleFolders::copy($pairs, null, true)) {
-                throw new RuntimeException('Could not restore the exported Publisher uploads.');
-            }
-        };
         if (!$shipped && !$photos) {
             if (in_array(self::OWNED, array_column($meta, 'metakey'), true)) {
                 throw new RuntimeException('Missing club image references.');
             }
-            $store->loadLocked($source, xoops_getHandler('groupperm'), $restore);
+            self::loadTables($store, $source, $pairs);
             return;
         }
         $today = new DateTimeImmutable('today');
@@ -116,16 +113,7 @@ final class ClubSample
                     throw new RuntimeException('Cannot stage a Publisher sample table.');
                 }
             }
-            $store->loadLocked($directory, xoops_getHandler('groupperm'), static function () use ($root, $assets, $restore): void {
-                $restore();
-                if (!Filesystem::copyDirectory($root . '/uploads', XOOPS_UPLOAD_PATH . '/publisher', [
-                    'links' => 'fail',
-                    'dirMode' => 0755,
-                    'skip' => static fn (string $path, bool $dir): bool => $dir || !in_array($path, $assets, true),
-                ])) {
-                    throw new RuntimeException('Could not copy the club uploads.');
-                }
-            });
+            self::loadTables($store, $directory, $pairs, $root . '/uploads', $assets);
         } catch (\Throwable $failure) {
             // Image Manager assigns IDs before ModuleTools can validate the staged rows.
             if ($created) {
@@ -134,6 +122,63 @@ final class ClubSample
             throw $failure;
         } finally {
             Filesystem::deleteDirectory($directory);
+        }
+    }
+
+    /** Track writes separately from Image Manager IDs, including partial copies. */
+    private static function loadTables(SampleDataStore $store, string $directory, array $pairs, ?string $club = null, array $assets = []): void
+    {
+        if ($club !== null) {
+            $pairs[] = [$club, XOOPS_UPLOAD_PATH . '/publisher'];
+        }
+        $created = [];
+        try {
+            $store->loadLocked($directory, xoops_getHandler('groupperm'), static function () use ($pairs, $club, $assets, &$created): void {
+                foreach ($pairs as [$source, $destination]) {
+                    self::copyUploads($source, $destination, $source === $club ? $assets : null, $created);
+                }
+            });
+        } catch (\Throwable $failure) {
+            $failed = false;
+            foreach ($created as $path => $hash) {
+                if (is_string($hash) && is_file($path) && !PathContainment::isLink($path)
+                    && !PathContainment::isLink(XOOPS_UPLOAD_PATH . '/publisher')
+                    && Filesystem::isWithin($path, XOOPS_UPLOAD_PATH . '/publisher')
+                    && hash_file('sha256', $path) === $hash
+                    && !@unlink($path) && file_exists($path)) {
+                    $failed = true;
+                }
+            }
+            if ($failed) {
+                throw new RuntimeException('Could not roll back the Publisher uploads.', 0, $failure);
+            }
+            throw $failure;
+        }
+    }
+
+    private static function copyUploads(string $source, string $destination, ?array $assets, array &$created): void
+    {
+        $missing = [];
+        $skip = static function (string $path, bool $dir) use ($destination, $assets, &$missing): bool {
+            if ($assets !== null && ($dir || !in_array($path, $assets, true))) {
+                return true;
+            }
+            $target = $destination . '/' . $path;
+            if (!$dir && !file_exists($target) && !PathContainment::isLink($target)) {
+                $missing[str_replace('\\', '/', $target)] = true;
+            }
+            return false;
+        };
+        $record = static function (string $path) use (&$missing, &$created): void {
+            if (isset($missing[str_replace('\\', '/', $path)])) {
+                $created[$path] = hash_file('sha256', $path);
+            }
+        };
+        if (!PathContainment::isSafePath($source) || !PathContainment::isSafePath($destination)
+            || !Filesystem::copyDirectory($source, $destination, [
+                'links' => 'fail', 'dirMode' => 0755, 'skip' => $skip, 'onFile' => $record,
+            ])) {
+            throw new RuntimeException('Could not copy the Publisher uploads.');
         }
     }
 
@@ -157,9 +202,6 @@ final class ClubSample
 
     private static function checkFiles(string $root, array $assets): void
     {
-        if (!Webmaster::isCurrentUser()) {
-            throw new RuntimeException('A webmaster must import the club uploads.');
-        }
         $manifest = json_decode(file_get_contents($root . '/english/manifest.json'), true, flags: JSON_THROW_ON_ERROR);
         $destination = XOOPS_UPLOAD_PATH . '/publisher';
         foreach ($assets as $name) {
@@ -253,13 +295,31 @@ final class ClubSample
         return json_decode($rows[0]['metavalue'] ?? '[]', true, flags: JSON_THROW_ON_ERROR);
     }
 
+    /** Clear metadata last so a failed or interrupted cleanup can be retried. */
+    public static function finishClear(): array
+    {
+        $db = $GLOBALS['xoopsDB'];
+        $items = $db->prefix('publisher_items');
+        $files = $db->prefix('publisher_files');
+        $result = $db->query("SELECT 1 FROM $items UNION ALL SELECT 1 FROM $files LIMIT 1");
+        if (!$result || $db->fetchArray($result)) {
+            throw new RuntimeException('Could not confirm empty Publisher tables. Retry the clear.');
+        }
+        $failed = self::removeUnused(self::ownedRecords());
+        $keep = $failed ? ' WHERE metakey <> ' . $db->quote(self::OWNED) : '';
+        if (!$db->exec('DELETE FROM ' . $db->prefix('publisher_meta') . $keep)) {
+            throw new RuntimeException('Could not clear the Publisher metadata.');
+        }
+        return $failed;
+    }
+
     /** Recheck references under the module lock after the table clear. */
     public static function removeUnused(array $created, bool $rollback = false): array
     {
         $db = $GLOBALS['xoopsDB'];
         $destination = XOOPS_UPLOAD_PATH . '/publisher';
         if (PathContainment::isLink($destination)) {
-            return [];
+            return ['Publisher uploads'];
         }
         $images = $db->prefix('image');
         $categories = $db->prefix('imagecategory');
@@ -306,8 +366,10 @@ final class ClubSample
             return $failed;
         }
         $onlyCreated = ' AND c.imgcat_id = ' . (int) $created[self::CATEGORY];
-        $db->exec("DELETE c FROM $categories c LEFT JOIN $images i ON i.imgcat_id = c.imgcat_id
-            WHERE BINARY c.imgcat_name = $category AND i.image_id IS NULL$onlyCreated");
+        if (!$db->exec("DELETE c FROM $categories c LEFT JOIN $images i ON i.imgcat_id = c.imgcat_id
+            WHERE BINARY c.imgcat_name = $category AND i.image_id IS NULL$onlyCreated")) {
+            $failed[] = self::CATEGORY;
+        }
         return $failed;
     }
 }

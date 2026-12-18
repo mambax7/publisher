@@ -37,7 +37,7 @@
                 <{if $displaymainimage|default:false}>
                 <a href="<{$item.itemurl}>"><img class="img-responsive" src="<{$item.image}>" alt="<{$item.cleantitle}>" title="<{$item.cleantitle}>" align="left"></a>
                 <{/if}>
-                &nbsp;&nbsp;<{$item.link}>
+                &nbsp;&nbsp;<bdi dir="auto"><{$item.link}></bdi>
                 <{if $displaysummary|default:false}>
                 <br>&nbsp;&nbsp;<bdi dir="auto"><{$item.summary}></bdi>
                 <{/if}>
