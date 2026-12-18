@@ -10,3 +10,8 @@ red rowboat's display name in Image Manager and record its creation time.
 4. Restore the export from the selector. Check all 15 articles, the edited
    name and time on article 3, and download the ZIP from article 4.
 5. Clear and export the empty tables. Expect an empty upload list.
+
+Repeat with a preexisting file category named Publisher Harbor Photo Club.
+Load twice, then clear. The empty category must survive. Repeat with an
+existing image named publisher/publisher-sample-red-rowboat.jpg in that
+category. Its row, ID, caption and matching file must survive as well.

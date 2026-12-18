@@ -126,8 +126,9 @@ switch ($op) {
             }
             try {
                 $store = new SampleDataStore($GLOBALS['xoopsDB'], $mid, $module->getInfo('tables'));
+                $owned = $store->withModuleLock(ClubSample::ownedRecords(...));
                 $store->clear();
-                $failed = $store->withModuleLock(static fn (): array => ClubSample::removeUnused());
+                $failed = $store->withModuleLock(static fn (): array => ClubSample::removeUnused($owned));
                 $message = _CO_PUBLISHER_CLEAR_SAMPLEDATA_OK;
                 if ($failed) {
                     $message .= ' Could not remove ' . implode(', ', $failed) . '.';

@@ -30,6 +30,7 @@ use Xoops\ModuleTools\Internal\Webmaster;
 final class ClubSample
 {
     public const CATEGORY = 'Publisher Harbor Photo Club';
+    private const OWNED = 'club_owned';
     private const GUIDE = 'publisher-sample-harbor-walk.zip';
     public const PHOTOS = [
         'publisher-sample-red-rowboat.jpg',
@@ -59,6 +60,9 @@ final class ClubSample
             }
         };
         if (!$shipped && !$photos) {
+            if (in_array(self::OWNED, array_column($meta, 'metakey'), true)) {
+                throw new RuntimeException('Missing club image references.');
+            }
             $store->loadLocked($source, xoops_getHandler('groupperm'), $restore);
             return;
         }
@@ -122,7 +126,7 @@ final class ClubSample
         } catch (\Throwable $failure) {
             // Image Manager assigns IDs before ModuleTools can validate the staged rows.
             if ($created) {
-                self::removeUnused($created);
+                self::removeUnused($created, true);
             }
             throw $failure;
         } finally {
@@ -177,6 +181,9 @@ final class ClubSample
         $categoryId = self::imageRecord('imagecategory', 'imgcat', $category, $created);
         $images = array_column(Yaml::readWrapped($root . '/image.yml'), null, 'image_name');
         $dates = array_column($items, 'datesub', 'image');
+        // A saved set cannot confer ownership of IDs on the receiving site.
+        $meta = array_values(array_filter($meta, static fn ($row) => $row['metakey'] !== self::OWNED));
+        $registered = [self::CATEGORY => $categoryId];
         $map = [];
         foreach ($meta as $i => $row) {
             if (!in_array($row['metakey'], self::PHOTOS, true)) {
@@ -194,9 +201,12 @@ final class ClubSample
                 $image['image_created'] = (int) ($dates[$row['metavalue']] ?? time());
             }
             $id = self::imageRecord('image', 'image', $image, $created);
+            $registered[$row['metakey']] = $id;
             $map[(int) $row['metavalue']] = $id;
             $meta[$i]['metavalue'] = (string) $id;
         }
+        $owned = $created + array_intersect_assoc(self::ownedRecords(), $registered);
+        $meta[] = ['metakey' => self::OWNED, 'metavalue' => json_encode($owned, JSON_THROW_ON_ERROR)];
         foreach ($items as $i => $item) {
             $items[$i]['image'] = $map[$item['image']] ?? $item['image'];
             $ids = explode('|', (string) $item['images']);
@@ -230,8 +240,18 @@ final class ClubSample
         return $created[basename($row[$name])];
     }
 
+    /** @return array<string, int> Local Image Manager records created by the sample. */
+    public static function ownedRecords(): array
+    {
+        $rows = TableLoad::extractRows('publisher_meta', new \Criteria('metakey', self::OWNED));
+        if ($rows === false) {
+            throw new RuntimeException('Could not check club image ownership.');
+        }
+        return json_decode($rows[0]['metavalue'] ?? '[]', true, flags: JSON_THROW_ON_ERROR);
+    }
+
     /** Recheck references under the module lock after the table clear. */
-    public static function removeUnused(?array $created = null): array
+    public static function removeUnused(array $created, bool $rollback = false): array
     {
         $db = $GLOBALS['xoopsDB'];
         $destination = XOOPS_UPLOAD_PATH . '/publisher';
@@ -245,7 +265,7 @@ final class ClubSample
         $category = $db->quote(self::CATEGORY);
         $failed = [];
         foreach ([...self::PHOTOS, self::GUIDE] as $name) {
-            if ($created !== null && !isset($created[$name])) {
+            if ($rollback && !isset($created[$name])) {
                 continue;
             }
             $path = $destination . '/' . $name;
@@ -265,13 +285,13 @@ final class ClubSample
             if ($db->fetchArray($used)) {
                 continue;
             }
-            $onlyCreated = $created === null ? '' : ' AND i.image_id = ' . (int) $created[$name];
-            if ($name !== self::GUIDE && !$db->exec("DELETE i FROM $images i JOIN $categories c ON i.imgcat_id = c.imgcat_id
+            $onlyCreated = ' AND i.image_id = ' . (int) ($created[$name] ?? 0);
+            if (isset($created[$name]) && $name !== self::GUIDE && !$db->exec("DELETE i FROM $images i JOIN $categories c ON i.imgcat_id = c.imgcat_id
                 WHERE BINARY c.imgcat_name = $category AND BINARY i.image_name = $image$onlyCreated")) {
                 $failed[] = $name;
                 continue;
             }
-            if ($created !== null) {
+            if ($rollback) {
                 continue;
             }
             $used = $db->query("SELECT 1 FROM $images WHERE image_name = $image LIMIT 1");
@@ -279,10 +299,10 @@ final class ClubSample
                 $failed[] = $name;
             }
         }
-        if ($created !== null && !isset($created[self::CATEGORY])) {
+        if (!isset($created[self::CATEGORY])) {
             return $failed;
         }
-        $onlyCreated = $created === null ? '' : ' AND c.imgcat_id = ' . (int) $created[self::CATEGORY];
+        $onlyCreated = ' AND c.imgcat_id = ' . (int) $created[self::CATEGORY];
         $db->exec("DELETE c FROM $categories c LEFT JOIN $images i ON i.imgcat_id = c.imgcat_id
             WHERE BINARY c.imgcat_name = $category AND i.image_id IS NULL$onlyCreated");
         return $failed;
