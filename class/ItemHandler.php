@@ -331,7 +331,7 @@ class ItemHandler extends \XoopsPersistableObjectHandler
             $categoriesGranted = $this->helper->getHandler('Permission')
                                               ->getGrantedItems('category_read');
             if (!empty($categoriesGranted)) {
-                $grantedCategories = new \Criteria('categoryid', '(' . \implode(',', $categoriesGranted) . ')', 'IN');
+                $grantedCategories = new \Criteria('categoryid', array_map('intval', $categoriesGranted), 'IN');
                 $criteriaPermissions->add($grantedCategories, 'AND');
             } else {
                 return 0;
@@ -513,7 +513,7 @@ class ItemHandler extends \XoopsPersistableObjectHandler
             $categoriesGranted = $this->helper->getHandler('Permission')
                                               ->getGrantedItems('category_read');
             if (!empty($categoriesGranted)) {
-                $grantedCategories = new \Criteria('categoryid', '(' . \implode(',', $categoriesGranted) . ')', 'IN');
+                $grantedCategories = new \Criteria('categoryid', array_map('intval', $categoriesGranted), 'IN');
                 $criteriaPermissions->add($grantedCategories, 'AND');
             } else {
                 return [];
@@ -677,7 +677,7 @@ class ItemHandler extends \XoopsPersistableObjectHandler
         if ($userid && \is_array($userid)) {
             $userid       = \array_map('\intval', $userid);
             $criteriaUser = new \CriteriaCompo();
-            $criteriaUser->add(new \Criteria('uid', '(' . \implode(',', $userid) . ')', 'IN'), 'OR');
+            $criteriaUser->add(new \Criteria('uid', $userid, 'IN'), 'OR');
         } elseif (\is_numeric($userid) && $userid > 0) {
             $criteriaUser = new \CriteriaCompo();
             $criteriaUser->add(new \Criteria('uid', $userid), 'OR');
@@ -725,11 +725,11 @@ class ItemHandler extends \XoopsPersistableObjectHandler
             if (0 === \count($categoriesGranted)) {
                 return $ret;
             }
-            $grantedCategories = new \Criteria('categoryid', '(' . \implode(',', $categoriesGranted) . ')', 'IN');
+            $grantedCategories = new \Criteria('categoryid', array_map('intval', $categoriesGranted), 'IN');
             $criteriaPermissions->add($grantedCategories, 'AND');
         } elseif (\count($categories) > 0) {
             $criteriaPermissions = new \CriteriaCompo();
-            $grantedCategories   = new \Criteria('categoryid', '(' . \implode(',', $categories) . ')', 'IN');
+            $grantedCategories   = new \Criteria('categoryid', array_map('intval', $categories), 'IN');
             $criteriaPermissions->add($grantedCategories, 'AND');
         }
         $criteriaItemsStatus = new \CriteriaCompo();

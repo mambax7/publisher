@@ -96,7 +96,7 @@ $criteria->add(new \Criteria('status', 2), 'AND');
 $criteria->add(new \Criteria('datesub', time(), '<='), 'AND');
 $categoriesGranted = $helper->getHandler('Permission')
                             ->getGrantedItems('category_read');
-$criteria->add(new \Criteria('categoryid', '(' . implode(',', $categoriesGranted) . ')', 'IN'));
+$criteria->add(new \Criteria('categoryid', array_map('intval', $categoriesGranted), 'IN'));
 $criteria->setSort('datesub');
 $criteria->setOrder('DESC');
 //Get all articles dates as an array to save memory
@@ -203,7 +203,7 @@ if (0 != $fromyear && 0 != $frommonth) {
     // Categories for which user has access
     $categoriesGranted = $helper->getHandler('Permission')
                                 ->getGrantedItems('category_read');
-    $grantedCategories = new \Criteria('l.categoryid', '(' . implode(',', $categoriesGranted) . ')', 'IN');
+    $grantedCategories = new \Criteria('l.categoryid', array_map('intval', $categoriesGranted), 'IN');
     $criteria          = new \CriteriaCompo();
     $criteria->add($grantedCategories, 'AND');
     $criteria->add(new \Criteria('o.status', 2), 'AND');

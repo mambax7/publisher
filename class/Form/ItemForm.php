@@ -441,7 +441,7 @@ class ItemForm extends ThemeTabForm
             if (!empty($catids)) {
                 /** @var \XoopsImageHandler $imageHandler */
                 $imageHandler = xoops_getHandler('image');
-                $criteria     = new \CriteriaCompo(new \Criteria('imgcat_id', '(' . \implode(',', $catids) . ')', 'IN'));
+                $criteria     = new \CriteriaCompo(new \Criteria('imgcat_id', array_map('intval', $catids), 'IN'));
                 $criteria->add(new \Criteria('image_display', 1));
                 $criteria->setSort('image_nicename');
                 $criteria->order = 'ASC'; // patch for XOOPS <= 2.5.10, does not set order correctly using setOrder() method
