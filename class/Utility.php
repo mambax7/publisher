@@ -30,6 +30,30 @@ class Utility extends Common\SysUtility
 {
     //--------------- Custom module methods -----------------------------
 
+    /** Annotate rendered HTML without reserializing user content or changing explicit directions. */
+    public static function articleDirection(string $html): string
+    {
+        // Consume whole tags, including quoted attributes. Skip comments and raw text.
+        $attributes = <<<'REGEX'
+            (?:[^<>"']++|"[^"]*+"|'[^']*+')*+>
+            REGEX;
+        $markup = '~<!--.*?(?:--!?>|\z)|<(script|style|textarea|title)(?=[\s/>])' . $attributes
+            . '.*?(?:</\1\s*>|\z)|<([a-z][^\s/<>]*+)' . $attributes . '~is';
+        return preg_replace_callback($markup, static function (array $tag): string {
+            $blocks = ['blockquote', 'p', 'div', 'li', 'dt', 'dd', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'td', 'th', 'figcaption', 'pre'];
+            if (!isset($tag[2]) || !in_array(strtolower($tag[2]), $blocks, true)) {
+                return $tag[0];
+            }
+            $direction = <<<'REGEX'
+                ~=\s*+(?:"[^"]*+"|'[^']*+'|[^\s>]*+)(*SKIP)(*F)|\sdir(?=[\s=/>])~i
+                REGEX;
+            if (preg_match($direction, $tag[0]) !== 0) {
+                return $tag[0];
+            }
+            return substr_replace($tag[0], ' dir="auto"', 1 + strlen($tag[2]), 0);
+        }, $html) ?? $html;
+    }
+
     public static function requireFormToken(): void
     {
         $token = $_POST['XOOPS_TOKEN_REQUEST'] ?? null;

@@ -908,7 +908,7 @@ class Item extends \XoopsObject
      */
     public function toArrayAll($item, $itemPageId)
     {
-        $item['maintext'] = $this->buildMainText($itemPageId, $this->getBody());
+        $item['maintext'] = Utility::articleDirection($this->buildMainText($itemPageId, $this->getBody()));
         $item             = $this->getOtherImages($item);
 
         return $item;
