@@ -1,448 +1,480 @@
 -
-    itemid: '1'
-    categoryid: '1'
-    title: 'Article 1 (5 Star rating)'
-    subtitle: 'Subtitle Teaser 1'
-    summary: '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>'
-    body: '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>'
-    uid: '1'
-    author_alias: ''
-    datesub: '1486997400'
-    dateexpire: '0'
-    status: '2'
-    image: '981'
-    images: '981'
-    counter: '140'
-    rating: '0.0000'
-    votes: '1'
-    weight: '1'
-    dohtml: '1'
-    dosmiley: '1'
-    doxcode: '1'
-    doimage: '1'
-    dobr: '1'
-    cancomment: '1'
-    comments: '0'
-    notifypub: '0'
-    meta_keywords: '5stars,XOOPS,Publisher'
-    meta_description: 'This is a Meta Description for Article 1 (5 Star rating)'
-    short_url: example_category_1
-    item_tag: ''
-    votetype: '1'
-    votevalue: ''
--
-    itemid: '2'
-    categoryid: '2'
-    title: 'Article 2  (Like/Dislike rating)'
-    subtitle: 'Subtitle Teaser 2'
-    summary: '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>'
-    body: '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>'
-    uid: '1'
-    author_alias: ''
-    datesub: '1486997400'
-    dateexpire: '0'
-    status: '2'
-    image: '982'
-    images: '982'
-    counter: '246'
-    rating: '0.0000'
-    votes: '1'
-    weight: '1'
-    dohtml: '1'
-    dosmiley: '1'
-    doxcode: '1'
-    doimage: '1'
-    dobr: '1'
-    cancomment: '1'
-    comments: '0'
-    notifypub: '0'
-    meta_keywords: 'Like/Dislike,XOOPS,Publisher'
-    meta_description: 'This is a Meta Description Article 2 (Like/Dislike rating)'
-    short_url: example_category_1
-    item_tag: ''
-    votetype: '3'
-    votevalue: ''
--
-    itemid: '3'
-    categoryid: '3'
-    title: 'Article 3  (Like/Dislike rating)'
-    subtitle: 'Subtitle Teaser 3'
-    summary: '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>'
-    body: '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>'
-    uid: '1'
-    author_alias: ''
-    datesub: '1486997400'
-    dateexpire: '0'
-    status: '2'
-    image: '983'
-    images: '983'
-    counter: '99'
-    rating: '0.0000'
-    votes: '1'
-    weight: '1'
-    dohtml: '1'
-    dosmiley: '1'
-    doxcode: '1'
-    doimage: '1'
-    dobr: '1'
-    cancomment: '1'
-    comments: '0'
-    notifypub: '0'
-    meta_keywords: 'Like/Dislike,XOOPS,Publisher'
-    meta_description: 'This is a Meta Description Article 3  (Like/Dislike rating)'
-    short_url: example_category_1
-    item_tag: ''
-    votetype: '3'
-    votevalue: ''
--
-    itemid: '4'
-    categoryid: '1'
-    title: 'Article 4 (5 Star rating)'
-    subtitle: 'Subtitle Teaser 4'
-    summary: '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>'
-    body: '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>'
-    uid: '1'
-    author_alias: ''
-    datesub: '1486990200'
-    dateexpire: '0'
-    status: '2'
-    image: '984'
-    images: '984'
-    counter: '538'
-    rating: '0.0000'
-    votes: '1'
-    weight: '1'
-    dohtml: '1'
-    dosmiley: '1'
-    doxcode: '1'
-    doimage: '1'
-    dobr: '1'
-    cancomment: '1'
-    comments: '1'
-    notifypub: '0'
-    meta_keywords: '5stars,XOOPS,Publisher'
-    meta_description: 'This is a Meta Description Article 4 (5 Star rating)'
-    short_url: example_category_1
-    item_tag: ''
-    votetype: '1'
-    votevalue: ''
--
-    itemid: '5'
-    categoryid: '2'
-    title: 'Article 5 (Reactions rating)'
-    subtitle: 'Subtitle Teaser 5'
-    summary: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.'
-    body: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.'
-    uid: '1'
-    author_alias: ''
-    datesub: '1486997400'
-    dateexpire: '0'
-    status: '2'
-    image: '985'
-    images: '985'
-    counter: '115'
-    rating: '0.0000'
-    votes: '1'
-    weight: '1'
-    dohtml: '1'
-    dosmiley: '1'
-    doxcode: '1'
-    doimage: '1'
-    dobr: '1'
-    cancomment: '1'
-    comments: '0'
-    notifypub: '0'
-    meta_keywords: 'Reactions,XOOPS,Publisher'
-    meta_description: 'This is a Meta Description Article 5 (Reactions rating)'
-    short_url: example_category_5
-    item_tag: ''
-    votetype: '5'
-    votevalue: ''
--
-    itemid: '6'
-    categoryid: '1'
-    title: 'Heart of Darkness, by Joseph Conrad (Like/Dislike rating)'
+    itemid: 1
+    categoryid: 6
+    title: 'Eight years at the clock: a short history of the club'
     subtitle: ''
-    summary: '<p><a class="story-link" href="https://brianhaferkamp.github.io/meaningful-ipsum/#" data-story="heartofdarkness">Heart of Darkness, by Joseph Conrad</a></p>'
-    body: '<p>The Nellie, a cruising yawl, swung to her anchor without a flutter of the sails, and was at rest. The flood had made, the wind was nearly calm, and being bound down the river, the only thing for it was to come to and wait for the turn of the tide.</p><p>The sea-reach of the Thames stretched before us like the beginning of an interminable waterway. In the offing the sea and the sky were welded together without a joint, and in the luminous space the tanned sails of the barges drifting up with the tide seemed to stand still in red clusters of canvas sharply peaked, with gleams of varnished sprits. A haze rested on the low shores that ran out to sea in vanishing flatness. The air was dark above Gravesend, and farther back still seemed condensed into a mournful gloom, brooding motionless over the biggest, and the greatest, town on earth.</p><p>The Director of Companies was our captain and our host. We four affectionately watched his back as he stood in the bows looking to seaward. On the whole river there was nothing that looked half so nautical. He resembled a pilot, which to a seaman is trustworthiness personified. It was difficult to realize his work was not out there in the luminous estuary, but behind him, within the brooding gloom.</p><p>Between us there was, as I have already said somewhere, the bond of the sea. Besides holding our hearts together through long periods of separation, it had the effect of making us tolerant of each other&rsquo;s yarns&mdash;and even convictions. The Lawyer&mdash;the best of old fellows&mdash;had, because of his many years and many virtues, the only cushion on deck, and was lying on the only rug. The Accountant had brought out already a box of dominoes, and was toying architecturally with the bones. Marlow sat cross-legged right aft, leaning against the mizzen-mast. He had sunken cheeks, a yellow complexion, a straight back, an ascetic aspect, and, with his arms dropped, the palms of hands outwards, resembled an idol. The director, satisfied the anchor had good hold, made his way aft and sat down amongst us. We exchanged a few words lazily. Afterwards there was silence on board the yacht. For some reason or other we did not begin that game of dominoes. We felt meditative, and fit for nothing but placid staring. The day was ending in a serenity of still and exquisite brilliance. The water shone pacifically; the sky, without a speck, was a benign immensity of unstained light; the very mist on the Essex marsh was like a gauzy and radiant fabric, hung from the wooded rises inland, and draping the low shores in diaphanous folds. Only the gloom to the west, brooding over the upper reaches, became more sombre every minute, as if angered by the approach of the sun.</p><p>And at last, in its curved and imperceptible fall, the sun sank low, and from glowing white changed to a dull red without rays and without heat, as if about to go out suddenly, stricken to death by the touch of that gloom brooding over a crowd of men.</p><p>Forthwith a change came over the waters, and the serenity became less brilliant but more profound. The old river in its broad reach rested unruffled at the decline of day, after ages of good service done to the race that peopled its banks, spread out in the tranquil dignity of a waterway leading to the uttermost ends of the earth. We looked at the venerable stream not in the vivid flush of a short day that comes and departs for ever, but in the august light of abiding memories. And indeed nothing is easier for a man who has, as the phrase goes, &ldquo;followed the sea&rdquo; with reverence and affection, than to evoke the great spirit of the past upon the lower reaches of the Thames. The tidal current runs to and fro in its unceasing service, crowded with memories of men and ships it had borne to the rest of home or to the battles of the sea. It had known and served all the men of whom the nation is proud, from Sir Francis Drake to Sir John Franklin, knights all, titled and untitled&mdash;the great knights-errant of the sea. It had borne all the ships whose names are like jewels flashing in the night of time, from the&nbsp;<em>Golden Hind</em>&nbsp;returning with her rotund flanks full of treasure, to be visited by the Queen&rsquo;s Highness and thus pass out of the gigantic tale, to the&nbsp;<em>Erebus</em>&nbsp;and&nbsp;<em>Terror</em>, bound on other conquests&mdash;and that never returned. It had known the ships and the men. They had sailed from Deptford, from Greenwich, from Erith&mdash;the adventurers and the settlers; kings&rsquo; ships and the ships of men on &lsquo;Change; captains, admirals, the dark &ldquo;interlopers&rdquo; of the Eastern trade, and the commissioned &ldquo;generals&rdquo; of East India fleets. Hunters for gold or pursuers of fame, they all had gone out on that stream, bearing the sword, and often the torch, messengers of the might within the land, bearers of a spark from the sacred fire. What greatness had not floated on the ebb of that river into the mystery of an unknown earth!&hellip; The dreams of men, the seed of commonwealths, the germs of empires.</p><p>The sun set; the dusk fell on the stream, and lights began to appear along the shore. The Chapman light-house, a three-legged thing erect on a mud-flat, shone strongly. Lights of ships moved in the fairway&mdash;a great stir of lights going up and going down. And farther west on the upper reaches the place of the monstrous town was still marked ominously on the sky, a brooding gloom in sunshine, a lurid glare under the stars.</p><p>&ldquo;And this also,&rdquo; said Marlow suddenly, &ldquo;has been one of the dark places of the earth.&rdquo;</p><p>He was the only man of us who still &ldquo;followed the sea.&rdquo; The worst that could be said of him was that he did not represent his class. He was a seaman, but he was a wanderer, too, while most seamen lead, if one may so express it, a sedentary life. Their minds are of the stay-at-home order, and their home is always with them&mdash;the ship; and so is their country&mdash;the sea. One ship is very much like another, and the sea is always the same. In the immutability of their surroundings the foreign shores, the foreign faces, the changing immensity of life, glide past, veiled not by a sense of mystery but by a slightly disdainful ignorance; for there is nothing mysterious to a seaman unless it be the sea itself, which is the mistress of his existence and as inscrutable as Destiny. For the rest, after his hours of work, a casual stroll or a casual spree on shore suffices to unfold for him the secret of a whole continent, and generally he finds the secret not worth knowing. The yarns of seamen have a direct simplicity, the whole meaning of which lies within the shell of a cracked nut. But Marlow was not typical (if his propensity to spin yarns be excepted), and to him the meaning of an episode was not inside like a kernel but outside, enveloping the tale which brought it out only as a glow brings out a haze, in the likeness of one of these misty halos that sometimes are made visible by the spectral illumination of moonshine.</p><p>His remark did not seem at all surprising. It was just like Marlow. It was accepted in silence. No one took the trouble to grunt even; and presently he said, very slow&mdash;&ldquo;I was thinking of very old times, when the Romans first came here, nineteen hundred years ago&mdash;the other day &hellip;. Light came out of this river since&mdash;you say Knights? Yes; but it is like a running blaze on a plain, like a flash of lightning in the clouds. We live in the flicker&mdash;may it last as long as the old earth keeps rolling! But darkness was here yesterday. Imagine the feelings of a commander of a fine&mdash;what d&rsquo;ye call &lsquo;em?&mdash;trireme in the Mediterranean, ordered suddenly to the north; run overland across the Gauls in a hurry; put in charge of one of these craft the legionaries&mdash;a wonderful lot of handy men they must have been, too&mdash;used to build, apparently by the hundred, in a month or two, if we may believe what we read. Imagine him here&mdash;the very end of the world, a sea the colour of lead, a sky the colour of smoke, a kind of ship about as rigid as a concertina&mdash;and going up this river with stores, or orders, or what you like. Sand-banks, marshes, forests, savages,&mdash;precious little to eat fit for a civilized man, nothing but Thames water to drink. No Falernian wine here, no going ashore. Here and there a military camp lost in a wilderness, like a needle in a bundle of hay&mdash;cold, fog, tempests, disease, exile, and death&mdash;death skulking in the air, in the water, in the bush. They must have been dying like flies here. Oh, yes&mdash;he did it. Did it very well, too, no doubt, and without thinking much about it either, except afterwards to brag of what he had gone through in his time, perhaps. They were men enough to face the darkness. And perhaps he was cheered by keeping his eye on a chance of promotion to the fleet at Ravenna by and by, if he had good friends in Rome and survived the awful climate. Or think of a decent young citizen in a toga&mdash;perhaps too much dice, you know&mdash;coming out here in the train of some prefect, or tax-gatherer, or trader even, to mend his fortunes. Land in a swamp, march through the woods, and in some inland post feel the savagery, the utter savagery, had closed round him&mdash;all that mysterious life of the wilderness that stirs in the forest, in the jungles, in the hearts of wild men. There&rsquo;s no initiation either into such mysteries. He has to live in the midst of the incomprehensible, which is also detestable. And it has a fascination, too, that goes to work upon him. The fascination of the abomination&mdash;you know, imagine the growing regrets, the longing to escape, the powerless disgust, the surrender, the hate.&rdquo;</p>'
-    uid: '1'
-    author_alias: ''
-    datesub: '1533118200'
-    dateexpire: '0'
-    status: '2'
-    image: '986'
-    images: '986'
-    counter: '445'
-    rating: '0.0000'
-    votes: '1'
-    weight: '0'
-    dohtml: '1'
-    dosmiley: '1'
-    doxcode: '1'
-    doimage: '1'
-    dobr: '1'
-    cancomment: '1'
-    comments: '1'
-    notifypub: '0'
-    meta_keywords: 'Conrad,Darkness,Test,xoops,Publisher'
-    meta_description: 'This is Meta Description for Heart of Darkness'
-    short_url: heart-of-darkness-by-joseph-conrad-like-dislike-rating
+    summary: 'How a short walk before sunset among a few neighbors grew into a club with its own forum, a monthly theme and a yearly exhibition.'
+    body: "[b]A walk before sunset[/b]\nEight years ago, a few neighbors started meeting at the clock above the ferry steps for a short walk before sunset. Nobody called it a club. They walked down the steps, along Boathouse Row and out to West Pier, and each of them came home with a picture or two. Susan Walker, who was one of those neighbors and still leads the walk, says the first rule was simply to be back before the light went.\n\nThe walk is still the heart of the club. It starts at the same clock, half an hour before sunset, every week. Look for the yellow scarf.\n\n[b]One frame, one question[/b]\nThe club's habit grew out of those early walks. Instead of showing every picture from an evening, each walker brought back one frame and asked one question about it. The replies named the detail that made people stop. It sounds small, but it changed how members looked: you learn more from one honest question than from forty pictures.\n\nThe forum keeps that habit today. Post one picture, ask one question, and say what caught your eye in other people's pictures.\n\n[b]How the club grew[/b]\n[ol][li]The walk settled into three stops of ten minutes each: the ferry steps, Boathouse Row and West Pier.[/li][li]Ellis Hughes started After dark, a monthly evening at blue hour on West Pier for anyone curious about low light.[/li][li]The club evening found a home in the room upstairs above the chandlery on Boathouse Row, on the first Wednesday of every month.[/li][li]Frank Weber set up the swap table, where second-hand lenses and film change hands at fair prices.[/li][li]A rotation of twelve monthly themes, from Lines to Weather, gave everyone a reason to go out with a question in mind.[/li][/ol]\n\n[b]The Waiting Room[/b]\nOnce a year the club hangs an exhibition in the Waiting Room, the old ferry waiting room by the ticket office that is now a small hall. Seven exhibitions have hung there so far, and the eighth is planned for later this year. Every member can show two prints, and the walls have held everything from wide panoramas of the bay to a single close-up of a coiled rope.\n\n[b]Phones welcome[/b]\nOne thing has never changed. Phones are as welcome as cameras, and nobody needs a tripod. Some of the club's best-loved pictures were taken on a phone resting on a bench.\n\nIf you have been watching the walkers at the clock and wondering whether you can join, the answer is yes. Come half an hour before sunset and bring whatever you take pictures with."
+    uid: 0
+    author_alias: Grace
+    datesub: '-90d 10:00'
+    dateexpire: 0
+    status: 2
+    image: 0
+    images: ''
+    counter: 0
+    rating: 0
+    votes: 0
+    weight: 1
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+    cancomment: 1
+    comments: 0
+    notifypub: 0
+    meta_keywords: ''
+    meta_description: 'How a short walk before sunset among a few neighbors grew into a club with its own forum, a monthly theme and a yearly exhibition.'
+    short_url: ''
     item_tag: ''
-    votetype: '3'
+    votetype: 1
     votevalue: ''
 -
-    itemid: '7'
-    categoryid: '5'
-    title: Europe
+    itemid: 2
+    categoryid: 6
+    title: 'New to the club? Start here'
     subtitle: ''
-    summary: "Europe, second smallest of the world’s continents, composed of the westward-projecting peninsulas of Eurasia (the great landmass that it shares with Asia) and occupying nearly one-fifteenth of the world’s total land area. It is bordered on the north by the Arctic Ocean, on the west by the Atlantic Ocean, and on the south (west to east) by the Mediterranean Sea, the Black Sea, the Kuma-Manych Depression, and the Caspian Sea. The continent’s eastern boundary (north to south) runs along the Ural Mountains and then roughly southwest along the Emba (Zhem) River, terminating at the northern Caspian coast.\r\n\r\nEurope’s largest islands and archipelagoes include Novaya Zemlya, Franz Josef Land, Svalbard, Iceland, the Faroe Islands, the British Isles, the Balearic Islands, Corsica, Sardinia, Sicily, Malta, Crete, and Cyprus. Its major peninsulas include Jutland and the Scandinavian, Iberian, Italian, and Balkan peninsulas. Indented by numerous bays, fjords, and seas, continental Europe’s highly irregular coastline is about 24,000 miles (38,000 km) long."
-    body: '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>'
-    uid: '1'
-    author_alias: Bingo
-    datesub: '1738378800'
-    dateexpire: '0'
-    status: '2'
-    image: '987'
-    images: '987'
-    counter: '311'
-    rating: '0.0000'
-    votes: '1'
-    weight: '0'
-    dohtml: '1'
-    dosmiley: '1'
-    doxcode: '1'
-    doimage: '1'
-    dobr: '1'
-    cancomment: '1'
-    comments: '0'
-    notifypub: '0'
-    meta_keywords: 'Europe,Test,xoops,Publisher'
-    meta_description: 'This is Meta Description for Europe'
-    short_url: test-di
+    summary: 'Everything you need for your first harbor walk: where to meet, what to bring and how the forum works.'
+    body: "Welcome. If you are reading this, you have probably seen us at the clock above the ferry steps and wondered what we are looking at. Here is how to join in.\n\n[b]Your first walk[/b]\n[ol][li]Meet at the clock above the ferry steps half an hour before sunset. The harbor walk happens every week.[/li][li]Look for the yellow scarf. That's me, and I'll introduce you.[/li][li]Bring a phone or a camera. A phone is plenty, and nobody needs a tripod.[/li][li]We stop three times, for ten minutes each: the ferry steps, Boathouse Row and West Pier.[/li][li]Keep one picture from the evening to share in the forum.[/li][/ol]\n\n[b]Joining late[/b]\nIf you can't make the start, join us at the second stop. Take the level path past the ticket office; it avoids the steps and brings you straight to Boathouse Row. We are usually by the blue doors for the second ten minutes.\n\n[b]Your first post[/b]\nThe club has one habit that matters more than any setting on your camera: one frame, one question. Post one picture in the Harbor gallery and ask one question about it. Is the horizon too high? Would you crop the corner? Should the rope stay in? Other members reply by naming the detail that made them stop.\n\nReply to other people's pictures the same way. \"Nice shot\" is kind, but \"the coil of rope in the boat caught my eye first\" is useful.\n\n[b]Who to ask[/b]\nNora Lindberg is the club's welcome buddy. Nora waits at the clock before the walk, so if you don't know anyone yet, look for the person waving. Ellis Hughes hosts After dark once a month on West Pier, which is the place to learn about low light. Carlos Mendez keeps the forum tidy and can tell you where things belong.\n\n[b]Club evenings[/b]\nOn the first Wednesday of every month we meet upstairs above the chandlery on Boathouse Row. Bring a print for the monthly theme if you like, or just come and look. Frank Weber's swap table is there too, for second-hand lenses and film.\n\n[b]No wrong equipment[/b]\nSome members carry two cameras. Others have only the phone in their pocket. Both are welcome, and the pictures we talk about longest are rarely the ones with the most expensive gear behind them.\n\nSee you at the clock. What will your first question be?"
+    uid: 0
+    author_alias: Susan
+    datesub: '-70d 18:00'
+    dateexpire: 0
+    status: 2
+    image: 0
+    images: ''
+    counter: 0
+    rating: 0
+    votes: 0
+    weight: 1
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+    cancomment: 1
+    comments: 0
+    notifypub: 0
+    meta_keywords: ''
+    meta_description: 'Everything you need for your first harbor walk: where to meet, what to bring and how the forum works.'
+    short_url: ''
     item_tag: ''
-    votetype: '3'
+    votetype: 1
     votevalue: ''
 -
-    itemid: '8'
-    categoryid: '5'
-    title: 'Test DI FUTURE (10 Star rating)'
+    itemid: 3
+    categoryid: 5
+    title: 'How-to: follow a line'
     subtitle: ''
-    summary: '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>'
-    body: '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>'
-    uid: '1'
-    author_alias: ''
-    datesub: '1553701200'
-    dateexpire: '0'
-    status: '2'
-    image: '988'
-    images: '988'
-    counter: '367'
-    rating: '0.0000'
-    votes: '1'
-    weight: '0'
-    dohtml: '1'
-    dosmiley: '1'
-    doxcode: '1'
-    doimage: '1'
-    dobr: '1'
-    cancomment: '1'
-    comments: '0'
-    notifypub: '0'
-    meta_keywords: '10stars,Test,xoops,Publisher'
-    meta_description: 'This is Meta Description for Test DI FUTURE (10 Star rating)'
-    short_url: test-di-future
+    summary: 'A rope, a railing or the edge of a step can lead the eye to your subject. Here is how to find one and make it work.'
+    body: "Lines are my favorite thing in a photograph. A good line works like a signpost: it picks up the viewer at the edge of the frame and walks them to your subject. The harbor is full of them, which is why the first stop of every walk is the ferry steps.\n\n[b]Find the line first[/b]\nBefore you look for a subject, look for something long and narrow. At the harbor that might be a mooring rope, a railing, the edge of a step, a row of cobbles or the wake behind the ferry. Then ask where it goes. If it leads to something worth looking at, you have a picture.\n\nMy own favorite is the red rowboat at the ferry steps. Its rope runs taut out of the frame, and once you notice it you can't stop following it.\n\n[b]Take one step sideways[/b]\nHere is the exercise we do on every walk. Frame your line and take a picture. Then take one step sideways and look again.\n[ol][li]Where does the line enter the frame now?[/li][li]Where does it leave?[/li][li]Does it still lead to your subject, or does it run off into nothing?[/li][/ol]\nOne step changes the angle more than you expect. A rope that ran neatly into a corner may now cut straight through the middle. Choose the version with the stronger ending.\n\n[b]Corners are strong[/b]\nA line that starts in a corner feels deliberate. A line that starts halfway along the bottom edge often looks accidental. If your line begins in the middle of an edge, try moving until it starts closer to a corner.\n\n[b]Two lines are better than three[/b]\nA second line can help, especially when it has a different shape. The coil of rope inside the red rowboat works because it is curly next to a straight one. Three or four lines usually compete, and the eye doesn't know which one to follow.\n\n[b]Think about what's outside[/b]\nA line that leaves the frame makes people wonder where it goes. That can be a good thing: a taut rope running out of the picture tells you the boat is tied to something, even if you never see it. Decide whether you want that question in your picture or not.\n\n[b]Try it on the next walk[/b]\nBring back one frame with one clear line in it, and tell us in the forum where you want our eyes to end up. Did the line take them there?"
+    uid: 0
+    author_alias: Susan
+    datesub: '-50d 18:00'
+    dateexpire: 0
+    status: 2
+    image: 3
+    images: '3'
+    counter: 0
+    rating: 0
+    votes: 0
+    weight: 1
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+    cancomment: 1
+    comments: 0
+    notifypub: 0
+    meta_keywords: ''
+    meta_description: 'A rope, a railing or the edge of a step can lead the eye to your subject. Here is how to find one and make it work.'
+    short_url: ''
     item_tag: ''
-    votetype: '2'
+    votetype: 1
     votevalue: ''
 -
-    itemid: '9'
-    categoryid: '5'
-    title: 'Test DI (Like/Dislike rating)'
+    itemid: 4
+    categoryid: 4
+    title: 'Three frames at the harbor: the harbor-walk guide'
     subtitle: ''
-    summary: '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>'
-    body: '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>'
-    uid: '1'
-    author_alias: ''
-    datesub: '1551368400'
-    dateexpire: '0'
-    status: '2'
-    image: '989'
-    images: '989'
-    counter: '239'
-    rating: '0.0000'
-    votes: '1'
-    weight: '0'
-    dohtml: '1'
-    dosmiley: '1'
-    doxcode: '1'
-    doimage: '1'
-    dobr: '1'
-    cancomment: '1'
-    comments: '0'
-    notifypub: '0'
-    meta_keywords: 'Like/Dislike,Test,xoops,Publisher'
-    meta_description: 'This is Meta Description for Test DI (Like/Dislike rating)'
-    short_url: test-di
+    summary: 'The club field card as an article: three stops, ten minutes at each, and one frame to keep from each stop.'
+    body: "The harbor walk follows a one-page field card, and plenty of you have asked for it in a form you can read before you set out. Here it is. Take a phone or camera. Spend ten minutes at each stop and keep one frame per stop.\n\n[b]Stop 1: Ferry steps. Follow a line[/b]\nFind a rope or a railing that leads to your subject. Take one step sideways. Where does the line leave the frame now? Choose the stronger ending.\n\nThe red rowboat on its long rope is the obvious place to start, but the railings along the steps work just as well. Use your ten minutes to move around, not to wait.\n\n[b]Stop 2: Boathouse Row. Pair two colors[/b]\nPick a bright detail against a wall. Try one tight frame and one wide enough to include a second detail. Does that little extra earn its place?\n\nBoathouse Row has the blue doors, the blue wall and often a bicycle or a crate that adds a second color. The tight frame is usually tidier. The wide one sometimes tells a better story. Keep whichever answers the question for you.\n\n[b]Stop 3: West Pier. Catch the light twice[/b]\nLook for a lamp and its reflection. Brace your camera and set a two-second timer. Try again as a wake passes. Which version feels quieter?\n\nThe lighthouse lantern is the lamp most of us choose. Brace against one of the benches rather than the handrail, which shakes when people walk past.\n\n[b]The shot log[/b]\nThe field card comes with a CSV shot log in the same ZIP. Print the card or keep it on your phone. When you have your three frames, ask yourself which frame you would print. Jot down its filename and the first thing you noticed in the shot log. That first thing is often the real subject of the picture.\n\n[b]Back at the gallery[/b]\nPick just one picture to bring back to the gallery and post it there. Then ask the gallery what they saw first. If their answer matches the note in your shot log, your picture says what you meant it to say. If it doesn't, you have just learned something, and that is the point of the walk.\n\n[b]The route in short[/b]\n[ol][li]Ferry steps: follow a line.[/li][li]Boathouse Row: pair two colors.[/li][li]West Pier: catch a light and its reflection.[/li][/ol]\nTen minutes at each stop, one frame per stop, and one picture for the gallery."
+    uid: 0
+    author_alias: Susan
+    datesub: '-45d 18:00'
+    dateexpire: 0
+    status: 2
+    image: 0
+    images: ''
+    counter: 0
+    rating: 0
+    votes: 0
+    weight: 1
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+    cancomment: 1
+    comments: 0
+    notifypub: 0
+    meta_keywords: ''
+    meta_description: 'The club field card as an article: three stops, ten minutes at each, and one frame to keep from each stop.'
+    short_url: ''
     item_tag: ''
-    votetype: '3'
+    votetype: 1
     votevalue: ''
 -
-    itemid: '10'
-    categoryid: '5'
-    title: 'Test OFFLINE (5 Star rating)'
+    itemid: 5
+    categoryid: 5
+    title: 'How-to: photographing water'
     subtitle: ''
-    summary: '<p>This is on OFFLINE article</p>'
-    body: '<p><strong>This is on <span style="color: #ff0000; background-color: #ffcc00;">OFFLINE </span>article</strong></p><pre>Est primus bursa, cesaris.A falsis, luna albus abactus.A falsis, absolutio lotus barcas.Nomen de azureus nixus, promissio detrius!Onuss trabem in mare!<br /><br />Messors trabem in tectum!Indexs sunt caniss de bi-color lactea.<br /><br />Racanas unda!</pre>'
-    uid: '1'
-    author_alias: ''
-    datesub: '1551368400'
-    dateexpire: '0'
-    status: '3'
-    image: '990'
-    images: '990'
-    counter: '3'
-    rating: '0.0000'
-    votes: '1'
-    weight: '0'
-    dohtml: '1'
-    dosmiley: '1'
-    doxcode: '1'
-    doimage: '1'
-    dobr: '1'
-    cancomment: '1'
-    comments: '0'
-    notifypub: '0'
-    meta_keywords: '5stars,Test,xoops,Publisher'
-    meta_description: 'This is Meta Description for Test OFFLINE (5 Star rating)'
-    short_url: test-offline
+    summary: 'Water fills a frame easily and looks flat just as easily. Members share what helps.'
+    body: "Ask anyone at the club what is hardest to photograph in a harbor town and you will hear the same answer: the water. It is everywhere, it never holds still, and on a screen it often looks flatter than it did in real life. I asked around the club for the advice that helps most.\n\n[b]Give the water something to hold on to[/b]\nSusan Walker's first rule is simple. Water looks flat when it fills the whole frame. Give it something to hold on to: a rope, a railing, a corner of the ferry. One line is enough to give the eye a place to start, and the water around it suddenly has depth.\n\n[b]Look for what the water is copying[/b]\nCalm water is a mirror. On a still evening, upside-down windows appear in the water next to the red rowboat at the ferry steps, and after rain the colors of Boathouse Row spill onto the wet cobbles. If the water is copying something, include a bit of the original as well, so people can see the pair.\n\n[b]Get low[/b]\nLower your phone until it is close to the surface, from the bottom step or the edge of the pier. Ripples that looked like noise from standing height turn into shapes. Keep a firm grip, and stay well back from any edge that is wet.\n\n[b]Wait for the wake[/b]\nThe ferry is the harbor's best assistant. When its wake reaches still water, the light breaks into lines and the reflections stretch. Take one frame before the wake arrives and one as it passes, then compare them. Members are often surprised by which version they prefer.\n\n[b]Mind the bright spots[/b]\nSun on water can fool a phone into making everything else too dark, or into turning the sparkle into white blobs. Tap on the water rather than the sky to set focus and brightness there. If the sparkle still looks like blobs, nudge the brightness down a step until it keeps its shape.\n\n[b]Five things to try on the next walk[/b]\n[ol][li]One frame where the water fills less than half the picture.[/li][li]One frame with a rope or railing leading into the water.[/li][li]One reflection with its original in the frame.[/li][li]One frame from as low as you can safely get.[/li][li]One frame as the ferry's wake passes.[/li][/ol]\n\nPost your favorite in the Harbor gallery with one question about it. Water pictures are the ones people discuss longest, which makes them the most fun to share."
+    uid: 0
+    author_alias: Grace
+    datesub: '-25d 18:00'
+    dateexpire: 0
+    status: 2
+    image: 0
+    images: ''
+    counter: 0
+    rating: 0
+    votes: 0
+    weight: 1
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+    cancomment: 1
+    comments: 0
+    notifypub: 0
+    meta_keywords: ''
+    meta_description: 'Water fills a frame easily and looks flat just as easily. Members share what helps.'
+    short_url: ''
     item_tag: ''
-    votetype: '1'
+    votetype: 1
     votevalue: ''
 -
-    itemid: '11'
-    categoryid: '5'
-    title: 'Test Approval (Reactions)'
+    itemid: 6
+    categoryid: 6
+    title: 'Meet the members: Ellis Hughes and the art of keeping still'
     subtitle: ''
-    summary: '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>'
-    body: '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>'
-    uid: '1'
-    author_alias: ''
-    datesub: '1551112200'
-    dateexpire: '0'
-    status: '2'
-    image: '991'
-    images: '991'
-    counter: '32'
-    rating: '0.0000'
-    votes: '1'
-    weight: '0'
-    dohtml: '1'
-    dosmiley: '1'
-    doxcode: '1'
-    doimage: '1'
-    dobr: '1'
-    cancomment: '1'
-    comments: '0'
-    notifypub: '1'
-    meta_keywords: 'Reactions,Test,xoops,Publisher'
-    meta_description: 'This is Meta Description for Test Approval (Reactions)'
-    short_url: test-approval
-    item_tag: xoops
-    votetype: '5'
-    votevalue: ''
--
-    itemid: '12'
-    categoryid: '1'
-    title: 'Submitted New Article (5 Star rating)'
-    subtitle: 'Waiting for Approval'
-    summary: '<pre>Est primus bursa, cesaris.A falsis, luna albus abactus.A falsis, absolutio lotus barcas.Nomen de azureus nixus, promissio detrius!Onuss trabem in mare!</pre>'
-    body: '<pre>Est primus bursa, cesaris.A falsis, luna albus abactus.A falsis, absolutio lotus barcas.Nomen de azureus nixus, promissio detrius!Onuss trabem in mare!Messors trabem in tectum!Indexs sunt caniss de bi-color lactea.Racanas unda!</pre>'
-    uid: '1'
-    author_alias: ''
-    datesub: '1598137200'
-    dateexpire: '0'
-    status: '1'
-    image: '992'
-    images: '992'
-    counter: '322'
-    rating: '0.0000'
-    votes: '1'
-    weight: '0'
-    dohtml: '1'
-    dosmiley: '1'
-    doxcode: '1'
-    doimage: '1'
-    dobr: '1'
-    cancomment: '1'
-    comments: '0'
-    notifypub: '0'
-    meta_keywords: 'Test55,Test,xoops,Publisher'
-    meta_description: 'This is Meta Description for Submitted New Article (5 Star rating)'
-    short_url: submitted_new
+    summary: 'The host of After dark on blue hour, benches and why a two-second timer is the most useful setting on a phone.'
+    body: "If you have been out on West Pier at blue hour, you have probably met Ellis Hughes. Ellis has been with the club almost from the start and hosts After dark, the monthly evening for anyone curious about photographing in low light. I sat down with Ellis in the club room to ask how it all began.\n\n[b]Why the dark?[/b]\n\"Everyone leaves just as it gets interesting,\" Ellis says. \"The sun goes down, people pack up, and ten minutes later the sky turns deep blue and the lighthouse comes on. That's the best light of the day, and almost nobody stays for it.\"\n\nAfter dark grew from that. Once a month, a small group meets on West Pier at blue hour, sits on the benches and waits for the lantern.\n\n[b]The steady shot[/b]\nAsk Ellis for one tip and you will get an experiment instead. The most useful one needs no tripod at all:\n[ol][li]Put your phone down on something that doesn't move.[/li][li]Start a two-second timer, so your finger is off the phone when it takes the picture.[/li][li]Take one frame in normal mode and one in night mode.[/li][li]Compare them on a big screen at home, not on the pier.[/li][/ol]\n\"The timer is the important part,\" Ellis explains. \"Pressing the button shakes the phone more than people think. Two seconds is enough for it to settle.\"\n\n[b]Benches, not rails[/b]\nWest Pier has steady benches and a handrail that shakes whenever someone walks past. Ellis learned that the hard way years ago and now sends everyone to the benches. \"If the rail around the lantern stays sharp in your picture, the camera held still. If it doesn't, find a better bench.\"\n\n[b]Favorite subject[/b]\nThe lighthouse, of course. Ellis has photographed it in every month of the year and still finds something new, usually a reflection or the way the lantern lights up the rail. The current project is a moonrise: a small moon next to the lighthouse, with the lantern's light on the water below.\n\n[b]Low light for beginners[/b]\nFor anyone nervous about trying it, Ellis has one piece of advice: \"Come once and don't take any pictures. Just watch the color drain out of the harbor. Next time, you'll know what you're waiting for.\"\n\nAfter dark is open to everyone, phones included. The dates are on the club calendar, and Ellis posts about each evening in the After dark forum."
+    uid: 0
+    author_alias: Grace
+    datesub: '-20d 18:00'
+    dateexpire: 0
+    status: 2
+    image: 0
+    images: ''
+    counter: 0
+    rating: 0
+    votes: 0
+    weight: 1
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+    cancomment: 1
+    comments: 0
+    notifypub: 0
+    meta_keywords: ''
+    meta_description: 'The host of After dark on blue hour, benches and why a two-second timer is the most useful setting on a phone.'
+    short_url: ''
     item_tag: ''
-    votetype: '1'
+    votetype: 1
     votevalue: ''
 -
-    itemid: '13'
-    categoryid: '5'
-    title: 'Rejected Article (5 Star rating)'
+    itemid: 7
+    categoryid: 1
+    title: "This month's theme: Reflections"
     subtitle: ''
-    summary: '<p>This is a rejected article</p>'
-    body: '<pre><span style="color: #ff0000;"><strong>This is a rejected article</strong></span><br />Est primus bursa, cesaris.A falsis, luna albus abactus.A falsis, absolutio lotus barcas.Nomen de azureus nixus, promissio detrius!Onuss trabem in mare!Messors trabem in tectum!Indexs sunt caniss de bi-color lactea.Racanas unda!</pre>'
-    uid: '1'
-    author_alias: ''
-    datesub: '1609014000'
-    dateexpire: '0'
-    status: '4'
-    image: '993'
-    images: '993'
-    counter: '9'
-    rating: '0.0000'
-    votes: '1'
-    weight: '0'
-    dohtml: '1'
-    dosmiley: '1'
-    doxcode: '1'
-    doimage: '1'
-    dobr: '1'
-    cancomment: '1'
-    comments: '0'
-    notifypub: '1'
-    meta_keywords: 'Test55,Test,xoops,Publisher'
-    meta_description: 'Rejected Article (5 Star rating)'
-    short_url: rejected
+    summary: 'Two colors brought in 31 pictures. The new theme came as a riddle, and it took less than an hour to solve.'
+    body: "[b]Two colors, a look back[/b]\nLast month's theme, Two colors, brought in 31 pictures. Thank you, everyone. Choosing was hard, but here are my three favorite pairs:\n[ol][li]Yellow and blue on Boathouse Row.[/li][li]A red buoy against gray water.[/li][li]An orange crate on a green bench.[/li][/ol]\nThe yellow bicycle against the blue wall deserves its own mention. Susan Walker's picture of it, with the basket of daisies and the white window frame above the handlebars, started a lively discussion in the gallery about which detail to keep: the window with its tiny boats, or a sliver of cobbles under the tires. Both camps had a point, which is exactly what a good question does.\n\n[b]The riddle[/b]\nAs always, the new theme arrived as a riddle this morning:\n[quote]I'm in every puddle and every window. I copy everything you do, but I never say a word. What am I?[/quote]\nPaolo Ricci suggested a weather forecast. Kasia Nowak got it right in less than an hour: a reflection. \"Finally a theme where wet cobbles count,\" Kasia wrote, and that is exactly the spirit.\n\n[b]This month: Reflections[/b]\nThe theme runs until the end of the month. Here are a few places to start looking:\n[ol][li]Puddles on the cobbles of Boathouse Row after rain.[/li][li]The lighthouse lantern in the water off West Pier.[/li][li]Windows that catch the boats in the harbor.[/li][li]Still water at the ferry steps, where the red rowboat gets a twin.[/li][/ol]\n\n[b]A small challenge[/b]\nMake two frames of the same reflection. In the first, include both the reflection and the thing being reflected. In the second, show only the reflection and leave the original out. Then post the pair in the Monthly theme forum and ask which one makes people look longer. My guess is that the answers will surprise you, and that nobody will agree.\n\n[b]Club evening[/b]\nPrints for the theme are welcome at the club evening, where we look at the month's pictures together. Bring one print, bring two, or bring none and just come to look. Every print gets a question from the room.\n\n[b]New to the riddles?[/b]\nIf you are new to the club, you don't need to be good at riddles to join in. The answer is always posted in the same topic, usually within the hour. All you need for this theme is to notice something twice."
+    uid: 0
+    author_alias: Yuki
+    datesub: '-12d 12:00'
+    dateexpire: 0
+    status: 2
+    image: 7
+    images: '7'
+    counter: 0
+    rating: 0
+    votes: 0
+    weight: 1
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+    cancomment: 1
+    comments: 0
+    notifypub: 0
+    meta_keywords: ''
+    meta_description: 'Two colors brought in 31 pictures. The new theme came as a riddle, and it took less than an hour to solve.'
+    short_url: ''
     item_tag: ''
-    votetype: '1'
+    votetype: 1
     votevalue: ''
 -
-    itemid: '14'
-    categoryid: '1'
-    title: '10 Numbers rating'
+    itemid: 8
+    categoryid: 5
+    title: 'How-to: a steady blue hour shot without a tripod'
     subtitle: ''
-    summary: '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>'
-    body: '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>'
-    uid: '1'
-    author_alias: ''
-    datesub: '1610439000'
-    dateexpire: '0'
-    status: '2'
-    image: '994'
-    images: '994'
-    counter: '6'
-    rating: '0.0000'
-    votes: '0'
-    weight: '0'
-    dohtml: '1'
-    dosmiley: '1'
-    doxcode: '1'
-    doimage: '1'
-    dobr: '1'
-    cancomment: '1'
-    comments: '0'
-    notifypub: '0'
-    meta_keywords: 'xxxx,xoops, publisher'
-    meta_description: 'This is 10 numbers rating'
-    short_url: xxxx
-    item_tag: 'xoops,website,cms,php'
-    votetype: '4'
+    summary: "Ellis Hughes's bench-and-glove method for sharp low-light pictures on a phone, tested on West Pier."
+    body: "Blue hour is the short time after sunset when the sky turns deep blue and the harbor lights come on. It is beautiful, and it is hard on phones: there is little light, so the camera keeps the shutter open longer, and every small movement shows up as blur. You don't need a tripod to fix that. You need a bench, a glove and two seconds of patience.\n\n[b]The method[/b]\nThis is the experiment Ellis Hughes posted in the After dark forum, and it has quickly become the club's standard way to shoot at dusk:\n[ol][li]Set your phone on a steady bench.[/li][li]Tuck a folded glove underneath to adjust the angle until the lighthouse sits where you want it.[/li][li]Start a two-second timer, so your finger is off the phone before it takes the picture.[/li][li]Take one frame in normal mode and one in night mode.[/li][li]Zoom in on the rail around the lantern. If the rail stays sharp while the ripples soften, the camera held still.[/li][/ol]\n\n[b]Why the bench and not the rail[/b]\nSam, one of our newer members, tried the handrail first and got two moons in every picture whenever someone walked past. The handrail on West Pier shakes. The bench doesn't. With the timer and the bench, Sam got one moon.\n\n[b]Use the wake[/b]\nOnce you have a steady frame, take a second one just as the ferry's wake reaches the reflection under the lighthouse. The gold on the water spreads out into broken lines. Some members prefer the calm version and some prefer the wake. Try both and see which one feels quieter to you.\n\n[b]Normal or night mode?[/b]\nNight mode collects light over a few seconds and can make blue hour look brighter than it felt. Normal mode keeps more of the mood but may show more grain. Neither is wrong. Compare them side by side on a big screen at home, and keep the one that looks like the evening you remember.\n\n[b]When it gets really dark[/b]\nAfter blue hour ends, the same method still works, but expect longer exposures. Leave the phone on the bench until the picture appears on the screen; lifting it too early is the most common cause of blur.\n\n[b]Practice with company[/b]\nEllis hosts After dark once a month at blue hour on West Pier. Bring a phone, a glove and something warm to drink. The benches fill up quickly when the moon is due."
+    uid: 0
+    author_alias: Grace
+    datesub: '-10d 18:00'
+    dateexpire: 0
+    status: 2
+    image: 8
+    images: '8'
+    counter: 0
+    rating: 0
+    votes: 0
+    weight: 1
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+    cancomment: 1
+    comments: 0
+    notifypub: 0
+    meta_keywords: ''
+    meta_description: "Ellis Hughes's bench-and-glove method for sharp low-light pictures on a phone, tested on West Pier."
+    short_url: ''
+    item_tag: ''
+    votetype: 1
+    votevalue: ''
+-
+    itemid: 9
+    categoryid: 5
+    title: "Buying second-hand: Frank Weber's checklist"
+    subtitle: ''
+    summary: 'Before you hand over money for a used lens, go through five checks. Frank Weber of the swap table explains them.'
+    body: "The swap table at the club evening has started more than one member on second-hand lenses. Ana Morales asked in the forum this week what to check before buying a longer lens for photographing the gulls, and Frank Weber, who runs the swap table, answered with a checklist that deserves a wider audience.\n\n[b]Five checks before you pay[/b]\nTake the lens outside, or hold it up to a window, and go through the list:\n[ol][li]Look through it against the light. A little dust is normal and won't show in pictures. Haze, or fine lines like a spider's web, are not.[/li][li]Turn the focus ring from one end to the other. It should feel smooth all the way, with no gritty patch.[/li][li]If it zooms, point it at the floor and check that it doesn't slide out on its own.[/li][li]Make sure it fits your camera. The same make isn't always enough, so ask the seller.[/li][li]Take three pictures with it on your own camera before you pay: one close, one far, one at the longest setting.[/li][/ol]\n\n[b]The most important item[/b]\nFrank added one more piece of advice and called it the most important item on the list: bring a friend who isn't in love with the lens. It is easy to overlook a gritty focus ring when you have already imagined the pictures you will take. A friend with no attachment to the lens will notice what you miss.\n\nAna asked whether Frank was volunteering. The answer was one word: \"Always.\"\n\n[b]A tip from After dark[/b]\nEllis Hughes added a useful question to ask any seller: how long have you had it? A lens that changed hands three times in one year usually has a reason.\n\n[b]Why second-hand?[/b]\nOlder lenses are often well made and cost a fraction of new ones. Some of the club's favorite pictures of the bay were taken through glass that had several owners before it reached the harbor. A careful look before buying is what separates a bargain from a lens that sits in a drawer.\n\n[b]Where to look[/b]\nStart at the swap table at the next club evening, on the first Wednesday of the month in the club room above the chandlery. Frank will be there with a box of lenses, a stack of film and plenty of opinions, and will tell you about any of them without once naming a brand. Between club evenings, the Gear and swap table forum is the place for questions."
+    uid: 0
+    author_alias: Grace
+    datesub: '-6d 12:00'
+    dateexpire: 0
+    status: 2
+    image: 0
+    images: ''
+    counter: 0
+    rating: 0
+    votes: 0
+    weight: 1
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+    cancomment: 1
+    comments: 0
+    notifypub: 0
+    meta_keywords: ''
+    meta_description: 'Before you hand over money for a used lens, go through five checks. Frank Weber of the swap table explains them.'
+    short_url: ''
+    item_tag: ''
+    votetype: 1
+    votevalue: ''
+-
+    itemid: 10
+    categoryid: 2
+    title: 'Preparing your exhibition prints: 8x10 on a white mat'
+    subtitle: ''
+    summary: 'The print size poll is closed. Here is what to prepare, how the frames work and when to bring your prints.'
+    body: "The poll is closed, and the result is clear: this year every print in the exhibition will be 8x10 on a white mat, in the club's plain frames. Thank you to everyone who voted, including the members who made a good case for the 11x14 prints on a wire.\n\n[b]Why one size?[/b]\nOne print size for everyone keeps the wall in the Waiting Room calm. Visitors look at the pictures instead of comparing frames. A white border also gives a small picture room to breathe, and the club already owns the frames, so nobody has to buy one.\n\n[b]What to prepare[/b]\n[ol][li]Print each of your two pictures at 8x10.[/li][li]Choose matte or lightly glossy paper. Very shiny paper reflects the lights in the Waiting Room.[/li][li]Leave the matting to us. The mats and frames are ready, and we will fit your prints before they go on the wall.[/li][li]Write your name and the title on a slip of paper and tape it to the back of each print.[/li][li]Carry both prints in a clean folder so the corners stay sharp.[/li][/ol]\n\n[b]Titles[/b]\nWorking titles from the sign-up list can still change until hanging day. If you want to change yours, tell Daniel Wong, who keeps the list.\n\n[b]Signing up[/b]\nThe sign-up list in the Exhibition forum is still open, but not for much longer. If you want to show two prints and haven't put your name down yet, now is the time.\n\n[b]When to bring your prints[/b]\nBring them to me before hanging day, which is the day before the opening. The club evening is the easiest place to hand them over. If you can't make it, send me a message in the forum and we'll find another way.\n\n[b]A note on brightness[/b]\nPrints often come out a little darker than the picture on your screen. If you can, make one test print first and compare it with the screen in daylight. If it looks muddy, lighten the file slightly before printing the final version. Black and white prints are very welcome, and they need this check most of all, because a gray that looks rich on a screen can turn flat on paper.\n\n[b]Questions?[/b]\nAsk in the Exhibition forum. Someone else probably has the same question, and the answer will help them too."
+    uid: 0
+    author_alias: Astrid
+    datesub: '-5d 10:00'
+    dateexpire: 0
+    status: 2
+    image: 0
+    images: ''
+    counter: 0
+    rating: 0
+    votes: 0
+    weight: 1
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+    cancomment: 1
+    comments: 0
+    notifypub: 0
+    meta_keywords: ''
+    meta_description: 'The print size poll is closed. Here is what to prepare, how the frames work and when to bring your prints.'
+    short_url: ''
+    item_tag: ''
+    votetype: 1
+    votevalue: ''
+-
+    itemid: 11
+    categoryid: 1
+    title: 'Welcome to our newest members'
+    subtitle: ''
+    summary: 'Sam came over on the ferry, and Amy shoots in black and white. A warm welcome to both, and a few tips for anyone else thinking of joining.'
+    body: "The forum has two new names to learn this season, and the club is very glad to have them both.\n\n[b]Sam, from the far shore[/b]\nSam takes the ferry across the bay most evenings and spent months watching people with cameras gather at the clock before finally looking the club up. Sam photographs mostly with a phone, mostly from the ferry deck, and arrived with an honest question: why does water always look flatter in pictures than in real life?\n\nThe club had answers. Susan Walker suggested giving the water something to hold on to: a rope, a railing or a corner of the ferry. Ellis Hughes offered a bench-and-timer trick for West Pier, and Sam has since learned firsthand that the pier's handrail shakes when people walk past. The bench gave one moon instead of two.\n\nSam's ferry gets in a little after the harbor walk starts, so Sam joins at the second stop, by way of the level path past the ticket office. And there is news: Sam has signed up for the exhibition with two prints. It will be Sam's first.\n\n[b]Amy, in black and white[/b]\nAmy is our newest member and shoots almost everything in black and white. That is more than welcome here. This month's theme, Reflections, is mostly shape and light anyway, which suits black and white very well. We look forward to seeing the harbor without its colors.\n\n[b]New here too?[/b]\nIf you have been thinking about joining, here is what Sam and Amy found out:\n[ol][li]A phone is plenty. Nobody needs a tripod.[/li][li]Nora Lindberg, the welcome buddy, waits at the clock before the harbor walk and waves.[/li][li]If the whole walk feels like a lot at first, join at Boathouse Row. The blue doors are easy to find.[/li][li]Post one picture with one question. People answer, and they answer kindly.[/li][/ol]\n\n[b]Also in the forum[/b]\nThe club is voting on the day for a new monthly morning walk, for members who can't make it to the clock before sunset. The choices are Saturday morning, Sunday morning or an early weekday morning, and the poll stays open for a few more days. Please vote even if you can only come sometimes.\n\n[b]A word from the editor[/b]\nEvery new member changes the club a little. New eyes find details the rest of us walk past every week, and new questions make old members explain what they thought they already knew. So thank you both for asking.\n\nWelcome, Sam and Amy. We look forward to your frames."
+    uid: 0
+    author_alias: Grace
+    datesub: '-5d 18:00'
+    dateexpire: 0
+    status: 2
+    image: 0
+    images: ''
+    counter: 0
+    rating: 0
+    votes: 0
+    weight: 1
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+    cancomment: 1
+    comments: 0
+    notifypub: 0
+    meta_keywords: ''
+    meta_description: 'Sam came over on the ferry, and Amy shoots in black and white. A warm welcome to both, and a few tips for anyone else thinking of joining.'
+    short_url: ''
+    item_tag: ''
+    votetype: 1
+    votevalue: ''
+-
+    itemid: 12
+    categoryid: 2
+    title: 'The eighth exhibition: 24 prints, 12 members, one wall'
+    subtitle: ''
+    summary: 'The sign-up list closed this morning with 24 prints from 12 members. Here is what happens next on the way to the opening in the Waiting Room.'
+    body: "The sign-up list for this year's exhibition closed this morning. Twelve members signed up with two prints each, so the Waiting Room will show 24 prints. It is the club's eighth exhibition.\n\n[b]Who is showing[/b]\nDaniel Wong, Susan Walker, Ellis Hughes, Nora Lindberg, Carlos Mendez, Priya Sharma, Frank Weber, Yuki Tanaka, Grace Turner, Kasia Nowak, Sam Kim and me. For Sam, it is a first exhibition. Welcome to the wall.\n\nThe working titles range from the red rowboat and the yellow bicycle to a door on Boathouse Row, a coiled rope and a puddle after rain. Two of the prints come from film, so the darkroom has been busy too.\n\n[b]The format[/b]\nEvery print is 8x10 on a white mat, in the club's plain frames. The frames and mats are ready. Bring your two prints to me before hanging day, with your name and title on the back of each one.\n\n[b]The title[/b]\nEvery exhibition has had a title, and this one still needs one. It has to be short and make sense on a poster. I'll open a topic for ideas in the Exhibition forum soon, and the favorites will go into a poll.\n\n[b]The plan from here[/b]\n[ol][li]Title ideas in the Exhibition forum, then a poll.[/li][li]Prints to me, at the club evening or by arrangement.[/li][li]Hanging day in the Waiting Room, the day before the opening. I will need helpers to measure and hang.[/li][li]The opening evening, in a little under four weeks.[/li][li]The exhibition stays up for two weeks after the opening.[/li][/ol]\n\n[b]About the room[/b]\nThe Waiting Room is the old ferry waiting room by the ticket office, now a small hall. The walls are long and plain, and the daylight from the windows changes through the day, which is one reason we keep the frames simple. Many visitors come in while they wait for the ferry, and some of them have never seen the harbor through someone else's eyes.\n\n[b]Thank you[/b]\nThank you to Daniel for keeping the list, and to everyone who signed up. A wall of 24 prints starts with 24 decisions about which frame to keep, and that is exactly what this club practices on every walk."
+    uid: 0
+    author_alias: Astrid
+    datesub: '-4d 12:00'
+    dateexpire: 0
+    status: 2
+    image: 0
+    images: ''
+    counter: 0
+    rating: 0
+    votes: 0
+    weight: 1
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+    cancomment: 1
+    comments: 0
+    notifypub: 0
+    meta_keywords: ''
+    meta_description: 'The sign-up list closed this morning with 24 prints from 12 members. Here is what happens next on the way to the opening in the Waiting Room.'
+    short_url: ''
+    item_tag: ''
+    votetype: 1
+    votevalue: ''
+-
+    itemid: 13
+    categoryid: 1
+    title: 'A Sunday morning walk joins the calendar'
+    subtitle: ''
+    summary: 'Members who work evenings asked for a morning walk. The poll picked Sunday morning with 11 votes, and the first morning walk starts from the market square in ten days.'
+    body: "For eight years the club has walked half an hour before sunset. Soon there will be a second walk, in the morning.\n\n[b]How it started[/b]\nThe idea came from Amy, our newest member, in the Ideas and suggestions forum. The harbor walk starts half an hour before sunset, and members who are still at work then miss it most weeks. Would anyone come to a morning walk once a month, with the same three stops, ten minutes each and one frame to bring back?\n\nThe replies came quickly. Priya Sharma went through the replies to the walk topics from the last few months and counted at least five members who had said they couldn't come because of work. That is a third of the forum. Ellis Hughes pointed out that morning light is the same light as evening light, just running the other way, so everything learned at the ferry steps still works.\n\n[b]The vote[/b]\nDaniel Wong opened a poll with three options: Saturday morning, Sunday morning or an early weekday morning. Fourteen members voted. Sunday morning won with eleven votes, ahead of Saturday morning with two and an early weekday morning with one.\n\n[b]What happens now[/b]\n[ol][li]The new walk starts from the market square, where the stalls are setting up and the square is full of crates and color.[/li][li]It runs once a month.[/li][li]The first one is ten days from now. Susan Walker leads it and has asked Amy to lead it together.[/li][li]Carlos Mendez has added it to the walk calendar in the Club news and calendar forum.[/li][/ol]\n\n[b]What to bring[/b]\nThe same as in the evening: a phone or a camera, and one question. Morning light runs the other way, so places you know by heart will look different. Ana Morales expects the gulls to be at their busiest, and Paolo Ricci, from the weather department, says mornings have better weather here, while admitting there is no evidence for it.\n\n[b]One person's idea[/b]\nAs Susan Walker put it in the forum, the evening walk was once one person's idea too. Eight years later it is the heart of the club. We will see where the morning walk is in eight years.\n\nThank you to everyone who voted, and to Amy for asking the question."
+    uid: 0
+    author_alias: Grace
+    datesub: '-1d 12:00'
+    dateexpire: 0
+    status: 2
+    image: 0
+    images: ''
+    counter: 0
+    rating: 0
+    votes: 0
+    weight: 1
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+    cancomment: 1
+    comments: 0
+    notifypub: 0
+    meta_keywords: ''
+    meta_description: 'Members who work evenings asked for a morning walk. The poll picked Sunday morning with 11 votes, and the first morning walk starts from the market square in ten days.'
+    short_url: ''
+    item_tag: ''
+    votetype: 1
+    votevalue: ''
+-
+    itemid: 14
+    categoryid: 3
+    title: 'Eleven at the clock: notes from the harbor walk'
+    subtitle: ''
+    summary: 'Eleven members met at the clock, the light held all the way to West Pier, and one lens cap went missing for a night.'
+    body: "Eleven of us met at the clock above the ferry steps for the latest harbor walk, and the light held all the way to West Pier. As always, everyone kept one frame and wrote one sentence about why. Here are some of them.\n\n[b]Ferry steps[/b]\nSusan Walker kept the rope at the ferry steps, again, and makes no apology: it is still Susan's favorite line in town. Amy, on a first walk with the club, kept the ferry steps too, in black and white: the clock, the steps and someone in a yellow scarf, seen from behind. Susan's verdict: the yellow scarf has never looked so serious.\n\n[b]Boathouse Row[/b]\nSam's ferry gets in ten minutes after the walk starts, so Sam took the level path past the ticket office and made it to Boathouse Row with two minutes to spare. The yellow bicycle had moved, so Sam photographed the empty spot by the blue doors where it usually stands. Nora Lindberg stayed with last month's theme without trying: blue doors, an orange rope and nothing else. Priya Sharma noticed that number 22 on Boathouse Row has a fresh coat of paint, and it has joined Priya's door collection.\n\n[b]West Pier[/b]\nEllis Hughes photographed the lantern and its reflection from the bench with the timer, and the wake of the late ferry reached the reflection at just the right moment. Kasia Nowak found a puddle with the lighthouse in it. Ana Morales got one gull, one bollard and one sunset, and the gull actually waited, which never happens.\n\n[b]Over the bay[/b]\nPaolo Ricci photographed the clouds over the bay and declared them a reflection of Paolo's own mood. Amy has already borrowed the line for this month's theme.\n\n[b]The lens cap[/b]\nOne thing did not come home that evening: Kasia's lens cap, the black one with a strip of orange tape that was supposed to make it impossible to lose. Paolo found it the next morning under the second bench on West Pier, right next to the puddle from Kasia's picture. The orange tape works. Paolo will bring it to the club evening, and Kasia has promised a coffee and a new strip of tape in return.\n\n[b]Your frame next time[/b]\nWeren't there? The walk happens every week, half an hour before sunset, from the clock. If the start is too early for you, join at Boathouse Row, or watch the calendar for the new morning walk."
+    uid: 0
+    author_alias: Grace
+    datesub: '-1d 16:00'
+    dateexpire: 0
+    status: 2
+    image: 0
+    images: ''
+    counter: 0
+    rating: 0
+    votes: 0
+    weight: 1
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+    cancomment: 1
+    comments: 0
+    notifypub: 0
+    meta_keywords: ''
+    meta_description: 'Eleven members met at the clock, the light held all the way to West Pier, and one lens cap went missing for a night.'
+    short_url: ''
+    item_tag: ''
+    votetype: 1
+    votevalue: ''
+-
+    itemid: 15
+    categoryid: 1
+    title: 'The club year at a glance'
+    subtitle: ''
+    summary: 'Weekly walks, monthly evenings, the new morning walk and the exhibition: everything on the club calendar in one place.'
+    body: "With a new walk on the calendar and the exhibition coming closer, here is the club year in one place. Carlos Mendez keeps the full calendar pinned in the Club news and calendar forum and updates it whenever something changes.\n\n[b]Every week[/b]\nThe harbor walk, every week, meets at the clock above the ferry steps half an hour before sunset. Three stops, ten minutes each, one frame to bring back. Susan Walker leads it; look for the yellow scarf. If you arrive late, join at Boathouse Row by the level path past the ticket office.\n\n[b]Every month[/b]\n[ol][li]After dark: once a month at blue hour on West Pier, hosted by Ellis Hughes. Bring a phone and find a steady bench.[/li][li]Club evening: the first Wednesday of every month, upstairs above the chandlery on Boathouse Row. Prints for the monthly theme, and Frank Weber's swap table.[/li][li]The Sunday morning walk: new this year, once a month from the market square. The first one is in ten days.[/li][li]The monthly theme: announced by Yuki Tanaka, usually as a riddle.[/li][/ol]\n\n[b]The themes[/b]\nTwelve themes rotate through the year, none tied to a season: Lines, Two colors, Reflections, Blue hour, Doors and windows, Ropes and knots, Signs and letters, One color, Shadows, Water in motion, Small things and Weather. This month is Reflections. Next month's theme is being chosen by poll from Blue hour, Doors and windows, Small things and Shadows. The poll closes in six days.\n\n[b]The exhibition[/b]\n[ol][li]Title poll: five titles are in the running, and the poll closes in eight days.[/li][li]Hanging day: three weeks from now, in the Waiting Room. Astrid Johansen is looking for four helpers for about two hours.[/li][li]Opening evening: the day after hanging day, just over three weeks away.[/li][li]The exhibition then stays up for two weeks.[/li][/ol]\n\n[b]In any weather[/b]\nThe walks go ahead in rain. Rain makes the best reflections, as Kasia Nowak will happily tell you, and this month that is a real advantage.\n\n[b]Missing something?[/b]\nIf a date or a place is wrong, tell Carlos in the forum. The calendar is only as good as the last person who checked it, and every member is welcome to be that person."
+    uid: 0
+    author_alias: Grace
+    datesub: '-1d 20:30'
+    dateexpire: 0
+    status: 2
+    image: 0
+    images: ''
+    counter: 0
+    rating: 0
+    votes: 0
+    weight: 1
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+    cancomment: 1
+    comments: 0
+    notifypub: 0
+    meta_keywords: ''
+    meta_description: 'Weekly walks, monthly evenings, the new morning walk and the exhibition: everything on the club calendar in one place.'
+    short_url: ''
+    item_tag: ''
+    votetype: 1
     votevalue: ''

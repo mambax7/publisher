@@ -15,11 +15,13 @@
  */
 
 use Xmf\Database\TableLoad;
-use Xmf\Database\Tables;
+use Xoops\ModuleTools\Internal\SampleDataStore;
+use Xoops\ModuleTools\Internal\SampleSetForm;
 use Xmf\Request;
 use Xmf\Yaml;
 use Xoops\ModuleTools\Common\TestdataSample;
 use XoopsModules\Publisher\{
+    ClubSample,
     Helper,
     Common\Configurator,
     Utility
@@ -39,6 +41,44 @@ $helper = Helper::getInstance();
 // Load language files
 $helper->loadLanguage('common');
 
+$module = $helper->getModule();
+$mid = (int) $module->getVar('mid');
+if (empty($GLOBALS['xoopsUserIsAdmin']) || !$GLOBALS['xoopsUser']->isAdmin($mid)) {
+    redirect_header($helper->url('admin/index.php'), 3, _NOPERM);
+    return;
+}
+
+$confirmed = $_SERVER['REQUEST_METHOD'] === 'POST' && Request::getInt('ok', 0, 'POST') === 1;
+$dataset = $_POST['dataset'] ?? null;
+$import = $op === 'datasets' && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['task'] ?? '') === 'import'
+    && isset($_POST['confirm']) && is_string($dataset) && ($dataset === 'english' || str_contains($dataset, '/Exports-'));
+$language = $GLOBALS['xoopsConfig']['language'];
+$loadClub = $op === 'load' && $confirmed
+    && ($language === 'english' || !is_file(__DIR__ . '/' . $language . '/publisher_items.yml'));
+if ($import || $loadClub) {
+    try {
+        $store = new SampleDataStore($GLOBALS['xoopsDB'], $mid, $module->getInfo('tables'));
+        $store->withModuleLock(static function () use ($store, $module, $dataset, $import): void {
+            $catalog = SampleDataStore::catalog(__DIR__);
+            if ($import) {
+                $form = new SampleSetForm('publisher', $GLOBALS['xoopsSecurity']);
+                $form->confirm($catalog, $dataset, 'import', (string) $module->getVar('version'), $_POST);
+            } elseif (!$GLOBALS['xoopsSecurity']->check()) {
+                throw new RuntimeException(_NOPERM);
+            }
+            $set = $catalog->resolve($import ? $dataset : 'english');
+            if (!$import) {
+                $catalog->importFingerprint($set);
+            }
+            ClubSample::load($store, __DIR__, $set['path']);
+        });
+        redirect_header($helper->url('admin/index.php'), 1, _CO_PUBLISHER_LOAD_SAMPLEDATA_SUCCESS);
+    } catch (Throwable $error) {
+        redirect_header($helper->url('admin/index.php'), 3, htmlspecialchars($error->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+    }
+    return;
+}
+
 switch ($op) {
     case 'generate':
     case 'datasets':
@@ -49,7 +89,7 @@ switch ($op) {
         xoops_cp_footer();
         break;
     case 'load':
-        if (Request::hasVar('ok', 'REQUEST') && 1 === Request::getInt('ok', 0)) {
+        if ($confirmed) {
             if (!$GLOBALS['xoopsSecurity']->check()) {
                 redirect_header($helper->url('admin/index.php'), 3, implode(',', $GLOBALS['xoopsSecurity']->getErrors()));
             }
@@ -70,11 +110,25 @@ switch ($op) {
         }
         break;
     case 'clear':
-        if (Request::hasVar('ok', 'REQUEST') && 1 === Request::getInt('ok', 0)) {
+        if ($confirmed) {
             if (!$GLOBALS['xoopsSecurity']->check()) {
                 redirect_header($helper->url('admin/index.php'), 3, implode(',', $GLOBALS['xoopsSecurity']->getErrors()));
             }
-            clearSampleData();
+            try {
+                $store = new SampleDataStore($GLOBALS['xoopsDB'], $mid, $module->getInfo('tables'));
+                $store->clear();
+                $failed = $store->withModuleLock(static function (): array {
+                    clearImages();
+                    return ClubSample::removeUnused();
+                });
+                $message = _CO_PUBLISHER_CLEAR_SAMPLEDATA_OK;
+                if ($failed) {
+                    $message .= ' Could not remove ' . implode(', ', $failed) . '.';
+                }
+            } catch (Throwable $error) {
+                $message = $error->getMessage();
+            }
+            redirect_header($helper->url('admin/index.php'), 3, htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
         } else {
             xoops_cp_header();
             xoops_confirm(['ok' => 1, 'op' => 'clear'], 'index.php', sprintf(constant('_CO_' . $moduleDirNameUpper . '_' . 'CLEAR_SAMPLEDATA')), constant('_CO_' . $moduleDirNameUpper . '_' . 'CONFIRM'));
@@ -185,16 +239,27 @@ function saveSampleData(): void
 
     // save test image category
     if (1 === $configurator->testimages['images']) {
-        $criteria = new \CriteriaCompo();
-        $criteria->add(new \Criteria('imgcat_name', $configurator->testimages['imgcat_name']));
-        TableLoad::saveTableToYamlFile('imagecategory', $exportFolder . 'imagecategory.yml', $criteria);
-        unset($criteria);
-
-        // save test images
-        $criteria = new \CriteriaCompo();
-        $criteria->add(new \Criteria('imgcat_id', $configurator->testimages['imgcat_id']));
-        TableLoad::saveTableToYamlFile('image', $exportFolder . 'image.yml', $criteria);
-        unset($criteria);
+        // The Image Manager list hides categories without a system group grant.
+        $club = TableLoad::extractRows('publisher_meta', new \Criteria('metakey', ClubSample::PHOTOS, 'IN'));
+        $name = $club ? ClubSample::CATEGORY : $configurator->testimages['imgcat_name'];
+        $criteria = new \CriteriaCompo(new \Criteria('imgcat_name', $name));
+        if (!$club) {
+            $criteria->add(new \Criteria('imgcat_id', $configurator->testimages['imgcat_id']));
+        }
+        $categories = TableLoad::extractRows('imagecategory', $criteria);
+        $images = [];
+        if ($categories) {
+            $criteria = new \CriteriaCompo(new \Criteria('imgcat_id', (int) $categories[0]['imgcat_id']));
+            if ($club) {
+                $ids = array_map('intval', array_column($club, 'metavalue'));
+                $criteria->add(new \Criteria('image_id', $ids, 'IN'));
+            }
+            $images = TableLoad::extractRows('image', $criteria);
+        }
+        if ($club === false || $categories === false || $images === false || ($club && count($images) !== count($club))
+            || !Yaml::save($categories, $exportFolder . 'imagecategory.yml') || !Yaml::save($images, $exportFolder . 'image.yml')) {
+            redirect_header($helper->url('admin/index.php'), 3, 'Could not export the Publisher sample images.');
+        }
     }
 
     \redirect_header('../admin/index.php', 1, \constant('_CO_' . $moduleDirNameUpper . '_' . 'SAVE_SAMPLEDATA_SUCCESS'));
@@ -271,57 +336,17 @@ function loadTableFromArrayWithReplace($table, $data, $search, $replace)
     return $count;
 }
 
-function clearSampleData(): void
-{
-    $moduleDirName      = \basename(\dirname(__DIR__));
-    $moduleDirNameUpper = \mb_strtoupper($moduleDirName);
-    $helper             = Helper::getInstance();
-    // Load language files
-    $helper->loadLanguage('common');
-    $tables = $helper->getModule()
-                     ->getInfo('tables');
-    // truncate module tables
-    foreach ($tables as $table) {
-        \Xmf\Database\TableLoad::truncateTable($table);
-    }
-
-    clearImages();
-
-    redirect_header($helper->url('admin/index.php'), 1, constant('_CO_' . $moduleDirNameUpper . '_' . 'CLEAR_SAMPLEDATA_OK'));
-}
-
 function clearImages(): void
 {
-    $configurator = new Configurator();
-    // clear test images & image category
-    if (1 === $configurator->testimages['images']) {
-        // clear test image category
-        $criteria = new \CriteriaCompo();
-        $criteria->add(new \Criteria('imgcat_name', $configurator->testimages['imgcat_name']));
-        deleteRecords('imagecategory', $criteria);//::saveTableToYamlFile('imagecategory', $exportFolder . 'imagecategory.yml', $criteria);
-        unset($criteria);
-
-        // clear test images
-        $criteria = new \CriteriaCompo();
-        $criteria->add(new \Criteria('imgcat_id', $configurator->testimages['imgcat_id']));
-        deleteRecords('image', $criteria);
-        unset($criteria);
-    }
-}
-
-function deleteRecords(?string $table = null, ?\CriteriaCompo $criteria = null): bool
-{
-    /** @var \XoopsMySQLDatabase $db */
-    $db            = \XoopsDatabaseFactory::getDatabaseConnection();
-    $prefixedTable = $db->prefix($table);
-    $sql           = 'DELETE FROM ' . $prefixedTable . ' ';
-    if (isset($criteria) && is_subclass_of($criteria, '\CriteriaElement')) {
-        /** @var  \CriteriaCompo $criteria */
-        $sql .= $criteria->renderWhere();
-    }
-    $result = $db->exec($sql);
-    if ($result) {
-        return true;
-    }
-    return false;
+    // The old sample and Arabic set use fixed IDs. Never clear a site's unrelated category 999.
+    $db = $GLOBALS['xoopsDB'];
+    $images = $db->prefix('image');
+    $categories = $db->prefix('imagecategory');
+    $rows = Yaml::readWrapped(__DIR__ . '/arabic/image.yml');
+    $names = implode(',', array_map([$db, 'quote'], array_column($rows, 'image_name')));
+    $sample = "c.imgcat_id = 999 AND BINARY c.imgcat_name = 'Publisher-Test'";
+    $db->exec("DELETE i FROM $images i JOIN $categories c ON i.imgcat_id = c.imgcat_id
+        WHERE $sample AND BINARY i.image_name IN ($names)");
+    $db->exec("DELETE c FROM $categories c LEFT JOIN $images i ON i.imgcat_id = c.imgcat_id
+        WHERE $sample AND i.image_id IS NULL");
 }

@@ -53,7 +53,7 @@ return (object)[
 
     'copyTestFolders' => [
         [
-            XOOPS_ROOT_PATH . '/modules/' . $moduleDirName . '/testdata/uploads',
+            XOOPS_ROOT_PATH . '/modules/' . $moduleDirName . '/testdata/uploads/arabic',
             XOOPS_UPLOAD_PATH . '/' . $moduleDirName,
         ],
         //            [

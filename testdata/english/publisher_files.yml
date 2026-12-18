@@ -1,1 +1,12 @@
-[]
+-
+    fileid: 1
+    itemid: 4
+    name: 'Harbor walk guide (ZIP)'
+    description: 'Field card and CSV shot log'
+    filename: publisher-sample-harbor-walk.zip
+    mimetype: application/zip
+    uid: 0
+    datesub: '-45d 18:00'
+    status: 1
+    notifypub: 0
+    counter: 0
