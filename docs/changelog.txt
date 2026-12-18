@@ -4,6 +4,7 @@
 
 XOOPS 2.7.5+, PHP 8.2+, ModuleTools 1.9
 
+- Compare dotted versions during updates so newer releases skip the migration for Publisher 1.05 and earlier. Thanks to ggoffy (#24).
 - Show the article comment footer only when comments are included, in both the standard and Bootstrap 4 templates.
 - Restore category access for members and the original combinations of search and status filters. Handle missing search result fields.
 - Select and export named samples. The second sample is a machine translation of the default articles into Arabic for right-to-left testing.
