@@ -78,7 +78,7 @@
                 </div>
             <{/if}>
 
-            <div dir="auto"><{$item.maintext|replace:'<blockquote>':'<blockquote dir="auto">'}></div>
+            <div dir="auto"><p><{$item.maintext|replace:'<blockquote>':'<blockquote dir="auto">'}></p></div>
         </div>
         <div style="clear:both;"></div>
         <{if $item.embeded_files|default:false}>
