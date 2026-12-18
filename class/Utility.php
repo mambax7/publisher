@@ -29,6 +29,17 @@ use Xmf\Request;
 class Utility extends Common\SysUtility
 {
     //--------------- Custom module methods -----------------------------
+
+    public static function requireFormToken(): void
+    {
+        $token = $_POST['XOOPS_TOKEN_REQUEST'] ?? null;
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !is_string($token) || $token === ''
+            || !$GLOBALS['xoopsSecurity']->check(true, $token)) {
+            \redirect_header('index.php', 3, \_NOPERM);
+            exit;
+        }
+    }
+
     /**
      * Function responsible for checking if a directory exists, we can also write in and create an index.html file
      *

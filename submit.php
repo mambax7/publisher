@@ -161,15 +161,14 @@ if (Request::getString('additem', '', 'POST')) {
     $op = 'preview';
 }
 
-$tokenError = false;
-if ('POST' === Request::getMethod() && !$GLOBALS['xoopsSecurity']->check()) {
-    if ('preview' !== $op) {
-        $op         = 'preview';
-        $tokenError = true;
-    }
-}
-
 $op = Request::getString('op', Request::getString('op', $op, 'POST'), 'GET');
+$tokenError = false;
+if ($op === 'post' || ($op === 'del' && Request::getInt('confirm', 0, 'POST'))) {
+    Utility::requireFormToken();
+} elseif (Request::getMethod() === 'POST' && !$GLOBALS['xoopsSecurity']->check()) {
+    $op = 'preview';
+    $tokenError = true;
+}
 
 $allowedEditors = Utility::getEditors($grouppermHandler->getItemIds('editors', $groups, $moduleId));
 $formView       = $grouppermHandler->getItemIds('form_view', $groups, $moduleId);

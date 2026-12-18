@@ -35,9 +35,11 @@ $fileHandler = $helper->getHandler('File');
 /* -- Available operations -- */
 switch ($op) {
     case 'uploadfile':
+        Utility::requireFormToken();
         Utility::uploadFile(false, true);
         exit;
     case 'uploadanother':
+        Utility::requireFormToken();
         Utility::uploadFile(true, true);
         exit;
     case 'mod':
@@ -53,6 +55,7 @@ switch ($op) {
         Utility::editFile(true, $fileid, $itemId);
         break;
     case 'modify':
+        Utility::requireFormToken();
         $fileid = Request::getInt('fileid', 0, 'POST');
 
         // Creating the file object
@@ -67,7 +70,7 @@ switch ($op) {
         /** @var File $fileObj */
         $fileObj->setVar('name', Request::getString('name', '', 'POST'));
         $fileObj->setVar('description', Request::getString('description', '', 'POST'));
-        $fileObj->setVar('status', Request::getInt('status', 0, 'POST'));
+        $fileObj->setVar('status', Request::getInt('file_status', 0, 'POST'));
 
         // Storing the file
         if (!$fileObj->store()) {
@@ -78,7 +81,9 @@ switch ($op) {
         break;
     case 'del':
         $fileid = Request::getInt('fileid', 0, 'POST');
-        $fileid = Request::getInt('fileid', $fileid, 'GET');
+        if (Request::getMethod() === 'GET') {
+            $fileid = Request::getInt('fileid', 0, 'GET');
+        }
         /** @var File $fileObj */
         $fileObj = $fileHandler->get($fileid);
 
@@ -86,6 +91,7 @@ switch ($op) {
         $title   = Request::getString('title', '', 'POST');
 
         if ($confirm && $fileObj) {
+            Utility::requireFormToken();
             if (!$fileHandler->delete($fileObj)) {
                 redirect_header('item.php?op=mod&itemid=' . $fileObj->itemid . '#tab_2', 2, _AM_PUBLISHER_FILE_DELETE_ERROR);
             }

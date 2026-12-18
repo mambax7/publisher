@@ -61,6 +61,7 @@ switch ($op) {
         $uploadForm->display();
         break;
     case 'modify':
+        Utility::requireFormToken();
         $fileid = Request::getInt('fileid', 0, 'POST');
 
         // Creating the file object
@@ -72,9 +73,9 @@ switch ($op) {
         }
 
         // Putting the values in the file object
-        $fileObj->setVar('name', Request::getString('name'));
-        $fileObj->setVar('description', Request::getString('description'));
-        $fileObj->setVar('status', Request::getInt('file_status', 0, 'GET'));
+        $fileObj->setVar('name', Request::getString('name', '', 'POST'));
+        $fileObj->setVar('description', Request::getString('description', '', 'POST'));
+        $fileObj->setVar('status', Request::getInt('file_status', 0, 'POST'));
 
         // attach file if any
 
@@ -112,6 +113,7 @@ switch ($op) {
         $confirm = Request::getInt('confirm', '', 'POST');
 
         if ($confirm) {
+            Utility::requireFormToken();
             if (!$helper->getHandler('File')
                         ->delete($fileObj)) {
                 redirect_header('item.php?itemid=' . $fileObj->itemid(), 2, _AM_PUBLISHER_FILE_DELETE_ERROR);
