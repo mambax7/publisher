@@ -181,6 +181,21 @@ $xoopsDB = new class {
         return 'test_' . $name;
     }
 
+    public function quote(string $value): string
+    {
+        return "'$value'";
+    }
+
+    public function query(string $sql): bool
+    {
+        return true; // A successful statement without a result set.
+    }
+
+    public function isResultSet(mixed $result): bool
+    {
+        return false;
+    }
+
     public function execute_query(string $sql, array $params): bool
     {
         if ($sql !== 'DELETE FROM test_publisher_files WHERE BINARY filename = ?' || $params !== ['7_XoopsHappyBirthday2015a.jpg']) {
@@ -220,6 +235,10 @@ try {
         }
     } finally {
         Filesystem::deleteDirectory(XOOPS_UPLOAD_PATH . '/modules');
+    }
+    $photo = ClubSample::PHOTOS[0];
+    if (ClubSample::removeUnused([$photo => 1], true) !== [$photo]) {
+        throw new RuntimeException('Unverified image cleanup should be reported.');
     }
     touch($file);
     $module = new XoopsModule();
