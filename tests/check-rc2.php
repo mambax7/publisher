@@ -16,6 +16,8 @@
  */
 
 use Xmf\Yaml;
+use Xoops\Helpers\Utility\Filesystem;
+use Xoops\ModuleTools\Internal\SampleDataStore;
 use XoopsModules\Publisher\ClubSample;
 use Xoops\ModuleTools\Testdata\FieldMap;
 
@@ -68,6 +70,10 @@ foreach (['english', 'arabic'] as $language) {
         $table = basename($file, '.yml');
         $rows[$table] = count($records);
         $checksums[basename($file)] = hash_file('sha256', $file);
+        if ($language === 'arabic' && $table === 'publisher_mimetypes'
+            && count(preg_grep('/\p{Arabic}/u', array_column($records, 'mime_name'))) !== 121) {
+            throw new RuntimeException('Missing Arabic file type descriptions.');
+        }
         if ($table === 'image') {
             foreach ($records as $image) {
                 if (!is_file($root . '/testdata/uploads/' . basename($image['image_name']))) {
@@ -149,12 +155,18 @@ foreach (['english', 'arabic'] as $language) {
 
 class XoopsUser
 {
+    public function getGroups(): array
+    {
+        return [2];
+    }
+
     public function isAdmin(): bool
     {
         return true;
     }
 }
 
+define('XOOPS_GROUP_ADMIN', 1);
 define('XOOPS_ROOT_PATH', $root);
 define('XOOPS_UPLOAD_PATH', sys_get_temp_dir() . '/publisher-' . bin2hex(random_bytes(8)));
 $xoopsUser = new XoopsUser();
@@ -182,12 +194,48 @@ $xoopsDB = new class {
 $xoopsDB->conn = $xoopsDB;
 $folder = XOOPS_UPLOAD_PATH . '/publisher';
 $file = $folder . '/7_XoopsHappyBirthday2015a.jpg';
+$module = new XoopsModule();
+if (!publisher_repair_sample_file($module) || !$xoopsDB->record) {
+    throw new RuntimeException('An unavailable folder cannot prove the file is absent.');
+}
 mkdir($folder, 0700, true);
 try {
+    // A Publisher administrator can manage the module without being a webmaster.
+    define('XOOPS_VAR_PATH', XOOPS_UPLOAD_PATH);
+    $sample = XOOPS_UPLOAD_PATH . '/modules/publisher/testdata';
+    $export = $sample . '/english/Exports-2026-12-18-10-00-00-12345678';
+    $guide = 'publisher-sample-harbor-walk.zip';
+    mkdir($export . '/uploads', 0700, true);
+    try {
+        file_put_contents($export . '/uploads/' . $guide, 'saved guide');
+        Yaml::save([], $export . '/publisher_meta.yml');
+        Yaml::save([['filename' => $guide]], $export . '/publisher_files.yml');
+        try {
+            ClubSample::load(new SampleDataStore($xoopsDB, 1, []), $sample, $export);
+            throw new RuntimeException('Guide-only import accepted a module administrator.');
+        } catch (RuntimeException $error) {
+            if (!str_contains($error->getMessage(), 'webmaster') || file_exists($folder . '/' . $guide)) {
+                throw $error;
+            }
+        }
+    } finally {
+        Filesystem::deleteDirectory(XOOPS_UPLOAD_PATH . '/modules');
+    }
     touch($file);
     $module = new XoopsModule();
     if (!publisher_repair_sample_file($module) || !$xoopsDB->record || $module->error !== '') {
         throw new RuntimeException('Existing upload was not preserved.');
+    }
+    if (DIRECTORY_SEPARATOR === '/') {
+        try {
+            chmod($folder, 0400);
+            clearstatcache();
+            if (!file_exists($file) && (!publisher_repair_sample_file($module) || !$xoopsDB->record)) {
+                throw new RuntimeException('An unsearchable folder hid the upload.');
+            }
+        } finally {
+            chmod($folder, 0700);
+        }
     }
     unlink($file);
     if (!publisher_repair_sample_file($module) || $xoopsDB->record || !str_contains($module->error, basename($file))) {

@@ -11,15 +11,15 @@
             <{if $block.show_image|default:'' == '1'}>
              <a href="<{$item.itemurl}>"><img src="<{$item.item_image}>" alt="<{$item.alt}>" title="<{$item.alt}>" align="left" style="padding:5px;"></a><br>
              <{/if}>
-            <{$item.itemlink}>
-            <{if $block.show_summary|default:'' == '1'}><br><{$item.summary}><{/if}><br>
+            <bdi dir="auto"><{$item.itemlink}></bdi>
+            <{if $block.show_summary|default:'' == '1'}><br><bdi dir="auto"><{$item.summary}></bdi><{/if}><br>
             <small>
             <{if $block.show_hits|default:'' == '1'}><{$item.hits}><{/if}> 
             <{if $block.show_comment|default:'' == '1' && $item.cancomment|default:false && $item.comment|default:0 != -1}> | <{$item.comment}><{/if}>
             </small>
             </td>
 
-            <{if $block.show_category|default:'' == '1'}><td align="left"><{$item.categorylink}></td><{/if}>
+            <{if $block.show_category|default:'' == '1'}><td align="left" dir="auto"><{$item.categorylink}></td><{/if}>
             <{if $block.show_poster|default:'' == '1'}><td align="center"><{$item.poster}></td><{/if}>
             <{if $block.show_date|default:'' == '1'}><td align="right"><{$item.date}></td><{/if}>
          </tr>

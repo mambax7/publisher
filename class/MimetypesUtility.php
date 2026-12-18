@@ -355,7 +355,7 @@ class MimetypesUtility
         if (Request::getString('deleteMimes', '', 'POST')) {
             $aMimes = Request::getArray('mimes', [], 'POST');
 
-            $crit = new \Criteria('mime_id', '(' . \implode(',', $aMimes) . ')', 'IN');
+            $crit = new \Criteria('mime_id', array_map('intval', $aMimes), 'IN');
 
             if ($mimetypeHandler->deleteAll($crit)) {
                 \header('Location: ' . PUBLISHER_ADMIN_URL . "/mimetypes.php?limit=$limit&start=$start");
@@ -500,7 +500,7 @@ class MimetypesUtility
         if (Request::getString('deleteMimes', '', 'POST')) {
             $aMimes = Request::getArray('mimes', [], 'POST');
 
-            $crit = new \Criteria('mime_id', '(' . \implode(',', $aMimes) . ')', 'IN');
+            $crit = new \Criteria('mime_id', array_map('intval', $aMimes), 'IN');
 
             if ($mimetypeHandler->deleteAll($crit)) {
                 \header('Location: ' . PUBLISHER_ADMIN_URL . "/mimetypes.php?limit=$limit&start=$start");

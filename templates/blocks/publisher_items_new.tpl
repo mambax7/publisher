@@ -7,17 +7,17 @@
                 </td>
             <{/if}>
             <td>
-                <strong><{$newitems.link}></strong>
+                <strong dir="auto"><{$newitems.link}></strong>
                 <{if $block.show_order|default:'' == '1'}>
                     (<{$newitems.new}>)
                 <{/if}>
                 <br>
-                <{if $block.show_summary|default:'' == '1'}><{$newitems.summary}><{/if}>
+                <{if $block.show_summary|default:'' == '1'}><bdi dir="auto"><{$newitems.summary}></bdi><{/if}>
                 <br> 
                 <small>
                 <{if $block.show_poster|default:'' == '1'}><{$newitems.lang_poster}> <{$newitems.poster}> |<{/if}>
                 <{if $block.show_date|default:'' == '1'}> <{$newitems.date}> <{/if}>
-                <{if $block.show_category|default:'' == '1'}> | <{$newitems.lang_category}> : <{$newitems.categorylink}> <{/if}>
+                <{if $block.show_category|default:'' == '1'}> | <{$newitems.lang_category}> : <bdi dir="auto"><{$newitems.categorylink}></bdi> <{/if}>
                 <{if $block.show_hits|default:'' == '1'}>| <{$newitems.hits}> <{$newitems.lang_hits}> |<{/if}>
                 <{if (isset($block.show_comment) && $block.show_comment === '1') && !empty($newitems.cancomment) && (isset($newitems.comment) && $newitems.comment != -1)}>
                   <{$newitems.comment}> |

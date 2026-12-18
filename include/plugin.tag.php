@@ -54,7 +54,7 @@ function publisher_tag_iteminfo(&$items)
     $helper = Helper::getInstance();
     /** @var ItemHandler $itemHandler */
     $itemHandler = $helper->getHandler('Item');
-    $criteria    = new \Criteria('itemid', '(' . implode(', ', $itemsIds) . ')', 'IN');
+    $criteria    = new \Criteria('itemid', $itemsIds, 'IN');
     $items_obj   = $itemHandler->getObjects($criteria, 'itemid');
 
     //make sure Tag module tag_parse_tag() can be found

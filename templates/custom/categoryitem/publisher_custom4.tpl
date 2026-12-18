@@ -1,10 +1,10 @@
 <div class="item">
-    <h2>&nbsp;<{$item.title}>  CUSTOM-4</h2>
+    <h2>&nbsp;<bdi dir="auto"><{$item.title}></bdi>  CUSTOM-4</h2>
     <{if $show_subtitle|default:false && $item.subtitle|default:false}>
-        <h3><{$item.subtitle}></h3>
+        <h3 dir="auto"><{$item.subtitle}></h3>
     <{/if}>
     <{if $display_itemcategory|default:false}>
-        <small>&nbsp;<{$smarty.const._MD_PUBLISHER_CATEGORY}> : <{$item.category}> </small>
+        <small>&nbsp;<{$smarty.const._MD_PUBLISHER_CATEGORY}> : <bdi dir="auto"><{$item.category}></bdi> </small>
     <{/if}>
     <{if $display_who_link|default:false}>
         <small>| <{$smarty.const._MD_PUBLISHER_POSTER}> <{$item.who}> </small>
@@ -67,7 +67,7 @@
                 </div>
             <{/if}>
 
-            <p><{$item.maintext}></p>
+            <div dir="auto"><p><{$item.maintext|regex_replace:'~<blockquote(?=[\s>])(?!(?:[^>"\x27]|"[^"]*"|\x27[^\x27]*\x27)*\sdir[\s=/>])~i':'$0 dir="auto"'}></p></div>
         </div>
         <div style="clear:both;"></div>
         <{if $item.embeded_files|default:false}>
@@ -165,10 +165,10 @@
                     <{/if}>
                     <a href="<{$publisher_url}>/visit.php?fileid=<{$file.fileid}>" target="_blank">
                         <img src="<{$publisher_url}>/assets/images/links/file.png" title="<{$smarty.const._MD_PUBLISHER_DOWNLOAD_FILE}>"
-                             alt="<{$smarty.const._MD_PUBLISHER_DOWNLOAD_FILE}>">&nbsp;<strong><{$file.name}></strong>
+                             alt="<{$smarty.const._MD_PUBLISHER_DOWNLOAD_FILE}>">&nbsp;<strong dir="auto"><{$file.name}></strong>
                     </a>
 
-                    <div><{$file.description}></div>
+                    <div dir="auto"><{$file.description}></div>
                 </td>
                 <td class="odd" align="center"><{$file.datesub}></td>
                 <td class="odd" align="center"><{$file.hits}></td>
@@ -192,11 +192,11 @@
                             <img style="vertical-align: middle;" src="<{$publisherImagesUrl}>/links/previous.gif" title="<{$smarty.const._MD_PUBLISHER_PREVIOUS_ITEM}>"
                                  alt="<{$smarty.const._MD_PUBLISHER_PREVIOUS_ITEM}>">
                         </a>
-                        <{$previousItemLink}>
+                        <bdi dir="auto"><{$previousItemLink}></bdi>
                     <{/if}>
                 </td>
                 <td class="odd" width="50%" align="right">
-                    <{if $nextItemLink|default:false}> <{$nextItemLink}>
+                    <{if $nextItemLink|default:false}> <bdi dir="auto"><{$nextItemLink}></bdi>
                         <a href="<{$nextItemUrl}>"><img style="vertical-align: middle;" src="<{$publisherImagesUrl}>/links/next.gif" title="<{$smarty.const._MD_PUBLISHER_NEXT_ITEM}>"
                                                         alt="<{$smarty.const._MD_PUBLISHER_NEXT_ITEM}>"></a>
                     <{/if}>
@@ -208,7 +208,7 @@
     <table border="0" width="90%" cellspacing="1" cellpadding="3" align="center" class="outer">
         <tr>
             <td align="left" class="itemHead" width='65%'>
-                <strong><{$smarty.const._MD_PUBLISHER_OTHER_ITEMS}> <{if $show_category == 1}>: <{$item.category}><{/if}></strong></td>
+                <strong><{$smarty.const._MD_PUBLISHER_OTHER_ITEMS}> <{if $show_category == 1}>: <bdi dir="auto"><{$item.category}></bdi><{/if}></strong></td>
             <{if $show_date_col|default:0 == 1}>
                 <td align="center" class="itemHead" width="25%">
                     <strong><{$smarty.const._MD_PUBLISHER_DATESUB}></strong></td>
@@ -230,9 +230,9 @@
                         <a href="<{$item.itemurl}>"><img src="<{$item.item_image}>" alt="<{$item.title}>" align="left" width="100" style="padding:5px"></a>
                         <{/if}>
                         <{/if}>
-                        <{$item.titlelink}>
+                        <bdi dir="auto"><{$item.titlelink}></bdi>
 
-                        <{if $show_summary|default:0 == 1}><br><{$item.summary}><br><{/if}>
+                        <{if $show_summary|default:0 == 1}><br><bdi dir="auto"><{$item.summary}></bdi><br><{/if}>
                         <{if $show_readmore|default:0 == 1}>
                             <{$item.more}>
                             <br>

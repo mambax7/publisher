@@ -58,7 +58,7 @@ function publisher_items_recent_show($options)
         $criteria = null;
     } else {
         $criteria = new \CriteriaCompo();
-        $criteria->add(new \Criteria('categoryid', '(' . $options[0] . ')', 'IN'));
+        $criteria->add(new \Criteria('categoryid', array_map('intval', array_filter($selectedcatids, 'strlen')), 'IN'));
     }
 
     $publisherIsAdmin = $helper->isUserAdmin();

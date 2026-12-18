@@ -23,13 +23,13 @@ use Xmf\Yaml;
 use Xoops\Helpers\Utility\Filesystem;
 use Xoops\ModuleTools\Internal\PathContainment;
 use Xoops\ModuleTools\Internal\SampleDataStore;
-use Xoops\ModuleTools\Internal\SampleFolders;
 use Xoops\ModuleTools\Internal\SampleSets;
 use Xoops\ModuleTools\Internal\Webmaster;
 
 final class ClubSample
 {
     public const CATEGORY = 'Publisher Harbor Photo Club';
+    private const OWNED = 'club_owned';
     private const GUIDE = 'publisher-sample-harbor-walk.zip';
     public const PHOTOS = [
         'publisher-sample-red-rowboat.jpg',
@@ -51,15 +51,23 @@ final class ClubSample
         $shipped = in_array($source, [$root . '/english', $root . '/arabic'], true);
         $pairs = $shipped ? [] : SampleDataStore::catalog($root)->uploadPairs($source);
         $files = SampleSets::fixtureFiles($source);
-        $meta = Yaml::readWrapped($files['publisher_meta']);
+        $meta = isset($files['publisher_meta']) ? Yaml::readWrapped($files['publisher_meta']) : null;
+        $attachments = isset($files['publisher_files']) ? Yaml::readWrapped($files['publisher_files']) : null;
+        if (!is_array($meta) || !is_array($attachments)) {
+            throw new RuntimeException('Missing or invalid Publisher metadata or file records.');
+        }
         $photos = array_intersect(self::PHOTOS, array_column($meta, 'metakey'));
-        $restore = static function () use ($pairs): void {
-            if (SampleFolders::copy($pairs, null, true)) {
-                throw new RuntimeException('Could not restore the exported Publisher uploads.');
-            }
-        };
+        if (($shipped || $photos || $pairs) && !Webmaster::isCurrentUser()) {
+            throw new RuntimeException('A webmaster must import the club uploads.');
+        }
+        if (!$shipped && in_array(self::GUIDE, array_column($attachments, 'filename'), true)) {
+            self::checkGuide($source);
+        }
         if (!$shipped && !$photos) {
-            $store->loadLocked($source, xoops_getHandler('groupperm'), $restore);
+            if (in_array(self::OWNED, array_column($meta, 'metakey'), true)) {
+                throw new RuntimeException('Missing club image references.');
+            }
+            self::loadTables($store, $source, $pairs);
             return;
         }
         $today = new DateTimeImmutable('today');
@@ -71,7 +79,6 @@ final class ClubSample
         try {
             $items = Yaml::readWrapped($files['publisher_items']);
             if ($shipped) {
-                $attachments = Yaml::readWrapped($files['publisher_files']);
                 foreach ($items as $i => $row) {
                     $items[$i]['datesub'] = self::timestamp($row['datesub'], $today);
                 }
@@ -91,12 +98,13 @@ final class ClubSample
                 $assets[] = self::GUIDE;
             }
             self::checkFiles($root, $assets);
-            if (!$shipped && in_array(self::GUIDE, array_column(Yaml::readWrapped($files['publisher_files']), 'filename'), true)) {
-                self::checkGuide($source);
-            }
             // A snapshot can be saved under a different site language.
             $language = (array_column($meta, 'metavalue', 'metakey')['club_language'] ?? '') === 'arabic' ? 'arabic' : 'english';
-            self::mapPhotos($root . '/' . $language, $meta, $items, $created);
+            $saved = !$shipped && isset($files['image'], $files['imagecategory']);
+            if (!$shipped && !$saved && (isset($files['image']) || isset($files['imagecategory']))) {
+                throw new RuntimeException('Incomplete Publisher image snapshot.');
+            }
+            self::mapPhotos($saved ? $source : $root . '/' . $language, $meta, $items, $created, $shipped ? $today : null);
             self::write($directory, 'publisher_items', $items);
             self::write($directory, 'publisher_meta', $meta);
             foreach ($files as $file) {
@@ -105,24 +113,72 @@ final class ClubSample
                     throw new RuntimeException('Cannot stage a Publisher sample table.');
                 }
             }
-            $store->loadLocked($directory, xoops_getHandler('groupperm'), static function () use ($root, $assets, $restore): void {
-                $restore();
-                if (!Filesystem::copyDirectory($root . '/uploads', XOOPS_UPLOAD_PATH . '/publisher', [
-                    'links' => 'fail',
-                    'dirMode' => 0755,
-                    'skip' => static fn (string $path, bool $dir): bool => $dir || !in_array($path, $assets, true),
-                ])) {
-                    throw new RuntimeException('Could not copy the club uploads.');
-                }
-            });
+            self::loadTables($store, $directory, $pairs, $root . '/uploads', $assets);
         } catch (\Throwable $failure) {
             // Image Manager assigns IDs before ModuleTools can validate the staged rows.
             if ($created) {
-                self::removeUnused($created);
+                self::removeUnused($created, true);
             }
             throw $failure;
         } finally {
             Filesystem::deleteDirectory($directory);
+        }
+    }
+
+    /** Track writes separately from Image Manager IDs, including partial copies. */
+    private static function loadTables(SampleDataStore $store, string $directory, array $pairs, ?string $club = null, array $assets = []): void
+    {
+        if ($club !== null) {
+            $pairs[] = [$club, XOOPS_UPLOAD_PATH . '/publisher'];
+        }
+        $created = [];
+        try {
+            $store->loadLocked($directory, xoops_getHandler('groupperm'), static function () use ($pairs, $club, $assets, &$created): void {
+                foreach ($pairs as [$source, $destination]) {
+                    self::copyUploads($source, $destination, $source === $club ? $assets : null, $created);
+                }
+            });
+        } catch (\Throwable $failure) {
+            $failed = false;
+            foreach ($created as $path => $hash) {
+                if (is_string($hash) && is_file($path) && !PathContainment::isLink($path)
+                    && !PathContainment::isLink(XOOPS_UPLOAD_PATH . '/publisher')
+                    && Filesystem::isWithin($path, XOOPS_UPLOAD_PATH . '/publisher')
+                    && hash_file('sha256', $path) === $hash
+                    && !@unlink($path) && file_exists($path)) {
+                    $failed = true;
+                }
+            }
+            if ($failed) {
+                throw new RuntimeException('Could not roll back the Publisher uploads.', 0, $failure);
+            }
+            throw $failure;
+        }
+    }
+
+    private static function copyUploads(string $source, string $destination, ?array $assets, array &$created): void
+    {
+        $missing = [];
+        $skip = static function (string $path, bool $dir) use ($destination, $assets, &$missing): bool {
+            if ($assets !== null && ($dir || !in_array($path, $assets, true))) {
+                return true;
+            }
+            $target = $destination . '/' . $path;
+            if (!$dir && !file_exists($target) && !PathContainment::isLink($target)) {
+                $missing[str_replace('\\', '/', $target)] = true;
+            }
+            return false;
+        };
+        $record = static function (string $path) use (&$missing, &$created): void {
+            if (isset($missing[str_replace('\\', '/', $path)])) {
+                $created[$path] = hash_file('sha256', $path);
+            }
+        };
+        if (!PathContainment::isSafePath($source) || !PathContainment::isSafePath($destination)
+            || !Filesystem::copyDirectory($source, $destination, [
+                'links' => 'fail', 'dirMode' => 0755, 'skip' => $skip, 'onFile' => $record,
+            ])) {
+            throw new RuntimeException('Could not copy the Publisher uploads.');
         }
     }
 
@@ -146,9 +202,6 @@ final class ClubSample
 
     private static function checkFiles(string $root, array $assets): void
     {
-        if (!Webmaster::isCurrentUser()) {
-            throw new RuntimeException('A webmaster must import the club uploads.');
-        }
         $manifest = json_decode(file_get_contents($root . '/english/manifest.json'), true, flags: JSON_THROW_ON_ERROR);
         $destination = XOOPS_UPLOAD_PATH . '/publisher';
         foreach ($assets as $name) {
@@ -164,27 +217,41 @@ final class ClubSample
     }
 
     /** Image Manager IDs are site-specific. Publisher metadata travels with labeled exports. */
-    private static function mapPhotos(string $root, array &$meta, array &$items, array &$created): void
+    private static function mapPhotos(string $root, array &$meta, array &$items, array &$created, ?DateTimeImmutable $today): void
     {
         $category = Yaml::readWrapped($root . '/imagecategory.yml')[0];
-        if ($category['imgcat_name'] !== self::CATEGORY) {
+        if ($category['imgcat_name'] !== self::CATEGORY || $category['imgcat_storetype'] !== 'file') {
             throw new RuntimeException('Invalid club image category.');
         }
         $categoryId = self::imageRecord('imagecategory', 'imgcat', $category, $created);
         $images = array_column(Yaml::readWrapped($root . '/image.yml'), null, 'image_name');
-        $dates = array_column($items, 'datesub', 'itemid');
+        $dates = array_column($items, 'datesub', 'image');
+        // A saved set cannot confer ownership of IDs on the receiving site.
+        $meta = array_values(array_filter($meta, static fn ($row) => $row['metakey'] !== self::OWNED));
+        $registered = [self::CATEGORY => $categoryId];
         $map = [];
         foreach ($meta as $i => $row) {
             if (!in_array($row['metakey'], self::PHOTOS, true)) {
                 continue;
             }
-            $image = $images['publisher/' . $row['metakey']];
+            $image = $images['publisher/' . $row['metakey']] ?? null;
+            if (!$image || $image['image_mimetype'] !== 'image/jpeg' || (int) $image['imgcat_id'] !== (int) $category['imgcat_id']) {
+                throw new RuntimeException('Invalid club image snapshot.');
+            }
             $image['imgcat_id'] = $categoryId;
-            $image['image_created'] = (int) ($dates[$image['image_id']] ?? time());
+            if ($today !== null) {
+                $image['image_created'] = self::timestamp($image['image_created'], $today);
+            } elseif (!is_numeric($image['image_created'])) {
+                // Older table-only snapshots have no Image Manager dates.
+                $image['image_created'] = (int) ($dates[$row['metavalue']] ?? time());
+            }
             $id = self::imageRecord('image', 'image', $image, $created);
+            $registered[$row['metakey']] = $id;
             $map[(int) $row['metavalue']] = $id;
             $meta[$i]['metavalue'] = (string) $id;
         }
+        $owned = $created + array_intersect_assoc(self::ownedRecords(), $registered);
+        $meta[] = ['metakey' => self::OWNED, 'metavalue' => json_encode($owned, JSON_THROW_ON_ERROR)];
         foreach ($items as $i => $item) {
             $items[$i]['image'] = $map[$item['image']] ?? $item['image'];
             $ids = explode('|', (string) $item['images']);
@@ -218,13 +285,41 @@ final class ClubSample
         return $created[basename($row[$name])];
     }
 
+    /** @return array<string, int> Local Image Manager records created by the sample. */
+    public static function ownedRecords(): array
+    {
+        $rows = TableLoad::extractRows('publisher_meta', new \Criteria('metakey', self::OWNED));
+        if ($rows === false) {
+            throw new RuntimeException('Could not check club image ownership.');
+        }
+        return json_decode($rows[0]['metavalue'] ?? '[]', true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    /** Clear metadata last so a failed or interrupted cleanup can be retried. */
+    public static function finishClear(): array
+    {
+        $db = $GLOBALS['xoopsDB'];
+        $items = $db->prefix('publisher_items');
+        $files = $db->prefix('publisher_files');
+        $result = $db->query("SELECT 1 FROM $items UNION ALL SELECT 1 FROM $files LIMIT 1");
+        if (!$result || $db->fetchArray($result)) {
+            throw new RuntimeException('Could not confirm empty Publisher tables. Retry the clear.');
+        }
+        $failed = self::removeUnused(self::ownedRecords());
+        $keep = $failed ? ' WHERE metakey <> ' . $db->quote(self::OWNED) : '';
+        if (!$db->exec('DELETE FROM ' . $db->prefix('publisher_meta') . $keep)) {
+            throw new RuntimeException('Could not clear the Publisher metadata.');
+        }
+        return $failed;
+    }
+
     /** Recheck references under the module lock after the table clear. */
-    public static function removeUnused(?array $created = null): array
+    public static function removeUnused(array $created, bool $rollback = false): array
     {
         $db = $GLOBALS['xoopsDB'];
         $destination = XOOPS_UPLOAD_PATH . '/publisher';
         if (PathContainment::isLink($destination)) {
-            return [];
+            return ['Publisher uploads'];
         }
         $images = $db->prefix('image');
         $categories = $db->prefix('imagecategory');
@@ -233,7 +328,7 @@ final class ClubSample
         $category = $db->quote(self::CATEGORY);
         $failed = [];
         foreach ([...self::PHOTOS, self::GUIDE] as $name) {
-            if ($created !== null && !isset($created[$name])) {
+            if ($rollback && !isset($created[$name])) {
                 continue;
             }
             $path = $destination . '/' . $name;
@@ -253,13 +348,13 @@ final class ClubSample
             if ($db->fetchArray($used)) {
                 continue;
             }
-            $onlyCreated = $created === null ? '' : ' AND i.image_id = ' . (int) $created[$name];
-            if ($name !== self::GUIDE && !$db->exec("DELETE i FROM $images i JOIN $categories c ON i.imgcat_id = c.imgcat_id
+            $onlyCreated = ' AND i.image_id = ' . (int) ($created[$name] ?? 0);
+            if (isset($created[$name]) && $name !== self::GUIDE && !$db->exec("DELETE i FROM $images i JOIN $categories c ON i.imgcat_id = c.imgcat_id
                 WHERE BINARY c.imgcat_name = $category AND BINARY i.image_name = $image$onlyCreated")) {
                 $failed[] = $name;
                 continue;
             }
-            if ($created !== null) {
+            if ($rollback) {
                 continue;
             }
             $used = $db->query("SELECT 1 FROM $images WHERE image_name = $image LIMIT 1");
@@ -267,12 +362,14 @@ final class ClubSample
                 $failed[] = $name;
             }
         }
-        if ($created !== null && !isset($created[self::CATEGORY])) {
+        if (!isset($created[self::CATEGORY])) {
             return $failed;
         }
-        $onlyCreated = $created === null ? '' : ' AND c.imgcat_id = ' . (int) $created[self::CATEGORY];
-        $db->exec("DELETE c FROM $categories c LEFT JOIN $images i ON i.imgcat_id = c.imgcat_id
-            WHERE BINARY c.imgcat_name = $category AND i.image_id IS NULL$onlyCreated");
+        $onlyCreated = ' AND c.imgcat_id = ' . (int) $created[self::CATEGORY];
+        if (!$db->exec("DELETE c FROM $categories c LEFT JOIN $images i ON i.imgcat_id = c.imgcat_id
+            WHERE BINARY c.imgcat_name = $category AND i.image_id IS NULL$onlyCreated")) {
+            $failed[] = self::CATEGORY;
+        }
         return $failed;
     }
 }

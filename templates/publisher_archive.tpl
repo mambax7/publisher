@@ -45,16 +45,16 @@
                 <{if $showmainimage|default:0 == 1}>
                 <a href="<{$item.itemurl}>"><img src="<{$story.item_image}>" title="<{$story.cleantitle}>" alt="<{$story.cleantitle}>" align="left"></a><br>
                 <{/if}>
-                &nbsp;&nbsp;<{$story.title}>
+                &nbsp;&nbsp;<bdi dir="auto"><{$story.title}></bdi>
                 <{if $showsummary|default:0 == 1}><br>
-                &nbsp;&nbsp;<{$story.summary}>
+                &nbsp;&nbsp;<bdi dir="auto"><{$story.summary}></bdi>
                 <{/if}>
                 <{if $showcomment|default:0 == 1 && $story.cancomment|default:false && $story.comment|default:0 != -1}>
                  <br>&nbsp;&nbsp;<small><{$story.comment}></small>
                  <{/if}>
                 </td>
                 <{if $showcategory|default:0 == 1}>
-                <td align="center"><{$story.category}></td>
+                <td align="center" dir="auto"><{$story.category}></td>
                  <{/if}>
                  <{if $showposter|default:0 == 1}>
                 <td align="center"><{$story.author}></td>

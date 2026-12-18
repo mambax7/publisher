@@ -15,6 +15,8 @@
  */
 
 use Xmf\Database\TableLoad;
+use Xoops\Helpers\Utility\Filesystem;
+use Xoops\ModuleTools\Internal\PathContainment;
 use Xoops\ModuleTools\Internal\SampleDataStore;
 use Xoops\ModuleTools\Internal\SampleSetForm;
 use Xmf\Request;
@@ -23,11 +25,9 @@ use Xoops\ModuleTools\Common\TestdataSample;
 use XoopsModules\Publisher\{
     ClubSample,
     Helper,
-    Common\Configurator,
-    Utility
+    Common\Configurator
 };
 /** @var Helper $helper */
-/** @var Utility $utility */
 /** @var Configurator $configurator */
 require \dirname(__DIR__, 3) . '/include/cp_header.php';
 require \dirname(__DIR__) . '/preloads/autoloader.php';
@@ -77,6 +77,29 @@ if ($import || ($op === 'load' && $confirmed)) {
     return;
 }
 
+// Only club snapshots need Image Manager rows in addition to the module tables.
+$clubExport = $op === 'datasets' && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['task'] ?? '') === 'export'
+    && TableLoad::extractRows('publisher_meta', new Criteria('metakey', ClubSample::PHOTOS, 'IN'));
+if ($clubExport || ($op === 'save' && $_SERVER['REQUEST_METHOD'] === 'POST')) {
+    try {
+        if ($clubExport) {
+            (new SampleSetForm('publisher', $GLOBALS['xoopsSecurity']))->authorize($_POST);
+        } elseif (!$GLOBALS['xoopsSecurity']->check()) {
+            throw new RuntimeException(_NOPERM);
+        }
+        $label = $_POST['label'] ?? '';
+        if (!is_string($label) || mb_strlen($label) > 100 || preg_match('/[\x00-\x1F]/', $label)) {
+            throw new RuntimeException('Invalid export label.');
+        }
+        $store = new SampleDataStore($GLOBALS['xoopsDB'], $mid, $module->getInfo('tables'));
+        $store->withModuleLock(static fn () => saveSampleData($module, $label));
+        redirect_header($helper->url('admin/index.php'), 1, _CO_PUBLISHER_SAVE_SAMPLEDATA_SUCCESS);
+    } catch (Throwable $error) {
+        redirect_header($helper->url('admin/index.php'), 3, htmlspecialchars($error->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+    }
+    return;
+}
+
 switch ($op) {
     case 'generate':
     case 'datasets':
@@ -92,13 +115,9 @@ switch ($op) {
         xoops_cp_footer();
         break;
     case 'save':
-        if ('POST' === $_SERVER['REQUEST_METHOD'] && $GLOBALS['xoopsSecurity']->check()) {
-            saveSampleData();
-        } else {
-            xoops_cp_header();
-            xoops_confirm(['op' => 'save'], 'index.php', constant('_CO_' . $moduleDirNameUpper . '_SAVE_SAMPLEDATA'));
-            xoops_cp_footer();
-        }
+        xoops_cp_header();
+        xoops_confirm(['op' => 'save'], 'index.php', constant('_CO_' . $moduleDirNameUpper . '_SAVE_SAMPLEDATA'));
+        xoops_cp_footer();
         break;
     case 'clear':
         if ($confirmed) {
@@ -106,9 +125,10 @@ switch ($op) {
                 redirect_header($helper->url('admin/index.php'), 3, implode(',', $GLOBALS['xoopsSecurity']->getErrors()));
             }
             try {
-                $store = new SampleDataStore($GLOBALS['xoopsDB'], $mid, $module->getInfo('tables'));
+                $tables = array_diff($module->getInfo('tables'), ['publisher_meta']);
+                $store = new SampleDataStore($GLOBALS['xoopsDB'], $mid, $tables);
                 $store->clear();
-                $failed = $store->withModuleLock(static fn (): array => ClubSample::removeUnused());
+                $failed = $store->withModuleLock(ClubSample::finishClear(...));
                 $message = _CO_PUBLISHER_CLEAR_SAMPLEDATA_OK;
                 if ($failed) {
                     $message .= ' Could not remove ' . implode(', ', $failed) . '.';
@@ -125,44 +145,66 @@ switch ($op) {
         break;
 }
 
-function saveSampleData(): void
+function saveSampleData(XoopsModule $module, string $label): void
 {
-    global $xoopsConfig;
-    $moduleDirName      = \basename(\dirname(__DIR__));
-    $moduleDirNameUpper = \mb_strtoupper($moduleDirName);
-    $helper             = Helper::getInstance();
-    $tables             = $helper->getModule()
-                                 ->getInfo('tables');
-    $configurator       = new Configurator();
-
-    $languageFolder = __DIR__ . '/' . $xoopsConfig['language'];
-    if (!file_exists($languageFolder . '/')) {
-        Utility::createFolder($languageFolder . '/');
+    $catalog = SampleDataStore::catalog(__DIR__);
+    $language = $GLOBALS['xoopsConfig']['language'];
+    $folder = __DIR__ . '/' . $language;
+    if (!preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/D', $language) || PathContainment::isLink($folder)
+        || (!is_dir($folder) && !mkdir($folder, 0755)) || !Filesystem::isWithin($folder, __DIR__)) {
+        throw new RuntimeException('Invalid Publisher sample directory.');
     }
-    $exportFolder = $languageFolder . '/Exports-' . date('Y-m-d-H-i-s') . '/';
-    Utility::createFolder($exportFolder);
-
-    // save module tables
-    foreach ($tables as $table) {
-        TableLoad::saveTableToYamlFile($table, $exportFolder . $table . '.yml');
+    $suffix = date('Y-m-d-H-i-s') . '-' . bin2hex(random_bytes(4));
+    $stage = $folder . '/.partial-' . $suffix;
+    if (!mkdir($stage, 0755)) {
+        throw new RuntimeException('Cannot stage the Publisher export.');
     }
+    try {
+        $tables = $module->getInfo('tables');
+        $db = $GLOBALS['xoopsDB'];
+        // Include Image Manager in the same snapshot as the MyISAM module tables.
+        $locks = array_map(static fn ($name) => '`' . str_replace('`', '``', $db->prefix($name)) . '`' . ' READ',
+            [...$tables, 'group_permission', 'imagecategory', 'image']);
+        if (!$db->exec('LOCK TABLES ' . implode(', ', $locks))) {
+            throw new RuntimeException('Cannot lock the Publisher export tables.');
+        }
+        try {
+            foreach ($tables as $table) {
+                if (!TableLoad::saveTableToYamlFile($table, "$stage/$table.yml")) {
+                    throw new RuntimeException('Cannot export the Publisher tables.');
+                }
+            }
+            $criteria = new Criteria('gperm_modid', $module->getVar('mid'));
+            if (!TableLoad::saveTableToYamlFile('group_permission', "$stage/group_permission.yml", $criteria, ['gperm_id'])) {
+                throw new RuntimeException('Cannot export the Publisher permissions.');
+            }
+            saveSampleImages($stage . '/');
+            foreach (\Xoops\ModuleTools\Internal\SampleSets::fixtureFiles($stage) as $file) {
+                if (filesize($file) > 2097152) {
+                    throw new RuntimeException('The Publisher export exceeds the sample import size limit.');
+                }
+            }
+            $hash = $catalog->stageManifest($stage, $label, (string) $module->getVar('version'), $module->getInfo('testdata_uploads') ?: []);
+        } finally {
+            if (!$db->exec('UNLOCK TABLES')) {
+                throw new RuntimeException('Cannot unlock the Publisher export tables.');
+            }
+        }
+        $catalog->publish($stage, $folder . '/Exports-' . $suffix, $hash);
+    } catch (Throwable $error) {
+        Filesystem::deleteDirectory($stage);
+        throw $error;
+    }
+}
 
-    // save permissions
-    $criteria = new \CriteriaCompo();
-    $criteria->add(
-        new \Criteria(
-            'gperm_modid', $helper->getModule()
-                                  ->getVar('mid')
-        )
-    );
-    $skipColumns[] = 'gperm_id';
-    TableLoad::saveTableToYamlFile('group_permission', $exportFolder . 'group_permission.yml', $criteria, $skipColumns);
-    unset($criteria);
-
-    // save test image category
-    if (1 === $configurator->testimages['images']) {
-        // The Image Manager list hides categories without a system group grant.
-        $club = TableLoad::extractRows('publisher_meta', new \Criteria('metakey', ClubSample::PHOTOS, 'IN'));
+function saveSampleImages(string $exportFolder): void
+{
+    $configurator = new Configurator();
+    $club = TableLoad::extractRows('publisher_meta', new \Criteria('metakey', ClubSample::PHOTOS, 'IN'));
+    if ($club === false) {
+        throw new RuntimeException('Could not check Publisher sample images.');
+    }
+    if ($club || 1 === $configurator->testimages['images']) {
         $name = $club ? ClubSample::CATEGORY : $configurator->testimages['imgcat_name'];
         $criteria = new \CriteriaCompo(new \Criteria('imgcat_name', $name));
         if (!$club) {
@@ -178,11 +220,9 @@ function saveSampleData(): void
             }
             $images = TableLoad::extractRows('image', $criteria);
         }
-        if ($club === false || $categories === false || $images === false || ($club && count($images) !== count($club))
+        if ($categories === false || $images === false || ($club && count($images) !== count($club))
             || !Yaml::save($categories, $exportFolder . 'imagecategory.yml') || !Yaml::save($images, $exportFolder . 'image.yml')) {
-            redirect_header($helper->url('admin/index.php'), 3, 'Could not export the Publisher sample images.');
+            throw new RuntimeException('Could not export the Publisher sample images.');
         }
     }
-
-    \redirect_header('../admin/index.php', 1, \constant('_CO_' . $moduleDirNameUpper . '_' . 'SAVE_SAMPLEDATA_SUCCESS'));
 }

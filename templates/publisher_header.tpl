@@ -46,9 +46,9 @@
     <{if !empty($module_home) || !empty($categoryPath)}>
         <ul class="publisher_breadcrumb">
             <{if !empty($module_home)}>
-                <li><{$module_home}></li>
+                <li dir="auto"><{$module_home}></li>
             <{/if}>
-            <{$categoryPath|default:''}>
+            <{$categoryPath|default:''|replace:'<li>':'<li dir="auto">'}>
         </ul><br>
     <{/if}>
 <{/if}>

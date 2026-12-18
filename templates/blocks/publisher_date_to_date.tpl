@@ -3,7 +3,7 @@
     <div>
         <ul>
             <{foreach item=item from=$block.items|default:false}>
-                <li><{$item.itemlink}></li>
+                <li dir="auto"><{$item.itemlink}></li>
             <{/foreach}>
         </ul>
     </div>

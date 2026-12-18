@@ -1,12 +1,12 @@
 <div class="item">
     <div class="itemHead">
-        <span class="itemTitle"><{$item.titlelink}></span>
+        <span class="itemTitle" dir="auto"><{$item.titlelink}></span>
     </div>
     
         <div class="itemInfo">
             <span class="itemPoster">
                 <div class="publisher_item_head_who">
-                    <{if $block.display_who_link|default:false}> <{$block.lang_poster}> <{$item.who}><{/if}> <{if $block.display_when_link|default:false}> | <{$item.when}><{/if}> <{if $block.display_reads|default:false}> | <{$item.counter}> <{$block.lang_reads}> <{/if}> <{if $block.display_categorylink|default:false}> | <{$block.lang_category}> : <{$item.categorylink}><{/if}>
+                    <{if $block.display_who_link|default:false}> <{$block.lang_poster}> <{$item.who}><{/if}> <{if $block.display_when_link|default:false}> | <{$item.when}><{/if}> <{if $block.display_reads|default:false}> | <{$item.counter}> <{$block.lang_reads}> <{/if}> <{if $block.display_categorylink|default:false}> | <{$block.lang_category}> : <bdi dir="auto"><{$item.categorylink}></bdi><{/if}>
                 </div>
             </span>
         </div>
@@ -22,7 +22,7 @@
 
             <{/if}>
         <{/if}>
-            <{$item.summary}>
+            <bdi dir="auto"><{$item.summary}></bdi>
             <{if $block.truncate|default:false}>
             <{if $block.display_readmore|default:false}>
             <div style="font-size: 10px; text-align: right;">

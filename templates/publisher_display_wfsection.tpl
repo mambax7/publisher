@@ -15,16 +15,16 @@
         <!-- Start categories loop -->
         <{foreach item=category from=$categories|default:null}>
             <div class="publisher_category_index_list" style="clear: both;">
-                <div class="publisher_categoryname"><{$category.categorylink}></div>
+                <div class="publisher_categoryname" dir="auto"><{$category.categorylink}></div>
                 <div>
                     <{if $category.image_path|default:''}>
                         <img class="publisher_category_image" src="<{$category.image_path}>" alt="<{$category.name}>" width="<{$category_list_image_width}>">
-                    <{/if}> <{$category.description}>
+                    <{/if}> <bdi dir="auto"><{$category.description}></bdi>
                 </div>
                 <{if $category.subcats|default:false}>
                     <div class="publisher_subcats">
                         <div class="publisher_subcats_info"><{$category.lang_subcategories}></div>
-                        <{foreach name=loop item=subcat from=$category.subcats}> <{$subcat.categorylink}><{if $smarty.foreach.loop.iteration < $category.subcatscount}> -<{/if}> <{/foreach}>
+                        <{foreach name=loop item=subcat from=$category.subcats}> <bdi dir="auto"><{$subcat.categorylink}></bdi><{if $smarty.foreach.loop.iteration < $category.subcatscount}> -<{/if}> <{/foreach}>
                     </div>
                 <{/if}>
                 <div style="clear: both;"></div>
@@ -39,16 +39,16 @@
                 <div>
                     <{if $category.image_path|default:''}>
                         <img class="publisher_category_image" src="<{$category.image_path}>" alt="<{$category.name}>" width="<{$category_list_image_width}>">
-                    <{/if}> <{$category.description}>
+                    <{/if}> <bdi dir="auto"><{$category.description}></bdi>
                 </div>
-                <div class="publisher_category_header">
+                <div class="publisher_category_header" dir="auto">
                     <{$category.header}>
                 </div>
                 <div style="clear: both;"></div>
                 <{if $category.subcats|default:false}>
                     <div class="publisher_subcats">
                         <div class="publisher_subcats_info"><{$category.lang_subcategories}></div>
-                        <{foreach name=loop item=subcat from=$category.subcats}> <{$subcat.categorylink}><{if $smarty.foreach.loop.iteration < $category.subcatscount}> -<{/if}> <{/foreach}>
+                        <{foreach name=loop item=subcat from=$category.subcats}> <bdi dir="auto"><{$subcat.categorylink}></bdi><{if $smarty.foreach.loop.iteration < $category.subcatscount}> -<{/if}> <{/foreach}>
                     </div>
                 <{/if}>
             </div>
@@ -82,12 +82,12 @@
                           <{/if}>
                       <{/if}>
                 <br>
-                   <{$item.titlelink}><br>
+                   <bdi dir="auto"><{$item.titlelink}></bdi><br>
                    <{if $show_subtitle|default:false && $item.subtitle|default:false}>
-                       <em><{$item.subtitle}><br></em>
+                       <em><bdi dir="auto"><{$item.subtitle}></bdi><br></em>
                     <{/if}>
                     <small>
-                 <{if $display_category|default:0 == 1}> <{$smarty.const._MD_PUBLISHER_CATEGORY}> : <{$item.category}> | <{/if}>
+                 <{if $display_category|default:0 == 1}> <{$smarty.const._MD_PUBLISHER_CATEGORY}> : <bdi dir="auto"><{$item.category}></bdi> | <{/if}>
                  <{if $display_poster|default:0 == 1}> <{$smarty.const._MD_PUBLISHER_POSTER}> <{$item.who}><{/if}> 
                  <{if $display_date_col|default:0 == 1}> | <{$item.datesub}> <{/if}> <{if $display_hits_col|default:0 == 1}> | 
                  <{$item.counter}> <{$smarty.const._MD_PUBLISHER_TOTALHITS}> <{/if}> 
@@ -95,7 +95,7 @@
                     </small>
                 </div>
                 <div>
-<{if $display_summary|default:0 == 1}> <{$item.summary}><br> <{/if}>
+<{if $display_summary|default:0 == 1}> <bdi dir="auto"><{$item.summary}></bdi><br> <{/if}>
 
 
                     </div>

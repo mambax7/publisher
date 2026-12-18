@@ -5,17 +5,17 @@
             <{foreach item=item from=$block.columns[i]|default:null}>
                 <div class="publisher-box">
                     <div class="publisher-section publisher-clearfix">
-                        <a href="<{$item.categoryurl}>" title="<{$item.item_cat_description}>"><span><{$item.item_cat_name}></span></a>
+                        <a href="<{$item.categoryurl}>" title="<{$item.item_cat_description}>"><span dir="auto"><{$item.item_cat_name}></span></a>
                     </div>
                     <div class="publisher-content clearfix">
                         <h4 class="publisher-title">
-                            <a href="<{$item.itemurl}>" title="<{$item.item_cleantitle}>"><{$item.item_title}></a>
+                            <a href="<{$item.itemurl}>" title="<{$item.item_cleantitle}>" dir="auto"><{$item.item_title}></a>
                         </h4>
                             <{if $block.display_datemainitem == '1'}><{$item.date}> <{/if}>
                         <p>
                             <{if $item.item_image|default:'' != ''}>
                                 <a href="<{$item.itemurl}>"><img src="<{$item.item_image}>" alt="<{$item.item_cleantitle}>" title="<{$item.item_cleantitle}>"  align="left" width="100"></a>
-                            <{/if}> <{$item.item_summary}>
+                            <{/if}> <bdi dir="auto"><{$item.item_summary}></bdi>
                         </p>
                     </div>
 
@@ -24,7 +24,7 @@
                         <ul class="publisher-links">
                             <{foreach item=subitem from=$item.subitem|default:null}>
                                 <li>
-                                    <a title="<{$subitem.title}>" href="<{$subitem.itemurl}>"> <{$subitem.title}></a> <{if $block.display_datesubitem == '1'}>(<{$subitem.date}>) <{/if}>
+                                    <a title="<{$subitem.title}>" href="<{$subitem.itemurl}>" dir="auto"> <{$subitem.title}></a> <{if $block.display_datesubitem == '1'}>(<{$subitem.date}>) <{/if}>
                                 </li>
                             <{/foreach}>
                         </ul>
@@ -42,14 +42,14 @@
                 <{foreach item=item from=$block.columns[i]|default:null}>
                     <div class="publisher-box publisher-clearfix">
                         <h4 class="publisher-title">
-                            <a href="<{$item.itemurl}>" title="<{$item.item_title}>"><{$item.item_title}></a>
+                            <a href="<{$item.itemurl}>" title="<{$item.item_title}>" dir="auto"><{$item.item_title}></a>
                         </h4><{if $block.display_datemainitem == '1'}><{$item.date}> <{/if}>
                         <div style="float:right; width:60%;">
                             <div class="publisher-content clearfix">
                                 <{if $item.item_image|default:'' != ''}>
                                     <a href="<{$item.itemurl}>"><img src="<{$item.item_image}>" alt="<{$item.item_cleantitle}>" align="right" width="100"></a>
                                 <{/if}>
-                                <p><{$item.item_summary}></p>
+                                <p dir="auto"><{$item.item_summary}></p>
                                 <p>
                                     <a href="<{$item.itemurl}>" title="<{$item.item_title}>"><{$smarty.const._MB_PUBLISHER_READMORE}></a>
                                 </p>
@@ -63,7 +63,7 @@
                                 <ul class="publisher-links">
                                     <{foreach item=subitem from=$item.subitem|default:null}>
                                         <li>
-                                            <a title="<{$subitem.summary}>" href="<{$subitem.itemurl}>"> <{$subitem.title}></a> <{if $block.display_datesubitem == '1'}>(<{$subitem.date}>) <{/if}>
+                                            <a title="<{$subitem.summary}>" href="<{$subitem.itemurl}>" dir="auto"> <{$subitem.title}></a> <{if $block.display_datesubitem == '1'}>(<{$subitem.date}>) <{/if}>
                                         </li>
                                     <{/foreach}>
                                 </ul>

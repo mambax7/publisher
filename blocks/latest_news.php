@@ -73,14 +73,14 @@ function publisher_latest_news_show($options)
         $criteria = null;
     } else {
         $criteria = new \CriteriaCompo();
-        $criteria->add(new \Criteria('categoryid', '(' . $options[31] . ')', 'IN'));
+        $criteria->add(new \Criteria('categoryid', array_map('intval', array_filter(explode(',', (string) $options[31]), 'strlen')), 'IN'));
     }
 
     // Use specific ITEMS
     if (0 != $selectedStories) {
         unset($criteria); //removes category option
         $criteria = new \CriteriaCompo();
-        $criteria->add(new \Criteria('itemid', '(' . $selectedStories . ')', 'IN'));
+        $criteria->add(new \Criteria('itemid', array_map('intval', array_filter(explode(',', (string) $selectedStories), 'strlen')), 'IN'));
     }
 
     $publisherIsAdmin = $helper->isUserAdmin();

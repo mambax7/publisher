@@ -2,11 +2,20 @@
 
 <h2>2.0.0 RC3 [2026-12-18]</h2>
 
+- Require webmaster access for upload restores and roll back new uploads on failed imports.
+- Retain image ownership for cleanup retries and export club photos even when general test images are disabled.
+- Preserve list alignment and detect text direction in quoted passages, author links and news blocks.
+- Pass ID lists as arrays to avoid legacy Criteria notices when debugging is enabled.
+- Let the browser detect text direction in articles, categories and article lists independently of the site language.
+- Keep Image Manager categories and records that existed before the sample was imported.
+- Restore saved club photo captions and dates from both export options.
+- Include referenced downloads in exports with images and check the files before publishing the export.
+- Preserve Arabic file type descriptions when loading the club sample.
 - Replace the English and Arabic samples with 15 Harbor Photo Club articles in six categories, three photos and a downloadable walk guide. The four named guest authors need no accounts. Both languages share the same uploads.
 - Date the club sample when it loads. Saved sets retain their original dates. Clear removes unused club uploads.
 - Shorten the Image Manager button labels and keep their descriptions in English and Arabic.
 - Remove the missing birthday image reference from the English and Arabic samples so they export correctly.
-- On update, remove the stale sample record only if the corresponding upload is missing.
+- On update, remove the stale sample record only when a directory listing confirms the upload is missing.
 - A native speaker has not yet reviewed the Arabic sample. Please report any corrections.
 
 <h2>2.0.0 RC2 [2026-12-16]</h2>
