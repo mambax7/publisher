@@ -51,11 +51,8 @@ if (empty($GLOBALS['xoopsUserIsAdmin']) || !$GLOBALS['xoopsUser']->isAdmin($mid)
 $confirmed = $_SERVER['REQUEST_METHOD'] === 'POST' && Request::getInt('ok', 0, 'POST') === 1;
 $dataset = $_POST['dataset'] ?? null;
 $import = $op === 'datasets' && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['task'] ?? '') === 'import'
-    && isset($_POST['confirm']) && is_string($dataset) && ($dataset === 'english' || str_contains($dataset, '/Exports-'));
-$language = $GLOBALS['xoopsConfig']['language'];
-$loadClub = $op === 'load' && $confirmed
-    && ($language === 'english' || !is_file(__DIR__ . '/' . $language . '/publisher_items.yml'));
-if ($import || $loadClub) {
+    && isset($_POST['confirm']) && is_string($dataset) && (in_array($dataset, ['english', 'arabic'], true) || str_contains($dataset, '/Exports-'));
+if ($import || ($op === 'load' && $confirmed)) {
     try {
         $store = new SampleDataStore($GLOBALS['xoopsDB'], $mid, $module->getInfo('tables'));
         $store->withModuleLock(static function () use ($store, $module, $dataset, $import): void {
@@ -66,7 +63,8 @@ if ($import || $loadClub) {
             } elseif (!$GLOBALS['xoopsSecurity']->check()) {
                 throw new RuntimeException(_NOPERM);
             }
-            $set = $catalog->resolve($import ? $dataset : 'english');
+            $language = $GLOBALS['xoopsConfig']['language'] === 'arabic' ? 'arabic' : 'english';
+            $set = $catalog->resolve($import ? $dataset : $language);
             if (!$import) {
                 $catalog->importFingerprint($set);
             }
@@ -89,16 +87,9 @@ switch ($op) {
         xoops_cp_footer();
         break;
     case 'load':
-        if ($confirmed) {
-            if (!$GLOBALS['xoopsSecurity']->check()) {
-                redirect_header($helper->url('admin/index.php'), 3, implode(',', $GLOBALS['xoopsSecurity']->getErrors()));
-            }
-            loadSampleData();
-        } else {
-            xoops_cp_header();
-            xoops_confirm(['ok' => 1, 'op' => 'load'], 'index.php', constant('_CO_' . $moduleDirNameUpper . '_' . 'LOAD_SAMPLEDATA_CONFIRM'), constant('_CO_' . $moduleDirNameUpper . '_' . 'CONFIRM'));
-            xoops_cp_footer();
-        }
+        xoops_cp_header();
+        xoops_confirm(['ok' => 1, 'op' => 'load'], 'index.php', constant('_CO_' . $moduleDirNameUpper . '_' . 'LOAD_SAMPLEDATA_CONFIRM'), constant('_CO_' . $moduleDirNameUpper . '_' . 'CONFIRM'));
+        xoops_cp_footer();
         break;
     case 'save':
         if ('POST' === $_SERVER['REQUEST_METHOD'] && $GLOBALS['xoopsSecurity']->check()) {
@@ -117,10 +108,7 @@ switch ($op) {
             try {
                 $store = new SampleDataStore($GLOBALS['xoopsDB'], $mid, $module->getInfo('tables'));
                 $store->clear();
-                $failed = $store->withModuleLock(static function (): array {
-                    clearImages();
-                    return ClubSample::removeUnused();
-                });
+                $failed = $store->withModuleLock(static fn (): array => ClubSample::removeUnused());
                 $message = _CO_PUBLISHER_CLEAR_SAMPLEDATA_OK;
                 if ($failed) {
                     $message .= ' Could not remove ' . implode(', ', $failed) . '.';
@@ -135,72 +123,6 @@ switch ($op) {
             xoops_cp_footer();
         }
         break;
-}
-
-// XMF TableLoad for SAMPLE data
-
-function loadSampleData(): void
-{
-    global $xoopsConfig;
-    $moduleDirName      = \basename(\dirname(__DIR__));
-    $moduleDirNameUpper = \mb_strtoupper($moduleDirName);
-
-    $utility      = new Utility();
-    $configurator = new Configurator();
-
-    $tables = \Xmf\Module\Helper::getHelper($moduleDirName)
-                                ->getModule()
-                                ->getInfo('tables');
-
-    $language = 'english/';
-    if (is_dir(__DIR__ . '/' . $xoopsConfig['language'])) {
-        $language = $xoopsConfig['language'] . '/';
-    }
-
-    clearImages();
-    // load module tables
-    foreach ($tables as $table) {
-        $tabledata = Yaml::readWrapped($language . $table . '.yml');
-        TableLoad::truncateTable($table);
-        TableLoad::loadTableFromArray($table, $tabledata);
-    }
-
-    // load permissions
-    $table     = 'group_permission';
-    $tabledata = Yaml::readWrapped($language . $table . '.yml');
-    $mid       = \Xmf\Module\Helper::getHelper($moduleDirName)
-                                   ->getModule()
-                                   ->getVar('mid');
-    loadTableFromArrayWithReplace($table, $tabledata, 'gperm_modid', $mid);
-
-    if (1 === $configurator->testimages['images']) {
-        // load test image categories
-        $table     = 'imagecategory';
-        $tabledata = Yaml::readWrapped($language . $table . '.yml');
-        $mid       = \Xmf\Module\Helper::getHelper($moduleDirName)
-                                       ->getModule()
-                                       ->getVar('mid');
-        loadTableFromArrayWithReplace($table, $tabledata, 'gperm_modid', $mid);
-
-        // load test images
-        $table     = 'image';
-        $tabledata = Yaml::readWrapped($language . $table . '.yml');
-        $mid       = \Xmf\Module\Helper::getHelper($moduleDirName)
-                                       ->getModule()
-                                       ->getVar('mid');
-        loadTableFromArrayWithReplace($table, $tabledata, 'gperm_modid', $mid);
-    }
-
-    //  ---  COPY test folder files ---------------
-    if ($configurator->copyTestFolders && \is_array($configurator->copyTestFolders)) {
-        //        $file =  \dirname(__DIR__) . '/testdata/images/';
-        foreach (array_keys($configurator->copyTestFolders) as $i) {
-            $src  = $configurator->copyTestFolders[$i][0];
-            $dest = $configurator->copyTestFolders[$i][1];
-            $utility::rcopy($src, $dest);
-        }
-    }
-    \redirect_header('../admin/index.php', 1, \constant('_CO_' . $moduleDirNameUpper . '_' . 'LOAD_SAMPLEDATA_SUCCESS'));
 }
 
 function saveSampleData(): void
@@ -263,90 +185,4 @@ function saveSampleData(): void
     }
 
     \redirect_header('../admin/index.php', 1, \constant('_CO_' . $moduleDirNameUpper . '_' . 'SAVE_SAMPLEDATA_SUCCESS'));
-}
-
-function exportSchema(): void
-{
-    $moduleDirName      = \basename(\dirname(__DIR__));
-    $moduleDirNameUpper = \mb_strtoupper($moduleDirName);
-
-    try {
-        // TODO set exportSchema
-        //        $migrate = new Migrate($moduleDirName);
-        //        $migrate->saveCurrentSchema();
-        //
-        //        redirect_header('../admin/index.php', 1, constant('_CO_' . $moduleDirNameUpper . '_' . 'EXPORT_SCHEMA_SUCCESS'));
-    } catch (\Throwable) {
-        exit(constant('_CO_' . $moduleDirNameUpper . '_' . 'EXPORT_SCHEMA_ERROR'));
-    }
-}
-
-/**
- * loadTableFromArrayWithReplace
- *
- * @param string $table  value with should be used insead of original value of $search
- *
- * @param array  $data   array of rows to insert
- *                       Each element of the outer array represents a single table row.
- *                       Each row is an associative array in 'column' => 'value' format.
- * @param string $search name of column for which the value should be replaced
- * @param        $replace
- * @return int number of rows inserted
- */
-function loadTableFromArrayWithReplace($table, $data, $search, $replace)
-{
-    /** @var \XoopsMySQLDatabase $db */
-    $db = \XoopsDatabaseFactory::getDatabaseConnection();
-
-    $prefixedTable = $db->prefix($table);
-    $count         = 0;
-
-    $sql = 'DELETE FROM ' . $prefixedTable . ' WHERE `' . $search . '`=' . $db->quote($replace);
-
-    $result = $db->exec($sql);
-
-    foreach ($data as $row) {
-        $insertInto  = 'INSERT INTO ' . $prefixedTable . ' (';
-        $valueClause = ' VALUES (';
-        $first       = true;
-        foreach ($row as $column => $value) {
-            if ($first) {
-                $first = false;
-            } else {
-                $insertInto  .= ', ';
-                $valueClause .= ', ';
-            }
-
-            $insertInto .= $column;
-            if ($search === $column) {
-                $valueClause .= $db->quote($replace);
-            } else {
-                $valueClause .= $db->quote($value);
-            }
-        }
-
-        $sql = $insertInto . ') ' . $valueClause . ')';
-
-        $result = $db->exec($sql);
-        if (false !== $result) {
-            ++$count;
-        }
-    }
-
-    return $count;
-}
-
-function clearImages(): void
-{
-    // The old sample and Arabic set use fixed IDs. Never clear a site's unrelated category 999.
-    $db = $GLOBALS['xoopsDB'];
-    $images = $db->prefix('image');
-    $categories = $db->prefix('imagecategory');
-    $rows = Yaml::readWrapped(__DIR__ . '/arabic/image.yml');
-    $names = implode(',', array_map([$db, 'quote'], array_column($rows, 'image_name')));
-    $sample = "c.imgcat_id = 999 AND BINARY c.imgcat_name = 'Publisher-Test'";
-    $db->exec("DELETE i FROM $images i JOIN $categories c ON i.imgcat_id = c.imgcat_id
-        WHERE $sample AND BINARY i.image_name IN ($names)");
-    $db->exec("DELETE c FROM $categories c LEFT JOIN $images i ON i.imgcat_id = c.imgcat_id
-        WHERE $sample AND i.image_id IS NULL");
 }

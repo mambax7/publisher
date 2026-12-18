@@ -45,10 +45,10 @@ final class ClubSample
         return $today->modify("-{$parts[1]} days")->setTime((int) $parts[2], (int) $parts[3])->getTimestamp();
     }
 
-    /** Only the packaged English set has relative dates. */
+    /** Both packaged sets have relative dates. */
     public static function load(SampleDataStore $store, string $root, string $source): void
     {
-        $shipped = $source === $root . '/english';
+        $shipped = in_array($source, [$root . '/english', $root . '/arabic'], true);
         $pairs = $shipped ? [] : SampleDataStore::catalog($root)->uploadPairs($source);
         $files = SampleSets::fixtureFiles($source);
         $meta = Yaml::readWrapped($files['publisher_meta']);
@@ -94,7 +94,9 @@ final class ClubSample
             if (!$shipped && in_array(self::GUIDE, array_column(Yaml::readWrapped($files['publisher_files']), 'filename'), true)) {
                 self::checkGuide($source);
             }
-            self::mapPhotos($root, $meta, $items, $created);
+            // A snapshot can be saved under a different site language.
+            $language = (array_column($meta, 'metavalue', 'metakey')['club_language'] ?? '') === 'arabic' ? 'arabic' : 'english';
+            self::mapPhotos($root . '/' . $language, $meta, $items, $created);
             self::write($directory, 'publisher_items', $items);
             self::write($directory, 'publisher_meta', $meta);
             foreach ($files as $file) {
@@ -164,12 +166,12 @@ final class ClubSample
     /** Image Manager IDs are site-specific. Publisher metadata travels with labeled exports. */
     private static function mapPhotos(string $root, array &$meta, array &$items, array &$created): void
     {
-        $category = Yaml::readWrapped($root . '/english/imagecategory.yml')[0];
+        $category = Yaml::readWrapped($root . '/imagecategory.yml')[0];
         if ($category['imgcat_name'] !== self::CATEGORY) {
             throw new RuntimeException('Invalid club image category.');
         }
         $categoryId = self::imageRecord('imagecategory', 'imgcat', $category, $created);
-        $images = array_column(Yaml::readWrapped($root . '/english/image.yml'), null, 'image_name');
+        $images = array_column(Yaml::readWrapped($root . '/image.yml'), null, 'image_name');
         $dates = array_column($items, 'datesub', 'itemid');
         $map = [];
         foreach ($meta as $i => $row) {

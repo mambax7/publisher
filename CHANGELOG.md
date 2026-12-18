@@ -2,11 +2,12 @@
 
 <h2>2.0.0 RC3 [2026-12-18]</h2>
 
-- Replace the English sample with 15 Harbor Photo Club articles in six categories, three photos and a downloadable walk guide. The four named guest authors need no accounts.
+- Replace the English and Arabic samples with 15 Harbor Photo Club articles in six categories, three photos and a downloadable walk guide. The four named guest authors need no accounts. Both languages share the same uploads.
 - Date the club sample when it loads. Saved sets retain their original dates. Clear removes unused club uploads.
 - Shorten the Image Manager button labels and keep their descriptions in English and Arabic.
 - Remove the missing birthday image reference from the English and Arabic samples so they export correctly.
 - On update, remove the stale sample record only if the corresponding upload is missing.
+- A native speaker has not yet reviewed the Arabic sample. Please report any corrections.
 
 <h2>2.0.0 RC2 [2026-12-16]</h2>
 

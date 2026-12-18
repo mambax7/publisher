@@ -56,7 +56,7 @@ if ($map->locales() != ['english' => 'en_US', 'arabic' => 'ar_EG']) {
     throw new RuntimeException('Expected English and Arabic locales.');
 }
 $manifest = json_decode(file_get_contents($root . '/testdata/arabic/manifest.json'), true, flags: JSON_THROW_ON_ERROR);
-if (!str_contains($manifest['label'], 'machine-translated') || $manifest['module_version'] !== '2.0.0 RC3') {
+if ($manifest['label'] !== 'نادي الميناء للتصوير' || $manifest['module_version'] !== '2.0.0 RC3') {
     throw new RuntimeException('Incorrect Arabic sample label or version.');
 }
 foreach (['english', 'arabic'] as $language) {
@@ -70,7 +70,7 @@ foreach (['english', 'arabic'] as $language) {
         $checksums[basename($file)] = hash_file('sha256', $file);
         if ($table === 'image') {
             foreach ($records as $image) {
-                if (!is_file($root . '/testdata/uploads/' . ($language === 'arabic' ? 'arabic/' : '') . basename($image['image_name']))) {
+                if (!is_file($root . '/testdata/uploads/' . basename($image['image_name']))) {
                     throw new RuntimeException('Missing image in ' . $language);
                 }
             }
@@ -79,59 +79,71 @@ foreach (['english', 'arabic'] as $language) {
             throw new RuntimeException('Expected Arabic articles.');
         }
     }
-    if ($rows != $manifest['rows'] || array_sum($rows) !== ($language === 'english' ? 231 : 356)
-        || $rows['publisher_files'] !== ($language === 'english' ? 1 : 0)
+    if ($rows != $manifest['rows'] || array_sum($rows) !== ($language === 'english' ? 231 : 232)
+        || $rows['publisher_files'] !== 1
         || $checksums != $manifest['checksums'] || $manifest['module_version'] !== '2.0.0 RC3') {
         throw new RuntimeException('Sample counts differ for ' . $language);
     }
 }
 require $root . '/class/ClubSample.php';
-$english = $root . '/testdata/english/';
-$club = json_decode(file_get_contents($english . 'manifest.json'), true, flags: JSON_THROW_ON_ERROR);
-$items = array_column(Yaml::readWrapped($english . 'publisher_items.yml'), null, 'itemid');
-$categories = Yaml::readWrapped($english . 'publisher_categories.yml');
-$photos = Yaml::readWrapped($english . 'image.yml');
-$files = Yaml::readWrapped($english . 'publisher_files.yml');
-$authors = ['Grace', 'Susan', 'Susan', 'Susan', 'Grace', 'Grace', 'Yuki', 'Grace', 'Grace', 'Astrid', 'Grace', 'Astrid', 'Grace', 'Grace', 'Grace'];
-if (array_column($items, 'author_alias') !== $authors || array_column($categories, 'parentid') !== [0, 1, 0, 3, 0, 0]) {
-    throw new RuntimeException('Club authors or category hierarchy changed.');
-}
-$counts = array_count_values(array_column($items, 'categoryid'));
-foreach ($categories as $category) {
-    if ($category['total'] !== $counts[$category['categoryid']]) {
-        throw new RuntimeException('Incorrect category total.');
-    }
-}
-foreach (['2026-12-18' => '2026-12-17', '2026-12-25' => '2026-12-24'] as $day => $yesterday) {
-    $today = new DateTimeImmutable($day, new DateTimeZone('UTC'));
-    $last = 0;
-    foreach ($items as $item) {
-        $time = ClubSample::timestamp($item['datesub'], $today);
-        if ($item['uid'] !== 0 || $item['status'] !== 2 || $time <= $last || $time >= $today->getTimestamp()) {
-            throw new RuntimeException('Expected published, chronological, named guest articles.');
+foreach (['english', 'arabic'] as $language) {
+    $dir = $root . '/testdata/' . $language . '/';
+    $club = json_decode(file_get_contents($dir . 'manifest.json'), true, flags: JSON_THROW_ON_ERROR);
+    $items = array_column(Yaml::readWrapped($dir . 'publisher_items.yml'), null, 'itemid');
+    $categories = Yaml::readWrapped($dir . 'publisher_categories.yml');
+    $photos = Yaml::readWrapped($dir . 'image.yml');
+    $files = Yaml::readWrapped($dir . 'publisher_files.yml');
+    $authors = ['Grace', 'Susan', 'Susan', 'Susan', 'Grace', 'Grace', 'Yuki', 'Grace', 'Grace', 'Astrid', 'Grace', 'Astrid', 'Grace', 'Grace', 'Grace'];
+    if ($language === 'arabic') {
+        $authors = array_map(static fn ($name) => ['Grace' => 'غريس', 'Susan' => 'سوزان', 'Yuki' => 'يوكي', 'Astrid' => 'أستريد'][$name], $authors);
+        if (array_column($items, 'datesub') !== $offsets || $club['assets'] !== $hashes) {
+            throw new RuntimeException('Arabic club offsets or files changed.');
         }
-        $last = $time;
+    } else {
+        $offsets = array_column($items, 'datesub');
+        $hashes = $club['assets'];
     }
-    if (gmdate('Y-m-d H:i', $last) !== $yesterday . ' 20:30') {
-        throw new RuntimeException('Club sample does not follow the import day.');
+    if (array_column($items, 'author_alias') !== $authors || array_column($categories, 'parentid') !== [0, 1, 0, 3, 0, 0]) {
+        throw new RuntimeException('Club authors or category hierarchy changed.');
     }
-}
-if (array_column($photos, 'image_id') !== [3, 7, 8] || $files[0]['itemid'] !== 4
-    || $files[0]['filename'] !== 'publisher-sample-harbor-walk.zip' || $files[0]['datesub'] !== $items[4]['datesub']) {
-    throw new RuntimeException('Incorrect photo or guide assignment.');
-}
-$assets = [$files[0]['filename']];
-foreach ($photos as $photo) {
-    $item = $items[$photo['image_id']];
-    if ($item['image'] !== $photo['image_id'] || $item['images'] !== (string) $item['image']
-        || $photo['image_created'] !== $item['datesub']) {
-        throw new RuntimeException('Incorrect article photo.');
+    $counts = array_count_values(array_column($items, 'categoryid'));
+    foreach ($categories as $category) {
+        if ($category['total'] !== $counts[$category['categoryid']]) {
+            throw new RuntimeException('Incorrect category total.');
+        }
     }
-    $assets[] = basename($photo['image_name']);
-}
-foreach ($assets as $asset) {
-    if (hash_file('sha256', $root . '/testdata/uploads/' . $asset) !== $club['assets'][$asset]) {
-        throw new RuntimeException('Missing or changed club upload.');
+    foreach (['2026-12-18' => '2026-12-17', '2026-12-25' => '2026-12-24'] as $day => $yesterday) {
+        $today = new DateTimeImmutable($day, new DateTimeZone('UTC'));
+        $times = [];
+        foreach ($items as $item) {
+            $time = ClubSample::timestamp($item['datesub'], $today);
+            if ($item['uid'] !== 0 || $item['status'] !== 2 || $time >= $today->getTimestamp()) {
+                throw new RuntimeException('Expected published, named guest articles before the load day.');
+            }
+            $times[$item['itemid']] = $time;
+        }
+        if ($times[14] !== max($times) || gmdate('Y-m-d H:i', $times[14]) !== $yesterday . ' 21:30'
+            || $times[14] - $times[15] !== 3600) {
+            throw new RuntimeException('Club sample does not follow the import day.');
+        }
+    }
+    if (array_column($photos, 'image_id') !== [3, 7, 8] || $files[0]['itemid'] !== 4
+        || $files[0]['filename'] !== 'publisher-sample-harbor-walk.zip' || $files[0]['datesub'] !== $items[4]['datesub']) {
+        throw new RuntimeException('Incorrect photo or guide assignment.');
+    }
+    $assets = [$files[0]['filename']];
+    foreach ($photos as $photo) {
+        $item = $items[$photo['image_id']];
+        if ($item['image'] !== $photo['image_id'] || $item['images'] !== (string) $item['image']
+            || $photo['image_created'] !== $item['datesub']) {
+            throw new RuntimeException('Incorrect article photo.');
+        }
+        $assets[] = basename($photo['image_name']);
+    }
+    foreach ($assets as $asset) {
+        if (hash_file('sha256', $root . '/testdata/uploads/' . $asset) !== $club['assets'][$asset]) {
+            throw new RuntimeException('Missing or changed club upload.');
+        }
     }
 }
 
