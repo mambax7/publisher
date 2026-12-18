@@ -35,11 +35,11 @@
     <{$item.image}>
 
     <{if !$noTitle|default:false}>
-        <h2><{$item.title}></h2>
+        <h2 dir="auto"><{$item.title}></h2>
     <{/if}>
 
     <{if !$noCategory|default:''}>
-       <{$lang_category}> : <{$item.categoryname}>
+       <{$lang_category}> : <bdi dir="auto"><{$item.categoryname}></bdi>
     <{/if}>
 
     <{if $display_who_link|default:false}>
@@ -47,7 +47,7 @@
     <{/if}>
 
     <{if $item.body|default:''}>
-        <div style="padding-top: 8px; text-align: justify;"><{$item.body}></div>
+        <div style="padding-top: 8px; text-align: justify;" dir="auto"><{$item.body|replace:'<blockquote>':'<blockquote dir="auto">'}></div>
     <{/if}>
 
     <{if $itemfooter|default:false}>    

@@ -29,13 +29,13 @@
                 <{/if}>
 
                 <{if $selected_category|default:0 == $category.categoryid|default:0}>
-                    <strong><{$category.name}></strong>
+                    <strong dir="auto"><{$category.name}></strong>
                 <{else}>
-                    <strong><{$category.categorylink}></strong>
+                    <strong dir="auto"><{$category.categorylink}></strong>
                 <{/if}>
 
                 <br>
-                <span class="publisher_category_dsc"><{$category.description}></span>
+                <span class="publisher_category_dsc" dir="auto"><{$category.description}></span>
             </td>
             <{if $displayarticlescount|default:false}>
                 <td class="even" align="center">
@@ -43,7 +43,7 @@
                 </td>
             <{/if}>
             <{if $displaylastitem|default:0 == 1}>
-                <td class="even" align="right"><{$category.last_title_link|default:''}></td>
+                <td class="even" align="right" dir="auto"><{$category.last_title_link|default:''}></td>
             <{/if}>
         </tr>
         <{if $category.subcats|default:false}>
@@ -55,23 +55,23 @@
                                 <{if $isAdmin|default:0 == 1}>
                                     <a href="<{$publisher_url}>/admin/category.php?op=mod&categoryid=<{$subcat.categoryid}>"><img src="<{$subcat.image_path}>" title="<{$lang_editcategory|default:false}>" 
                                                                                                                               alt="<{$lang_editcategory|default:false}>" alt="<{$lang_editcategory|default:false}>"></a>
-                                    &nbsp;<{$subcat.categorylink}>
+                                    &nbsp;<bdi dir="auto"><{$subcat.categorylink}></bdi>
                                 <{else}>
                                     <img src="<{$subcat.image_path}>" title="<{$lang_editcategory|default:false}>" alt="<{$lang_editcategory|default:false}>">
-                                    &nbsp;<{$subcat.categorylink}>
+                                    &nbsp;<bdi dir="auto"><{$subcat.categorylink}></bdi>
                                 <{/if}><!-- End with a selected image path -->
                             <{else}><!-- Start without a selected image path -->
                                 <{if $isAdmin|default:0 == 1}>
                                     <a href="<{$publisher_url}>/admin/category.php?op=mod&categoryid=<{$subcat.categoryid}>"><img src="<{$publisher_url}>/assets/images/links/subcat.gif"
                                                                                                                               title="<{$lang_editcategory|default:false}>" alt="<{$lang_editcategory|default:false}>"
                                                                                                                               alt="<{$lang_editcategory|default:false}>"></a>
-                                    &nbsp;<{$subcat.categorylink}>
+                                    &nbsp;<bdi dir="auto"><{$subcat.categorylink}></bdi>
                                 <{else}>
                                     <img src="<{$publisher_url}>/assets/images/links/subcat.gif" title="<{$lang_editcategory|default:false}>" alt="<{$lang_editcategory|default:false}>">
-                                    &nbsp;<{$subcat.categorylink}>
+                                    &nbsp;<bdi dir="auto"><{$subcat.categorylink}></bdi>
                                 <{/if}>
                                 <{if $displaysubcatdsc|default:0 == 1}>
-                                    <span class="publisher_category_dsc"><{$subcat.description}></span>
+                                    <span class="publisher_category_dsc" dir="auto"><{$subcat.description}></span>
                                 <{/if}>
                             <{/if}>
                         </div>
@@ -80,7 +80,7 @@
                         <td class="odd" align="center"><{$subcat.total}></td>
                     <{/if}>
                     <{if $displaylastitem|default:0 == 1}>
-                        <td class="odd" align="right"><{$subcat.last_title_link|default:''}></td>
+                        <td class="odd" align="right" dir="auto"><{$subcat.last_title_link|default:''}></td>
                     <{/if}>
                 </tr>
             <{/foreach}>

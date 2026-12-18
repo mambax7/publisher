@@ -14,7 +14,7 @@
                 <th colspan='4'>
             <{else}>
                 <th colspan='3'>
-            <{/if}> <{$category.link}>
+            <{/if}> <bdi dir="auto"><{$category.link}></bdi>
             </th>
         </tr>
 
@@ -39,7 +39,7 @@
                 <{/if}>
                 &nbsp;&nbsp;<{$item.link}>
                 <{if $displaysummary|default:false}>
-                <br>&nbsp;&nbsp;<{$item.summary}>
+                <br>&nbsp;&nbsp;<bdi dir="auto"><{$item.summary}></bdi>
                 <{/if}>
                 <{if $displaycomment|default:false && $item.cancomment|default:false && $item.comment|default:0 != -1}>
                 <br>&nbsp;&nbsp;<{$item.comment}>

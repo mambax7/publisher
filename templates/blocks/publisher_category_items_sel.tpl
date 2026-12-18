@@ -3,10 +3,10 @@
         <{foreach item=category from=$block.categories|default:null}>
             <tr>
                 <td style="padding-right: 5px;" align="right" valign="top">
-                    <strong><{$category.name}></strong> <br>
+                    <strong dir="auto"><{$category.name}></strong> <br>
                     <select style="width: 140px;" name="publisher_category_item_link" title="publisher_category_item_link" onchange="location=this.options[this.selectedIndex].value">
                         <{foreach item=item from=$category.items|default:null}>
-                            <option title="<{$item.title}>" value="<{$item.itemurl}>"><{$item.title}></option>
+                            <option title="<{$item.title}>" value="<{$item.itemurl}>" dir="auto"><{$item.title}></option>
                         <{/foreach}> </select>
                 </td>
             </tr>

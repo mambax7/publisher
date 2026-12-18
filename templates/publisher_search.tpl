@@ -3,11 +3,11 @@
     <{if $results|default:false}>
         <{foreach item=result from=$results|default:null}>
             <div class="item">
-                <strong><a href="<{$result.link}>"><{$result.title}></a></strong><br>
+                <strong><a href="<{$result.link}>" dir="auto"><{$result.title}></a></strong><br>
                 <{$result.author|default:''}> <{$result.datesub|default:''}>
                 <{if $result.text|default:false}>
                     <br>
-                    <{$result.text}>
+                    <bdi dir="auto"><{$result.text}></bdi>
                 <{/if}>
             </div>
             <div class="clear"></div>

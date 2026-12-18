@@ -2,6 +2,7 @@
 
 <h2>2.0.0 RC3 [2026-12-18]</h2>
 
+- Let the browser detect text direction in articles, categories and article lists independently of the site language.
 - Keep Image Manager categories and records that existed before the sample was imported.
 - Restore saved club photo captions and dates from both export options.
 - Include referenced downloads in exports with images and check the files before publishing the export.

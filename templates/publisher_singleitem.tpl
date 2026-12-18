@@ -1,8 +1,8 @@
 <div class="item">
     <div class="itemHead">
-        <span class="itemTitle"><{$item.titlelink}></span>
+        <span class="itemTitle" dir="auto"><{$item.titlelink}></span>
         <{if $show_subtitle|default:false && $item.subtitle|default:false}>
-                                <br><em><{$item.subtitle}></em>
+                                <br><em><bdi dir="auto"><{$item.subtitle}></bdi></em>
                     <{/if}>
     </div>
 
@@ -12,7 +12,7 @@
                 <span class="itemPoster">
                     <div class="publisher_item_head_who">
                        
-  <{if $display_category|default:0 == 1}> <{$smarty.const._MD_PUBLISHER_CATEGORY}> : <{$item.category}> | <{/if}>
+  <{if $display_category|default:0 == 1}> <{$smarty.const._MD_PUBLISHER_CATEGORY}> : <bdi dir="auto"><{$item.category}></bdi> | <{/if}>
   <{if $display_poster|default:0 == 1}> <{$smarty.const._MD_PUBLISHER_POSTER}> <{$item.who}><{/if}> 
   <{if $display_date_col|default:0 == 1}> | <{$item.datesub}> <{/if}> 
   <{if $display_hits_col|default:0 == 1}> | <{$item.counter}> <{$smarty.const._MD_PUBLISHER_TOTALHITS}> <{/if}> 
@@ -32,7 +32,7 @@
                     <{/if}>
             <{/if}>
          <{if $display_summary|default:0 == 1}>
-              <div class="itemText"><{$item.summary}><br> <br> </div>
+              <div class="itemText"><bdi dir="auto"><{$item.summary}></bdi><br> <br> </div>
           <{/if}>
         <br> <br>
     </div>

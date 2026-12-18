@@ -58,14 +58,14 @@
                        <a href="<{$item.itemurl}>"><img src="<{$publisher_url}>/assets/images/default_image.jpg" alt="<{$item.title}>" align="left" width="100" style="padding:5px"></a>
                        <{/if}>
                     <{/if}>
-                    <strong><{$item.titlelink}></strong>
+                    <strong dir="auto"><{$item.titlelink}></strong>
                     <{if $show_subtitle|default:false && $item.subtitle|default:false}>
                         <br>
-                        <em><{$item.subtitle}></em>
+                        <em><bdi dir="auto"><{$item.subtitle}></bdi></em>
                     <{/if}>
                     <br >
                     <{if $display_summary|default:0 == 1}>
-                    <{$item.summary}><br >
+                    <bdi dir="auto"><{$item.summary}></bdi><br >
                     <{/if}> 
 
                     <{if $display_readmore|default:0 == 1}>
@@ -73,7 +73,7 @@
                     <{/if}>
 
                     <small>
-                       <{if $display_category|default:0 == 1}> <{$item.category}> | <{/if}> 
+                       <{if $display_category|default:0 == 1}> <bdi dir="auto"><{$item.category}></bdi> | <{/if}>
                        <{if $display_commentlink|default:0 == 1 && $item.cancomment|default:false && $item.comments|default:0 != -1}><{$item.comments}><{/if}></small>
 
                 </td>

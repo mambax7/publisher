@@ -5,7 +5,7 @@
     <{section name=i loop=$block.columns}>
         <ul>
             <{foreach item=item from=$block.columns[i]|default:null}>
-                <li> <{$item.title}><br>
+                <li> <bdi dir="auto"><{$item.title}></bdi><br>
                     <{if $item.display_item_image|default:false}>
                         <{if $item.item_image|default:'' != ''}>
                             <a href="<{$item.itemurl}>"><img src="<{$item.item_image}>" title="<{$item.alt}>" alt="<{$item.alt}>" style="max-width: 100%; height: auto; margin<{$block.margin}>: 10px; padding: 2px; border:<{$block.border}>px solid #<{$block.bordercolor}>"></a>
@@ -17,11 +17,11 @@
 
 
                     <{if $item.display_summary|default:false}>
-                           <{$item.text}> <br>
+                           <bdi dir="auto"><{$item.text}></bdi> <br>
                     <{/if}>
                 <{$item.more}><br><br>
                                 <{if $item.topic_title|default:false}>                 
-                                    <span><{$block.lang_category}> : <{$item.topic_title}> | </span>
+                                    <span><{$block.lang_category}> : <bdi dir="auto"><{$item.topic_title}></bdi> | </span>
                                 <{/if}>
                                 <{if $item.poster|default:false}>
                                     <span class="itemPoster"><{$block.lang_poster}> <{$item.poster}> |</span>
@@ -66,13 +66,13 @@
                 <td width="<{$block.spec.columnwidth}>%">
                     <{foreach item=item from=$block.columns[i]|default:null}>
                         <div class="itemHead">
-                            <span class="itemTitle"><{$item.title}></span>
+                            <span class="itemTitle" dir="auto"><{$item.title}></span>
                         </div>
                         
                             <div class="itemInfo">
 
                                 <{if $item.topic_title|default:false}>                 
-                                    <span><{$block.lang_category}> : <{$item.topic_title}> |</span>
+                                    <span><{$block.lang_category}> : <bdi dir="auto"><{$item.topic_title}></bdi> |</span>
                                  <{/if}>
                                 <{if $item.poster|default:false}>
                                     <span class="itemPoster"><{$block.lang_poster}> <{$item.poster}> |</span>
@@ -111,7 +111,7 @@
                         <{if $block.letters|default:0 != 0}>
                             <div style="text-align:justify; padding:5px;">
                                     <{if $item.display_summary|default:false}>
-                                      <{$item.text}> <br>
+                                      <bdi dir="auto"><{$item.text}></bdi> <br>
                                     <{/if}>
                                 <{$item.more}>
                                 <div style="clear:both;"></div>
@@ -138,7 +138,7 @@
              onmouseout='this.start()'>
         <{section name=i loop=$block.columns}>
             <div style="padding:10px;">
-                <{foreach item=item from=$block.columns[i]|default:null}> &nbsp;<{$item.title}>&nbsp; <{/foreach}>
+                <{foreach item=item from=$block.columns[i]|default:null}> &nbsp;<bdi dir="auto"><{$item.title}></bdi>&nbsp; <{/foreach}>
             </div>
         <{/section}>
     </marquee>

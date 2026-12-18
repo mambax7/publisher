@@ -2,10 +2,10 @@
 
 <!-- Display type is bullet list -->
 <h4><{$lang_category_summary}></h4>
-<span class="publisher_collaps_info"><{$category.description}><br></span><!-- if the option is set, add the last item column -->
+<span class="publisher_collaps_info"><bdi dir="auto"><{$category.description}></bdi><br></span><!-- if the option is set, add the last item column -->
 <{if $category|default:false && $displaylastitem|default:0 == 1 && $items|default:false}>
     <div id="publisher_bullet_lastitem">
-        <strong><{$smarty.const._MD_PUBLISHER_LAST_SMARTITEM}> : <{$category.last_title_link}>
+        <strong><{$smarty.const._MD_PUBLISHER_LAST_SMARTITEM}> : <bdi dir="auto"><{$category.last_title_link}></bdi>
     </div>
 <{/if}>
 <br>
@@ -34,12 +34,12 @@
             
             <div class="itemText" style="padding-left: 5px; padding-top: 5px;">
                 <div>
-                   <{$item.titlelink}><br>
+                   <bdi dir="auto"><{$item.titlelink}></bdi><br>
                    <{if $show_subtitle|default:false && $item.subtitle|default:false}>
-                                <em><{$item.subtitle}><br></em>
+                                <em><bdi dir="auto"><{$item.subtitle}></bdi><br></em>
                     <{/if}>
                     <small>
-                      <{if $display_category|default:0 == 1}> <{$smarty.const._MD_PUBLISHER_CATEGORY}> : <{$item.category}> | <{/if}>
+                      <{if $display_category|default:0 == 1}> <{$smarty.const._MD_PUBLISHER_CATEGORY}> : <bdi dir="auto"><{$item.category}></bdi> | <{/if}>
                       <{if $display_poster|default:0 == 1}> <{$smarty.const._MD_PUBLISHER_POSTER}> <{$item.who}><{/if}> 
                       <{if $display_date_col|default:0 == 1}> | <{$item.datesub}> <{/if}> <{if $display_hits_col|default:0 == 1}> | 
                       <{$item.counter}> <{$smarty.const._MD_PUBLISHER_TOTALHITS}> <{/if}> 
@@ -56,7 +56,7 @@
                       <{/if}>
                   <{/if}>
 
-              <{if $display_summary|default:0 == 1}><{$item.summary}><br><{/if}>
+              <{if $display_summary|default:0 == 1}><bdi dir="auto"><{$item.summary}></bdi><br><{/if}>
                     </div>
             </div>
             <div style="clear: both;"></div>
