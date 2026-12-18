@@ -74,10 +74,10 @@ switch ($op) {
 
         // Storing the file
         if (!$fileObj->store()) {
-            redirect_header('item.php?op=mod&itemid=' . $fileObj->itemid . '#tab_2', 3, _AM_PUBLISHER_FILE_EDITING_ERROR . Utility::formatErrors($fileObj->getErrors()));
+            redirect_header('item.php?op=mod&itemid=' . $fileObj->itemid() . '#tab_2', 3, _AM_PUBLISHER_FILE_EDITING_ERROR . Utility::formatErrors($fileObj->getErrors()));
         }
 
-        redirect_header('item.php?op=mod&itemid=' . $fileObj->itemid . '#tab_2', 2, _AM_PUBLISHER_FILE_EDITING_SUCCESS);
+        redirect_header('item.php?op=mod&itemid=' . $fileObj->itemid() . '#tab_2', 2, _AM_PUBLISHER_FILE_EDITING_SUCCESS);
         break;
     case 'del':
         $fileid = Request::getInt('fileid', 0, 'POST');
@@ -93,16 +93,14 @@ switch ($op) {
         if ($confirm && $fileObj) {
             Utility::requireFormToken();
             if (!$fileHandler->delete($fileObj)) {
-                redirect_header('item.php?op=mod&itemid=' . $fileObj->itemid . '#tab_2', 2, _AM_PUBLISHER_FILE_DELETE_ERROR);
+                redirect_header('item.php?op=mod&itemid=' . $fileObj->itemid() . '#tab_2', 2, _AM_PUBLISHER_FILE_DELETE_ERROR);
             }
 
-            redirect_header('item.php?op=mod&itemid=' . $fileObj->itemid . '#tab_2', 2, sprintf(_AM_PUBLISHER_FILEISDELETED, $fileObj->name));
+            redirect_header('item.php?op=mod&itemid=' . $fileObj->itemid() . '#tab_2', 2, sprintf(_AM_PUBLISHER_FILEISDELETED, $fileObj->name()));
         } else {
             // no confirm: show deletion condition
-            $fileid = Request::getInt('fileid', 0, 'GET');
-
             Utility::cpHeader();
-            xoops_confirm(['op' => 'del', 'fileid' => $fileObj->fileid, 'confirm' => 1, 'name' => $fileObj->name], 'file.php', _AM_PUBLISHER_DELETETHISFILE . ' <br>' . $fileObj->name . ' <br> <br>', _AM_PUBLISHER_DELETE);
+            xoops_confirm(['op' => 'del', 'fileid' => $fileObj->fileid(), 'confirm' => 1, 'name' => $fileObj->name()], 'file.php', _AM_PUBLISHER_DELETETHISFILE . ' <br>' . $fileObj->name() . ' <br> <br>', _AM_PUBLISHER_DELETE);
             xoops_cp_footer();
         }
 

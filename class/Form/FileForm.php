@@ -22,7 +22,6 @@ namespace XoopsModules\Publisher\Form;
  */
 
 use XoopsModules\Publisher\{
-    Constants,
     Helper
 };
 
@@ -81,7 +80,7 @@ class FileForm extends \XoopsThemeForm
         $this->addElement($fileBox);
         //}
 
-        $statusSelect = new \XoopsFormRadioYN(\_CO_PUBLISHER_FILE_STATUS, 'file_status', Constants::PUBLISHER_STATUS_FILE_ACTIVE);
+        $statusSelect = new \XoopsFormRadioYN(\_CO_PUBLISHER_FILE_STATUS, 'file_status', (int) $this->targetObject->getVar('status'));
         $statusSelect->setDescription(\_CO_PUBLISHER_FILE_STATUS_DSC);
         $this->addElement($statusSelect);
 

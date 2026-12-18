@@ -99,22 +99,14 @@ $moduleId         = $helper->getModule()->getVar('mid');
 
 //$form->display();
 
+$op = 'add';
+if (Request::getString('additem', '', 'POST')) {
+    $op = 'post';
+} elseif (Request::getString('preview', '', 'POST')) {
+    $op = 'preview';
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+$op = Request::getString('op', Request::getString('op', $op, 'POST'), 'GET');
 
 $itemId = Request::getInt('itemid', Request::getInt('itemid', 0, 'POST'), 'GET');
 if (0 != $itemId) {
@@ -125,7 +117,7 @@ if (0 != $itemId) {
         redirect_header('index.php', 1, _NOPERM);
     }
     if (!Utility::userIsAdmin() || !Utility::userIsModerator($itemObj)) {
-        if ('del' === Request::getString('op', '', 'GET') && !$helper->getConfig('perm_delete')) {
+        if ('del' === $op && !$helper->getConfig('perm_delete')) {
             redirect_header('index.php', 1, _NOPERM);
         } elseif (!$helper->getConfig('perm_edit')) {
             redirect_header('index.php', 1, _NOPERM);
@@ -145,7 +137,7 @@ if (0 != $itemId) {
     $categoryObj = $helper->getHandler('Category')->create();
 }
 
-if ('clone' === Request::getString('op', '', 'GET')) {
+if ('clone' === $op) {
     $formtitle = _MD_PUBLISHER_SUB_CLONE;
     $itemObj->setNew();
     $itemObj->setVar('itemid', 0);
@@ -153,15 +145,6 @@ if ('clone' === Request::getString('op', '', 'GET')) {
     $formtitle = _MD_PUBLISHER_SUB_SMNAME;
 }
 
-//$op = '';
-$op = 'add';
-if (Request::getString('additem', '', 'POST')) {
-    $op = 'post';
-} elseif (Request::getString('preview', '', 'POST')) {
-    $op = 'preview';
-}
-
-$op = Request::getString('op', Request::getString('op', $op, 'POST'), 'GET');
 $tokenError = false;
 if ($op === 'post' || ($op === 'del' && Request::getInt('confirm', 0, 'POST'))) {
     Utility::requireFormToken();
@@ -285,7 +268,7 @@ switch ($op) {
         }
 
         // attach file if any
-        if (is_array($itemUploadFile) && '' != $itemUploadFile['name']) {
+        if (!empty($itemUploadFile['name'])) {
             $fileUploadResult = Utility::uploadFile(false, true, $itemObj);
             if (true !== $fileUploadResult) {
                 redirect_header('<script>javascript:history.go(-1)</script>', 3, $fileUploadResult);
@@ -331,7 +314,7 @@ switch ($op) {
         //mb        $itemObj->setVarsFromRequest();
 
         $xoopsTpl->assign('module_home', Utility::moduleHome());
-        if ('clone' === Request::getString('op', '', 'GET')) {
+        if ('clone' === $op) {
             $xoopsTpl->assign('categoryPath', _CO_PUBLISHER_CLONE);
             $xoopsTpl->assign('langIntroTitle', _CO_PUBLISHER_CLONE);
         } elseif ($itemId) {
