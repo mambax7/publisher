@@ -10,8 +10,8 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          Bandit-X
  * @author          trabis <lusopoemas@gmail.com>
@@ -23,9 +23,9 @@
 ######################################################################
 
 use Xmf\Request;
-use XoopsModules\Publisher\Item;
-
-/** @var Helper $helper */
+use XoopsModules\Publisher\{
+    Item
+};
 
 require_once __DIR__ . '/header.php';
 $GLOBALS['xoopsOption']['template_main'] = 'publisher_archive.tpl';
@@ -69,17 +69,27 @@ if ('' === $dateformat) {
 
 $myts = \MyTextSanitizer::getInstance();
 /** @var XoopsTpl $xoopsTpl */
-$xoopsTpl->assign('xoops_pagetitle', htmlspecialchars(_MD_PUBLISHER_ARCHIVES, ENT_QUOTES | ENT_HTML5) . $pgtitle . ' - ' . htmlspecialchars($GLOBALS['xoopsModule']->name(), ENT_QUOTES | ENT_HTML5));
+$xoopsTpl->assign('xoops_pagetitle', htmlspecialchars(_MD_PUBLISHER_ARCHIVES, ENT_QUOTES | ENT_HTML5) . $pgtitle . ' - ' . htmlspecialchars((string) $GLOBALS['xoopsModule']->name(), ENT_QUOTES | ENT_HTML5));
 
-$useroffset = '';
+// Default to the site timezone, then let a logged-in user's own offset override it.
+//
+// This used to start as '' and be assigned ONLY inside the is_object($xoopsUser) branch, so
+// every guest reached the month-archive branch with a string:
+//     $timeoffset = $useroffset - $GLOBALS['xoopsConfig']['server_TZ'];
+//     TypeError: Unsupported operand types: string - float
+// PHP 8 throws on arithmetic with a non-numeric string, so /modules/publisher/archive.php
+// ?year=YYYY&month=M was fatal for every logged-out visitor. The old isset() test was too weak
+// besides: timezone() returns '' for a user who never set one, and isset('') is true, so such a
+// user fataled too. is_numeric() covers null, '' and anything else non-numeric, and the cast
+// makes the subtraction safe whatever the config holds.
+$useroffset = $GLOBALS['xoopsConfig']['default_TZ'] ?? 0;
 if (is_object($GLOBALS['xoopsUser'])) {
     $timezone = $GLOBALS['xoopsUser']->timezone();
-    if (isset($timezone)) {
-        $useroffset = $GLOBALS['xoopsUser']->timezone();
-    } else {
-        $useroffset = $GLOBALS['xoopsConfig']['default_TZ'];
+    if (is_numeric($timezone)) {
+        $useroffset = $timezone;
     }
 }
+$useroffset = (float) $useroffset;
 
 $criteria = new \CriteriaCompo();
 $criteria->add(new \Criteria('status', 2), 'AND');
@@ -213,7 +223,7 @@ if (0 != $fromyear && 0 != $frommonth) {
             $story               = [];
             $htmltitle           = '';
             $story['title']      = "<a href='" . $item->getItemUrl() . "'" . $htmltitle . '>' . $item->getTitle() . '</a>';
-            $story['cleantitle'] = strip_tags($item->getTitle());
+            $story['cleantitle'] = strip_tags((string) $item->getTitle());
             $story['itemurl']    = $item->getItemUrl();
             $story['category']   = "<a href='" . XOOPS_URL . '/modules/' . PUBLISHER_DIRNAME . '/category.php?categoryid=' . $item->categoryid() . "'>" . $item->getCategoryName() . '</a>';
             $story['counter']    = $item->counter();

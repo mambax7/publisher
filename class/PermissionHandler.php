@@ -15,8 +15,8 @@ namespace XoopsModules\Publisher;
 /**
  *  Publisher class
  *
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
@@ -77,7 +77,7 @@ class PermissionHandler extends \XoopsObjectHandler
         }
         $result = $db->query($sql, $limit, $start);
         /** @var array $myrow */
-        while (false !== ($myrow = $db->fetchArray($result))) {
+        while (false !== ($myrow = (($db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $db->fetchArray($result) : false))) {
             $groups[$myrow['gperm_groupid']] = $myrow['gperm_groupid'];
         }
         $items[$gpermName][$id] = $groups;
@@ -120,7 +120,7 @@ class PermissionHandler extends \XoopsObjectHandler
         $sql    = 'SELECT gperm_itemid FROM ' . $db->prefix('group_permission');
         $sql    .= ' ' . $criteria->renderWhere();
         $result = $db->query($sql, 0, 0);
-        while (false !== ($myrow = $db->fetchArray($result))) {
+        while (false !== ($myrow = (($db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $db->fetchArray($result) : false))) {
             $ret[$myrow['gperm_itemid']] = (int)$myrow['gperm_itemid'];
         }
         $items[$gpermName] = $ret;
@@ -152,7 +152,7 @@ class PermissionHandler extends \XoopsObjectHandler
      * @param int    $itemId   : itemid on which we are setting permissions for Categories and Forums
      * @param string $permName : name of the permission
      *
-     * @return bool : TRUE if the no errors occured
+     * @return bool : TRUE if the no errors occurred
      */
     public function saveItemPermissions($groups, $itemId, $permName)
     {
@@ -160,7 +160,7 @@ class PermissionHandler extends \XoopsObjectHandler
         $moduleId = $this->helper->getModule()
                                  ->getVar('mid');
         /** @var \XoopsGroupPermHandler $grouppermHandler */
-        $grouppermHandler = \xoops_getHandler('groupperm');
+        $grouppermHandler = xoops_getHandler('groupperm');
         // First, if the permissions are already there, delete them
         $grouppermHandler->deleteByModule($moduleId, $permName, $itemId);
         // Save the new permissions
@@ -181,12 +181,12 @@ class PermissionHandler extends \XoopsObjectHandler
      * @param int    $itemId : id of the item for which to delete the permissions
      * @param string $gpermName
      *
-     * @return bool : TRUE if the no errors occured
+     * @return bool : TRUE if the no errors occurred
      */
     public function deletePermissions($itemId, $gpermName)
     {
         $result           = true;
-        $grouppermHandler = \xoops_getHandler('groupperm');
+        $grouppermHandler = xoops_getHandler('groupperm');
         $grouppermHandler->deleteByModule(
             $this->helper->getModule()
                          ->getVar('mid'), $gpermName, $itemId

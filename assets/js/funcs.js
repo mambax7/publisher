@@ -154,10 +154,11 @@ function toggle(id) {
     return false;
 }
 
+
 var iconClose = new Image();
-iconClose.src = './../assets/images/links/close12.gif';
+iconClose.src = '/modules/publisher/assets/images/links/close12.gif';
 var iconOpen = new Image();
-iconOpen.src = './../assets/images/links/open12.gif';
+iconOpen.src = '/modules/publisher/assets/images/links/open12.gif';
 
 function toggleIcon(iconName) {
     if (document.images[iconName].src == window.iconOpen.src) {

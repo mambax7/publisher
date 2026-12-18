@@ -10,8 +10,8 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
@@ -55,19 +55,19 @@ if (!$tpl->isCached('db:publisher_rss.tpl')) {
         $channelCategory                    = $myts->formatForML($channelCategory);
     }
     $tpl->assign('channel_charset', _CHARSET);
-    $tpl->assign('channel_title', htmlspecialchars($GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES | ENT_HTML5));
+    $tpl->assign('channel_title', htmlspecialchars((string) $GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES | ENT_HTML5));
     $tpl->assign('channel_link', htmlspecialchars(PUBLISHER_URL, ENT_QUOTES | ENT_HTML5));
-    $tpl->assign('channel_desc', htmlspecialchars($GLOBALS['xoopsConfig']['slogan'], ENT_QUOTES | ENT_HTML5));
+    $tpl->assign('channel_desc', htmlspecialchars((string) $GLOBALS['xoopsConfig']['slogan'], ENT_QUOTES | ENT_HTML5));
     //mb    $tpl->assign('channel_lastbuild', XoopsLocal::formatTimestamp(time(), 'rss'));
     $tpl->assign('channel_lastbuild', formatTimestamp(time(), 'rss'));
-    $tpl->assign('channel_webmaster', $GLOBALS['xoopsConfig']['adminmail'] . '( ' . htmlspecialchars($GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES | ENT_HTML5) . ' )');
-    $tpl->assign('channel_editor', $GLOBALS['xoopsConfig']['adminmail'] . '( ' . htmlspecialchars($GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES | ENT_HTML5) . ' )');
+    $tpl->assign('channel_webmaster', $GLOBALS['xoopsConfig']['adminmail'] . '( ' . htmlspecialchars((string) $GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES | ENT_HTML5) . ' )');
+    $tpl->assign('channel_editor', $GLOBALS['xoopsConfig']['adminmail'] . '( ' . htmlspecialchars((string) $GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES | ENT_HTML5) . ' )');
 
     if (-1 != $categoryid) {
         $channelCategory .= ' > ' . $categoryObj->name();
     }
 
-    $tpl->assign('channelCategory', htmlspecialchars($channelCategory, ENT_QUOTES | ENT_HTML5));
+    $tpl->assign('channelCategory', htmlspecialchars((string) $channelCategory, ENT_QUOTES | ENT_HTML5));
     $tpl->assign(
         'channel_generator', $helper->getModule()
                                     ->name()
@@ -95,12 +95,12 @@ if (!$tpl->isCached('db:publisher_rss.tpl')) {
             $tpl->append(
                 'items',
                 [
-                    'title'       => htmlspecialchars($item->getTitle(), ENT_QUOTES | ENT_HTML5),
-                    'link'        => htmlspecialchars($item->getItemUrl(), ENT_QUOTES | ENT_HTML5),
+                    'title'       => htmlspecialchars((string) $item->getTitle(), ENT_QUOTES | ENT_HTML5),
+                    'link'        => htmlspecialchars((string) $item->getItemUrl(), ENT_QUOTES | ENT_HTML5),
                     'guid'        => $item->getItemUrl(),
                     //mb            'pubdate'     => XoopsLocal::formatTimestamp($item->getVar('datesub'), 'rss'),
                     'pubdate'     => formatTimestamp($item->getVar('datesub'), 'rss'),
-                    'description' => htmlspecialchars($item->getBlockSummary(300, true), ENT_QUOTES | ENT_HTML5),
+                    'description' => htmlspecialchars((string) $item->getBlockSummary(300, true), ENT_QUOTES | ENT_HTML5),
                 ]
             );
         }

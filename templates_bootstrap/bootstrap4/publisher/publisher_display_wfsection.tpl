@@ -12,7 +12,7 @@
     <!-- End of if !$category || $category.subcats || ($category && $display_category_summary) //-->
 <{/if}>
 <h4 class="pub_last_articles_wf">
-    <span class="fa fa-newspaper-o"></span>&nbsp;<{$lang_items_title}>
+    <span class="fa-solid fa-newspaper"></span>&nbsp;<{$lang_items_title}>
 </h4>
 <div class="publisher_items_list_">
     <{if $items|default:false}>
@@ -51,27 +51,27 @@
                         <small class="text-muted">
                     <{if $display_category|default:0 == 1}>
                         <span>
-                        <span class="fa fa-tag"></span>&nbsp;<{$item.category}>
+                        <span class="fa-solid fa-tag"></span>&nbsp;<{$item.category}>
                         </span>
                      <{/if}>
                      <{if $display_poster|default:0 == 1}>
                          <span>
-                         <span class="fa fa-user"></span>&nbsp;<{$item.who}>
+                         <span class="fa-solid fa-user"></span>&nbsp;<{$item.who}>
                          </span>
                      <{/if}>
                      <{if $display_date_col|default:0 == 1}>
                          <span>
-                         <span class="fa fa-calendar"></span>&nbsp; <{$item.datesub}>
+                         <span class="fa-solid fa-calendar"></span>&nbsp; <{$item.datesub}>
                          </span>
                      <{/if}>
                      <{if $display_hits_col|default:0 == 1}>
                          <span>
-                         <span class="fa fa-check-circle-o"></span>&nbsp; <{$item.counter}>
+                         <span class="fa-solid fa-circle-check"></span>&nbsp; <{$item.counter}>
                          </span>
                      <{/if}>
                      <{if $display_commentlink|default:0 == 1 && $item.cancomment|default:false && $item.comments|default:0 != -1}> 
                          <span>
-                         <span class="fa fa-comment"></span>&nbsp;<{$item.comments}>
+                         <span class="fa-solid fa-comment"></span>&nbsp;<{$item.comments}>
                          </span>
                      <{/if}>
                      </small>

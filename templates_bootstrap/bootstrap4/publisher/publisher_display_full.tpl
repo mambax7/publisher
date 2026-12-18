@@ -18,7 +18,7 @@
 
 <{if $items|default:false}>
 <div class="container">
-    <h4 class="pub_last_articles_full"><span class="fa fa-newspaper-o"></span>&nbsp;<{$lang_items_title}></h4>
+    <h4 class="pub_last_articles_full"><span class="fa-solid fa-newspaper"></span>&nbsp;<{$lang_items_title}></h4>
     <div class="row mb-3">
         <{foreach item=item from=$items|default:null}>
         <div class="card col-12 col-md-6 mt-2">
@@ -59,12 +59,12 @@
 
                 <{if $display_category|default:0 == 1}>
                        <span style="font-size: 11px; padding: 0; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                       &nbsp;&nbsp;<span class="fa fa-tag"></span>&nbsp;<{$item.category}>
+                       &nbsp;&nbsp;<span class="fa-solid fa-tag"></span>&nbsp;<{$item.category}>
                        </span>
                 <{/if}>
                 <{if $display_commentlink|default:0 == 1 && $item.cancomment|default:false && $item.comments|default:0 != -1}>
                        <span style="font-size: 11px; padding: 0 0 0 16px; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                       &nbsp;&nbsp;<span class="fa fa-comment"></span>&nbsp;<{$item.comments}>
+                       &nbsp;&nbsp;<span class="fa-solid fa-comment"></span>&nbsp;<{$item.comments}>
                        </span>
                 <{/if}>
 

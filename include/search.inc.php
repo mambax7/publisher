@@ -10,15 +10,17 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  */
 
-use XoopsModules\Publisher\Helper;
-use XoopsModules\Publisher\Item;
-use XoopsModules\Publisher\ItemHandler;
+use XoopsModules\Publisher\{
+    Helper,
+    Item,
+    ItemHandler
+};
 
 /** @var ItemHandler $itemHandler */
 require_once __DIR__ . '/common.php';
@@ -61,7 +63,7 @@ function publisher_search($queryArray, $andor, $limit, $offset, $userid, $catego
         foreach ($itemsObjs as $obj) {
             $item['image'] = 'assets/images/item_icon.gif';
             $item['link']  = $obj->getItemUrl();
-            $item['link']  .= (!empty($hightlightKey) && (false === mb_strpos($item['link'], '.php?'))) ? '?' . ltrim($hightlightKey, '&amp;') : $hightlightKey;
+            $item['link']  .= (!empty($hightlightKey) && (false === mb_strpos((string) $item['link'], '.php?'))) ? '?' . ltrim($hightlightKey, '&amp;') : $hightlightKey;
             if ($withCategoryPath) {
                 $item['title'] = $obj->getCategoryPath(false) . ' > ' . $obj->getTitle();
             } else {
@@ -72,14 +74,14 @@ function publisher_search($queryArray, $andor, $limit, $offset, $userid, $catego
             //"Fulltext search/highlight
             $text          = $obj->getBody();
             $sanitizedText = '';
-            $textLower     = \mb_strtolower($text);
+            $textLower     = \mb_strtolower((string) $text);
             $queryArray    = is_array($queryArray) ? $queryArray : [$queryArray];
 
             if ('' != $queryArray[0] && count($queryArray) > 0) {
                 foreach ($queryArray as $query) {
-                    $pos           = \mb_stripos($textLower, $query); //xoops_local("strpos", $textLower, \mb_strtolower($query));
+                    $pos           = \mb_stripos($textLower, (string) $query); //xoops_local("strpos", $textLower, \mb_strtolower($query));
                     $start         = max($pos - 100, 0);
-                    $length        = \mb_strlen($query) + 200; //xoops_local("strlen", $query) + 200;
+                    $length        = \mb_strlen((string) $query) + 200; //xoops_local("strlen", $query) + 200;
                     $context       = $obj->highlight(xoops_substr($text, $start, $length, ' [...]'), $query);
                     $sanitizedText .= '<p>[...] ' . $context . '</p>';
                 }

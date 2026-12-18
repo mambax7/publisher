@@ -10,7 +10,7 @@
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
  * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @since
  * @author       XOOPS Development Team
@@ -88,18 +88,12 @@ return (object)[
     'renameColumns' => [//        'extcal_event' => ['from' => 'event_etablissement', 'to' => 'event_location'],
     ],
     'moduleStats'   => [
-        'totalcategories' => $helper->getHandler('Category')
-                                    ->getCategoriesCount(-1),
-        'totalitems'      => $helper->getHandler('Item')
-                                    ->getItemsCount(),
-        'totalsubmitted'  => $helper->getHandler('Item')
-                                    ->getItemsCount(-1, Constants::PUBLISHER_STATUS_SUBMITTED),
-        'totalpublished'  => $helper->getHandler('Item')
-                                    ->getItemsCount(-1, Constants::PUBLISHER_STATUS_PUBLISHED),
-        'totaloffline'    => $helper->getHandler('Item')
-                                    ->getItemsCount(-1, Constants::PUBLISHER_STATUS_OFFLINE),
-        'totalrejected'   => $helper->getHandler('Item')
-                                    ->getItemsCount(-1, Constants::PUBLISHER_STATUS_REJECTED),
+        'totalcategories' => $helper->getHandler('Category')->getCategoriesCount(-1),
+        'totalitems'      => $helper->getHandler('Item')->getItemsCount(),
+        'totalsubmitted'  => $helper->getHandler('Item')->getItemsCount(-1, Constants::PUBLISHER_STATUS_SUBMITTED),
+        'totalpublished'  => $helper->getHandler('Item')->getItemsCount(-1, Constants::PUBLISHER_STATUS_PUBLISHED),
+        'totaloffline'    => $helper->getHandler('Item')->getItemsCount(-1, Constants::PUBLISHER_STATUS_OFFLINE),
+        'totalrejected'   => $helper->getHandler('Item')->getItemsCount(-1, Constants::PUBLISHER_STATUS_REJECTED),
     ],
     'modCopyright'  => "<a href='https://xoops.org' title='XOOPS Project' target='_blank'>
                      <img src='" . Admin::iconUrl('xoopsmicrobutton.gif') . "' alt='XOOPS Project'></a>",

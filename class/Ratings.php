@@ -21,7 +21,9 @@ namespace XoopsModules\Publisher;
  * @min_xoops      2.5.10
  * @author         XOOPS Development Team
  */
-\defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+if (!defined('XOOPS_ROOT_PATH')) {
+    throw new \RuntimeException('Restricted access');
+}
 
 /**
  * Class Object Ratings

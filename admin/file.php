@@ -10,21 +10,27 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
  */
 
 use Xmf\Request;
-use XoopsModules\Publisher\File;
-use XoopsModules\Publisher\Utility;
+use XoopsModules\Publisher\{
+    File,
+    FileHandler,
+    Helper,
+    Utility
+};
 
 require_once __DIR__ . '/admin_header.php';
 
 $op = Request::getString('op');
-
+$helper = Helper::getInstance();
+/** @var FileHandler $fileHandler */
+$fileHandler = $helper->getHandler('File');
 //$itemObj = null;
 /* -- Available operations -- */
 switch ($op) {
@@ -50,49 +56,47 @@ switch ($op) {
         $fileid = Request::getInt('fileid', 0, 'POST');
 
         // Creating the file object
+        /** @var File $fileObj */
         if (0 != $fileid) {
-            $fileObj = $helper->getHandler('File')
-                              ->get($fileid);
+            $fileObj = $fileHandler->get($fileid);
         } else {
-            $fileObj = $helper->getHandler('File')
-                              ->create();
+            $fileObj = $fileHandler->create();
         }
 
         // Putting the values in the file object
+        /** @var File $fileObj */
         $fileObj->setVar('name', Request::getString('name', '', 'POST'));
         $fileObj->setVar('description', Request::getString('description', '', 'POST'));
         $fileObj->setVar('status', Request::getInt('status', 0, 'POST'));
 
         // Storing the file
         if (!$fileObj->store()) {
-            redirect_header('item.php?op=mod&itemid=' . $fileObj->itemid() . '#tab_2', 3, _AM_PUBLISHER_FILE_EDITING_ERROR . Utility::formatErrors($fileObj->getErrors()));
+            redirect_header('item.php?op=mod&itemid=' . $fileObj->itemid . '#tab_2', 3, _AM_PUBLISHER_FILE_EDITING_ERROR . Utility::formatErrors($fileObj->getErrors()));
         }
 
-        redirect_header('item.php?op=mod&itemid=' . $fileObj->itemid() . '#tab_2', 2, _AM_PUBLISHER_FILE_EDITING_SUCCESS);
+        redirect_header('item.php?op=mod&itemid=' . $fileObj->itemid . '#tab_2', 2, _AM_PUBLISHER_FILE_EDITING_SUCCESS);
         break;
     case 'del':
         $fileid = Request::getInt('fileid', 0, 'POST');
         $fileid = Request::getInt('fileid', $fileid, 'GET');
-
-        $fileObj = $helper->getHandler('File')
-                          ->get($fileid);
+        /** @var File $fileObj */
+        $fileObj = $fileHandler->get($fileid);
 
         $confirm = Request::getInt('confirm', 0, 'POST');
         $title   = Request::getString('title', '', 'POST');
 
-        if ($confirm) {
-            if (!$helper->getHandler('File')
-                        ->delete($fileObj)) {
-                redirect_header('item.php?op=mod&itemid=' . $fileObj->itemid() . '#tab_2', 2, _AM_PUBLISHER_FILE_DELETE_ERROR);
+        if ($confirm && $fileObj) {
+            if (!$fileHandler->delete($fileObj)) {
+                redirect_header('item.php?op=mod&itemid=' . $fileObj->itemid . '#tab_2', 2, _AM_PUBLISHER_FILE_DELETE_ERROR);
             }
 
-            redirect_header('item.php?op=mod&itemid=' . $fileObj->itemid() . '#tab_2', 2, sprintf(_AM_PUBLISHER_FILEISDELETED, $fileObj->name()));
+            redirect_header('item.php?op=mod&itemid=' . $fileObj->itemid . '#tab_2', 2, sprintf(_AM_PUBLISHER_FILEISDELETED, $fileObj->name));
         } else {
             // no confirm: show deletion condition
             $fileid = Request::getInt('fileid', 0, 'GET');
 
             Utility::cpHeader();
-            xoops_confirm(['op' => 'del', 'fileid' => $fileObj->fileid(), 'confirm' => 1, 'name' => $fileObj->name()], 'file.php', _AM_PUBLISHER_DELETETHISFILE . ' <br>' . $fileObj->name() . ' <br> <br>', _AM_PUBLISHER_DELETE);
+            xoops_confirm(['op' => 'del', 'fileid' => $fileObj->fileid, 'confirm' => 1, 'name' => $fileObj->name], 'file.php', _AM_PUBLISHER_DELETETHISFILE . ' <br>' . $fileObj->name . ' <br> <br>', _AM_PUBLISHER_DELETE);
             xoops_cp_footer();
         }
 

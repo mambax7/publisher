@@ -38,27 +38,27 @@
                 <div class="pull-left">
                 <{if $showcategory|default:0 == 1}>
                 <span style="font-size: 11px; padding: 0; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                    <span class="fa fa-tag"></span>&nbsp;<{$story.category}>
+                    <span class="fa-solid fa-tag"></span>&nbsp;<{$story.category}>
                 </span>
                  <{/if}>
                  <{if $showposter|default:0 == 1}>
                 <span style="font-size: 11px; padding: 0 0 0 16px; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                    <span class="fa fa-user"></span>&nbsp;<{$story.author}>
+                    <span class="fa-solid fa-user"></span>&nbsp;<{$story.author}>
                 </span>
                  <{/if}>
                 <{if $showdate|default:0 == 1}>
                  <span style="font-size: 11px; padding: 0 0 0 16px; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                    <span class="fa fa-calendar"></span>&nbsp;<{$story.date}>
+                    <span class="fa-solid fa-calendar"></span>&nbsp;<{$story.date}>
                 </span>
                  <{/if}>
                  <{if $showhits|default:0 == 1}>
                  <span style="font-size: 11px; padding: 0 0 0 16px; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                    <span class="fa fa-check-circle-o"></span>&nbsp;<{$story.counter}> <{$smarty.const._MD_PUBLISHER_READS}>
+                    <span class="fa-solid fa-circle-check"></span>&nbsp;<{$story.counter}> <{$smarty.const._MD_PUBLISHER_READS}>
                 </span>
                  <{/if}>
                  <{if $showcomment|default:0 == 1 && $story.cancomment|default:false && $story.comment|default:0 != -1}>
                  <span style="font-size: 11px; padding: 0 0 0 16px; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                    <span class="fa fa-comment"></span>&nbsp;<{$story.comment}> 
+                    <span class="fa-solid fa-comment"></span>&nbsp;<{$story.comment}>
                 </span>
                  <{/if}>
                 </div>

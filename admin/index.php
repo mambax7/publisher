@@ -19,19 +19,29 @@
  */
 
 use Xmf\Module\Admin;
+use Xmf\Yaml;
+use Xoops\ModuleTools\Common\TestdataButtons;
 use Xmf\Request;
-use XoopsModules\Publisher\Common\Configurator;
-use XoopsModules\Publisher\Common\TestdataButtons;
-use XoopsModules\Publisher\Helper;
-use XoopsModules\Publisher\Utility;
+use XoopsModules\Publisher\{
+    Common\Configurator,
+    Helper,
+    Utility
+};
 
 require_once __DIR__ . '/admin_header.php';
 
+$helper = Helper::getInstance();
+$op = Request::getString('op', '0', 'GET');
+if ('hide_buttons' === $op) {
+    TestdataButtons::hideButtons($helper);
+} elseif ('show_buttons' === $op) {
+    TestdataButtons::showButtons($helper);
+}
 xoops_cp_header();
+/** @var Admin $adminObject */
 $adminObject  = Admin::getInstance();
 $utility      = new Utility();
 $configurator = new Configurator();
-$helper       = Helper::getInstance();
 $helper->loadLanguage('main');
 $helper->loadLanguage('admin');
 
@@ -50,7 +60,7 @@ foreach (array_keys($copyFiles) as $i) {
 }
 */
 
-if (\is_file(XOOPS_ROOT_PATH . '/class/libraries/vendor/tecnickcom/tcpdf/tcpdf.php')) {
+if (\is_file(XOOPS_ROOT_PATH . '/class/libraries/vendor/tecnickcom/tcpdf/tcpdf.php') || \is_file(XOOPS_TRUST_PATH . '/vendor/tecnickcom/tcpdf/tcpdf.php')) {
     $adminObject->addConfigBoxLine('<span style="color:green;"><img src="' . $pathIcon16 . '/1.png" alt="!">' . _MD_PUBLISHER_PDF . '</span>', 'default');
 } else {
     $adminObject->addConfigBoxLine('<span style="color:#ff0000;"><img src="' . $pathIcon16 . '/0.png" alt="!">' . _MD_PUBLISHER_ERROR_NO_PDF . '</span>', 'default');
@@ -59,7 +69,7 @@ if (\is_file(XOOPS_ROOT_PATH . '/class/libraries/vendor/tecnickcom/tcpdf/tcpdf.p
 $modStats    = [];
 $moduleStats = $utility::getModuleStats($configurator);
 
-$adminObject->addInfoBox(constant('CO_' . $moduleDirNameUpper . '_' . 'STATS_SUMMARY'));
+$adminObject->addInfoBox(constant('_CO_' . $moduleDirNameUpper . '_' . 'STATS_SUMMARY'));
 if ($moduleStats && \is_array($moduleStats)) {
     foreach ($moduleStats as $key => $value) {
         switch ($key) {
@@ -101,17 +111,15 @@ $adminObject->displayNavigation(basename(__FILE__));
 
 //------------- Test Data Buttons ----------------------------
 if ($helper->getConfig('displaySampleButton')) {
-    TestdataButtons::loadButtonConfig($adminObject);
-    $adminObject->displayButton('left', '');
-}
-$op = Request::getString('op', 0, 'GET');
-switch ($op) {
-    case 'hide_buttons':
-        TestdataButtons::hideButtons();
-        break;
-    case 'show_buttons':
-        TestdataButtons::showButtons();
-        break;
+    $config = Yaml::readWrapped($helper->path('config/admin.yml'));
+    $show = (int) ($config['displaySampleButton'] ?? 0);
+    echo TestdataButtons::renderHtml($helper, $show);
+    if (1 === $show) {
+        // Publisher also supports a separate snapshot with the shared Image Manager records.
+        $adminObject->addItemButton(_AM_PUBLISHER_SAMPLE_IMAGES_LOAD, $helper->url('testdata/index.php?op=load'), 'add');
+        $adminObject->addItemButton(_AM_PUBLISHER_SAMPLE_IMAGES_SAVE, $helper->url('testdata/index.php?op=save'), 'add');
+        $adminObject->displayButton('left', '');
+    }
 }
 //------------- End Test Data Buttons ----------------------------
 

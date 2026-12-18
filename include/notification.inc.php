@@ -10,15 +10,17 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
  */
 
-use XoopsModules\Publisher\Helper;
-use XoopsModules\Publisher\Seo;
+use XoopsModules\Publisher\{
+    Helper,
+    Seo
+};
 
 //require_once __DIR__ . '/seo_functions.php';
 
@@ -44,7 +46,7 @@ function publisher_notify_iteminfo($category, $itemId)
         // Assume we have a valid category id
         $sql          = 'SELECT name, short_url FROM ' . $GLOBALS['xoopsDB']->prefix($helper->getDirname() . '_categories') . ' WHERE categoryid  = ' . $itemId;
         $result       = $GLOBALS['xoopsDB']->query($sql); // TODO: error check
-        $resultArray  = $GLOBALS['xoopsDB']->fetchArray($result);
+        $resultArray  = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false);
         $item['name'] = $resultArray['name'];
         $item['url']  = Seo::generateUrl('category', $itemId, $resultArray['short_url']);
 
@@ -55,7 +57,7 @@ function publisher_notify_iteminfo($category, $itemId)
         // Assume we have a valid story id
         $sql          = 'SELECT title, short_url FROM ' . $GLOBALS['xoopsDB']->prefix($helper->getDirname() . '_items') . ' WHERE itemid = ' . $itemId;
         $result       = $GLOBALS['xoopsDB']->query($sql); // TODO: error check
-        $resultArray  = $GLOBALS['xoopsDB']->fetchArray($result);
+        $resultArray  = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false);
         $item['name'] = $resultArray['title'];
         $item['url']  = Seo::generateUrl('item', $itemId, $resultArray['short_url']);
 

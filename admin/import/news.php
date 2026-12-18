@@ -10,8 +10,8 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
@@ -19,11 +19,13 @@
  */
 
 use Xmf\Request;
-use XoopsModules\Publisher\Category;
-use XoopsModules\Publisher\Constants;
-use XoopsModules\Publisher\Helper;
-use XoopsModules\Publisher\Item;
-use XoopsModules\Publisher\Utility;
+use XoopsModules\Publisher\{
+    Category,
+    Constants,
+    Helper,
+    Item,
+    Utility
+};
 
 /** @var Helper $helper */
 const DIRNAME = 'news';
@@ -45,16 +47,14 @@ if ('start' === $op) {
     Utility::openCollapsableBar('newsimport', 'newsimporticon', sprintf(_AM_PUBLISHER_IMPORT_FROM, $importFromModuleName), _AM_PUBLISHER_IMPORT_INFO);
 
     $result = $GLOBALS['xoopsDB']->query('SELECT COUNT(*) FROM ' . $GLOBALS['xoopsDB']->prefix('news_topics'));
-    [$totalCat] = $GLOBALS['xoopsDB']->fetchRow($result);
-
+    [$totalCat] = \is_array($_xfRow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchRow($result) : false)) ? $_xfRow : [null];
     if (0 == $totalCat) {
         echo '<span style="color: #567; margin: 3px 0 12px 0; font-size: small; display: block; ">' . _AM_PUBLISHER_IMPORT_NO_CATEGORY . '</span>';
     } else {
         require_once $GLOBALS['xoops']->path('class/xoopstree.php');
 
         $result = $GLOBALS['xoopsDB']->query('SELECT COUNT(*) FROM ' . $GLOBALS['xoopsDB']->prefix('news_stories'));
-        [$totalArticles] = $GLOBALS['xoopsDB']->fetchRow($result);
-
+        [$totalArticles] = \is_array($_xfRow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchRow($result) : false)) ? $_xfRow : [null];
         if (0 == $totalArticles) {
             echo '<span style="color: #567; margin: 3px 0 12px 0; font-size: small; display: block; ">' . sprintf(_AM_PUBLISHER_IMPORT_MODULE_FOUND_NO_ITEMS, $importFromModuleName, $totalArticles) . '</span>';
         } else {
@@ -68,7 +68,7 @@ if ('start' === $op) {
             $result         = $GLOBALS['xoopsDB']->query($sql);
             $catCboxOptions = [];
 
-            while ([$cid, $pid, $catTitle, $articleCount] = $GLOBALS['xoopsDB']->fetchRow($result)) {
+            while (\is_array($_xfRow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchRow($result) : false)) && ([$cid, $pid, $catTitle, $articleCount] = $_xfRow)) {
                 $catTitle             = $myts->displayTarea($catTitle);
                 $catCboxOptions[$cid] = "$catTitle ($articleCount)";
             }
@@ -87,7 +87,7 @@ if ('start' === $op) {
             ob_start();
             $mytree->makeMySelBox('name', 'weight', $preset_id = 0, $none = 1, $sel_name = 'parent_category');
 
-            $parent_cat_sel = new \XoopsFormLabel(_AM_PUBLISHER_IMPORT_PARENT_CATEGORY, ob_get_contents());
+            $parent_cat_sel = new \XoopsFormLabel(_AM_PUBLISHER_IMPORT_PARENT_CATEGORY, (string) ob_get_contents());
             $parent_cat_sel->setDescription(_AM_PUBLISHER_IMPORT_PARENT_CATEGORY_DSC);
             $form->addElement($parent_cat_sel);
             ob_end_clean();
@@ -127,7 +127,7 @@ if ('go' === $op) {
     $newArticleArray = [];
 
     $oldToNew = [];
-    while (false !== ($arrCat = $GLOBALS['xoopsDB']->fetchArray($resultCat))) {
+    while (false !== ($arrCat = (($GLOBALS['xoopsDB']->isResultSet($resultCat) && ($resultCat instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($resultCat) : false))) {
         $newCat           = [];
         $newCat['oldid']  = $arrCat['topic_id'];
         $newCat['oldpid'] = $arrCat['topic_pid'];
@@ -160,7 +160,7 @@ if ('go' === $op) {
 
         $sql            = 'SELECT * FROM ' . $GLOBALS['xoopsDB']->prefix('news_stories') . ' WHERE topicid=' . $arrCat['topic_id'];
         $resultArticles = $GLOBALS['xoopsDB']->query($sql);
-        while (false !== ($arrArticle = $GLOBALS['xoopsDB']->fetchArray($resultArticles))) {
+        while (false !== ($arrArticle = (($GLOBALS['xoopsDB']->isResultSet($resultArticles) && ($resultArticles instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($resultArticles) : false))) {
             // insert article
             /** @var Item $itemObj */
             $itemObj = $helper->getHandler('Item')
@@ -209,7 +209,7 @@ if ('go' === $op) {
              $sql = 'SELECT * FROM '.$GLOBALS['xoopsDB']->prefix('wfs_files').' WHERE articleid=' . $arrArticle['articleid'];
              $resultFiles = $GLOBALS['xoopsDB']->query ($sql);
              $allowedMimetypes = '';
-             while (false !== ($arrFile = $GLOBALS['xoopsDB']->fetchArray ($resultFiles))) {
+             while (false !== ($arrFile = (($GLOBALS['xoopsDB']->isResultSet($resultFiles) && ($resultFiles instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($resultFiles) : false))) {
 
              $filename = $GLOBALS['xoops']->path('modules/wfsection/cache/uploaded/' . $arrFile['filerealname']);
              if (file_exists($filename)) {

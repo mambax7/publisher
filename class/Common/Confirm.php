@@ -17,7 +17,7 @@ namespace XoopsModules\Publisher\Common;
 /**
  * Custom form confirm for XOOPS modules
  *
- * @copyright       2020 XOOPS Project (https://xoops.org)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
  * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @package         general
  * @since           1.0
@@ -35,19 +35,15 @@ namespace XoopsModules\Publisher\Common;
  * $GLOBALS['xoopsTpl']->assign('form', $form->render());
  */
 
-\defined('XOOPS_ROOT_PATH') || die('Restricted access');
+if (!defined('XOOPS_ROOT_PATH')) {
+    throw new \RuntimeException('Restricted access');
+}
 
 /**
  * Class Object Confirm
  */
 class Confirm
 {
-    private $hiddens = [];
-    private $action  = '';
-    private $title   = '';
-    private $label   = '';
-    private $object  = '';
-
     /**
      * @public function constructor class
      * @param array  $hiddens
@@ -56,13 +52,8 @@ class Confirm
      * @param string $title
      * @param string $label
      */
-    public function __construct(array $hiddens, string $action, string $object, string $title = '', string $label = '')
+    public function __construct(private readonly array $hiddens, private string $action, private readonly string $object, private string $title = '', private string $label = '')
     {
-        $this->hiddens = $hiddens;
-        $this->action  = $action;
-        $this->object  = $object;
-        $this->title   = $title;
-        $this->label   = $label;
     }
 
     /**
@@ -74,9 +65,9 @@ class Confirm
         $moduleDirName      = \basename(__DIR__);
         $moduleDirNameUpper = \mb_strtoupper($moduleDirName);
         //in order to be accessable from user and admin area this should be place in language common.php
-        if (!\defined('CO_' . $moduleDirNameUpper . '_DELETE_CONFIRM')) {
-            \define('CO_' . $moduleDirNameUpper . '_DELETE_CONFIRM', 'Confirm delete');
-            \define('CO_' . $moduleDirNameUpper . '_DELETE_LABEL', 'Do you really want to delete:');
+        if (!\defined('_CO_' . $moduleDirNameUpper . '_DELETE_CONFIRM')) {
+            \define('_CO_' . $moduleDirNameUpper . '_DELETE_CONFIRM', 'Confirm delete');
+            \define('_CO_' . $moduleDirNameUpper . '_DELETE_LABEL', 'Do you really want to delete:');
         }
 
         // Get Theme Form
@@ -84,10 +75,10 @@ class Confirm
             $this->action = \Xmf\Request::getString('REQUEST_URI', '', 'SERVER');
         }
         if ('' === $this->title) {
-            $this->title = \constant('CO_' . $moduleDirNameUpper . '_DELETE_CONFIRM');
+            $this->title = \constant('_CO_' . $moduleDirNameUpper . '_DELETE_CONFIRM');
         }
         if ('' === $this->label) {
-            $this->label = \constant('CO_' . $moduleDirNameUpper . '_DELETE_LABEL');
+            $this->label = \constant('_CO_' . $moduleDirNameUpper . '_DELETE_LABEL');
         }
 
         \xoops_load('XoopsFormLoader');

@@ -10,8 +10,8 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
@@ -19,11 +19,12 @@
 
 use Xmf\Request;
 use XoopsModules\Publisher\{
+    Common,
     Helper,
     Item,
-    ItemHandler
+    ItemHandler,
+    Utility
 };
-
 /** @var Helper $helper */
 
 require \dirname(__DIR__) . '/preloads/autoloader.php';
@@ -94,12 +95,10 @@ function publisher_tag_synchronization($mid)
 {
     // Optional
     /** @var ItemHandler $itemHandler */
-    $itemHandler = Helper::getInstance()
-                         ->getHandler('Item');
+    $itemHandler = Helper::getInstance()->getHandler('Item');
 
     /** @var \XoopsModules\Tag\LinkHandler $linkHandler */
-    $linkHandler = \XoopsModules\Tag\Helper::getInstance()
-                                           ->getHandler('Link');
+    $linkHandler = \XoopsModules\Tag\Helper::getInstance()->getHandler('Link');
 
     //$mid = XoopsFilterInput::clean($mid, 'INT');
     $mid = Request::getInt('mid');
@@ -116,7 +115,7 @@ function publisher_tag_synchronization($mid)
               . _CO_PUBLISHER_PUBLISHED
               . '            ) '
               . '        )';
-    $result = $linkHandler->db->queryF($sql);
+    $result = $linkHandler->db->exec($sql);
 
     return (bool)$result;
 }

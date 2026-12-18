@@ -27,22 +27,22 @@
         <h4><{$item.title}></h4>
                                <{if $item.poster|default:false}>
                                 <span style="font-size: 11px; padding: 0 0 0 16px; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                                <span class="fa fa-user"></span>&nbsp; <{$item.poster}></span>
+                                <span class="fa-solid fa-user"></span>&nbsp; <{$item.poster}></span>
                                 </span>
                                 <{/if}>
                                <{if $item.posttime|default:false}>
                                 <span style="font-size: 11px; padding: 0 0 0 16px; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                                <span class="fa fa-calendar"></span>&nbsp;<{$item.posttime}>  
+                                <span class="fa-solid fa-calendar"></span>&nbsp;<{$item.posttime}>
                                 </span>
                                 <{/if}>
                                <{if $item.read}>
                                 <span style="font-size: 11px; padding: 0 0 0 16px; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                                <span class="fa fa-check-circle-o"></span>&nbsp;<{$item.read}> <{$block.lang_reads}>
+                                <span class="fa-solid fa-circle-check"></span>&nbsp;<{$item.read}> <{$block.lang_reads}>
                                 </span>
                                 <{/if}>
                                  <{if $item.comment|default:false && $item.cancomment|default:false && $item.comment|default:0 != -1}>
                                 <span style="font-size: 11px; padding: 0 0 0 16px; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                                <span class="fa fa-comment"></span>&nbsp;<{$item.comment}>
+                                <span class="fa-solid fa-comment"></span>&nbsp;<{$item.comment}>
                                 </span>
                                 <{/if}>
                                 
@@ -124,27 +124,27 @@
                                 <{$item.more}><br>
                                 <{if $item.topic_title|default:false}>
                                 <span style="font-size: 11px; padding: 0 0 0 16px; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                                <span class="fa fa-tag"></span>&nbsp;<{$item.topic_title}>
+                                <span class="fa-solid fa-tag"></span>&nbsp;<{$item.topic_title}>
                                 </span>
                                 <{/if}>
                                 <{if $item.poster|default:false}>
                                 <span style="font-size: 11px; padding: 0 0 0 16px; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                                <span class="fa fa-user"></span>&nbsp; <{$item.poster}></span>
+                                <span class="fa-solid fa-user"></span>&nbsp; <{$item.poster}></span>
                                 </span>
                                 <{/if}>
                                <{if $item.posttime|default:false}>
                                 <span style="font-size: 11px; padding: 0 0 0 16px; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                                <span class="fa fa-calendar"></span>&nbsp;<{$item.posttime}>  
+                                <span class="fa-solid fa-calendar"></span>&nbsp;<{$item.posttime}>
                                 </span>
                                 <{/if}>
                                <{if $item.read|default:false}>
                                 <span style="font-size: 11px; padding: 0 0 0 16px; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                                <span class="fa fa-check-circle-o"></span>&nbsp;<{$item.read}> <{$block.lang_reads}>
+                                <span class="fa-solid fa-circle-check"></span>&nbsp;<{$item.read}> <{$block.lang_reads}>
                                 </span>
                                 <{/if}>
                                 <{if $item.comment|default:false && $item.cancomment|default:false && $item.comment|default:0 != -1}>
                                 <span style="font-size: 11px; padding: 0 0 0 16px; margin: 0; line-height: 12px; opacity:0.8;-moz-opacity:0.8;">
-                                <span class="fa fa-comment"></span>&nbsp;<{$item.comment}>
+                                <span class="fa-solid fa-comment"></span>&nbsp;<{$item.comment}>
                                 </span>
                                 <{/if}>
                                 <{if $item.print }>

@@ -13,8 +13,8 @@ namespace XoopsModules\Publisher\Common;
  */
 
 /**
- * @copyright   XOOPS Project (https://xoops.org)
- * @license     GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright   2000-2026 XOOPS Project (https://xoops.org)
+ * @license     https://www.fsf.org/copyleft/gpl.html GNU public license
  * @author      mamba <mambax7@gmail.com>
  */
 trait FilesManagement
@@ -49,7 +49,7 @@ trait FilesManagement
     public static function recurseCopy(string $src, string $dst): void
     {
         $dir = \opendir($src);
-        if (!\mkdir($dst) && !\is_dir($dst)) {
+        if (!\is_dir($dst) && !\mkdir($dst) && !\is_dir($dst)) {
             throw new \RuntimeException(\sprintf('Directory "%s" was not created', $dst));
         }
         while (false !== ($file = \readdir($dir))) {

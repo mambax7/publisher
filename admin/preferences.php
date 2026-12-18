@@ -10,16 +10,18 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          Kazumi Ono (AKA onokazu)
  */
 
 use Xmf\Request;
-use XoopsModules\Publisher\Helper;
-use XoopsModules\Publisher\Utility;
+use XoopsModules\Publisher\{
+    Helper,
+    Utility
+};
 
 require_once __DIR__ . '/admin_header.php';
 
@@ -85,7 +87,7 @@ if ('showmod' === $op) {
 
     if (is_array($config_cats)) {
         foreach ($config_cats as $formCat => $info) {
-            $$formCat = new \XoopsThemeForm($info['name'], 'pref_form_' . $formCat, 'preferences.php', 'post', true);
+            ${$formCat} = new \XoopsThemeForm($info['name'], 'pref_form_' . $formCat, 'preferences.php', 'post', true);
         }
         unset($formCat);
     }
@@ -115,7 +117,7 @@ if ('showmod' === $op) {
                     // this is exceptional.. only when value type is arrayneed a smarter way for this
                     $ele = ('' != $config[$i]->getVar('conf_value')) ? new \XoopsFormTextArea($title, $config[$i]->getVar('conf_name'), htmlspecialchars(implode('|', $config[$i]->getConfValueForOutput()), ENT_QUOTES | ENT_HTML5), 5, 50) : new \XoopsFormTextArea($title, $config[$i]->getVar('conf_name'), '', 5, 50);
                 } else {
-                    $ele = new \XoopsFormTextArea($title, $config[$i]->getVar('conf_name'), htmlspecialchars($config[$i]->getConfValueForOutput(), ENT_QUOTES | ENT_HTML5), 5, 50);
+                    $ele = new \XoopsFormTextArea($title, $config[$i]->getVar('conf_name'), htmlspecialchars((string) $config[$i]->getConfValueForOutput(), ENT_QUOTES | ENT_HTML5), 5, 50);
                 }
                 break;
             case 'select':
@@ -159,26 +161,26 @@ if ('showmod' === $op) {
                 break;
             case 'password':
                 $myts = \MyTextSanitizer::getInstance();
-                $ele  = new \XoopsFormPassword($title, $config[$i]->getVar('conf_name'), 50, 255, htmlspecialchars($config[$i]->getConfValueForOutput(), ENT_QUOTES | ENT_HTML5));
+                $ele  = new \XoopsFormPassword($title, $config[$i]->getVar('conf_name'), 50, 255, htmlspecialchars((string) $config[$i]->getConfValueForOutput(), ENT_QUOTES | ENT_HTML5));
                 break;
             case 'color':
                 $myts = \MyTextSanitizer::getInstance();
-                $ele  = new \XoopsFormColorPicker($title, $config[$i]->getVar('conf_name'), htmlspecialchars($config[$i]->getConfValueForOutput(), ENT_QUOTES | ENT_HTML5));
+                $ele  = new \XoopsFormColorPicker($title, $config[$i]->getVar('conf_name'), htmlspecialchars((string) $config[$i]->getConfValueForOutput(), ENT_QUOTES | ENT_HTML5));
                 break;
             case 'hidden':
                 $myts = \MyTextSanitizer::getInstance();
-                $ele  = new \XoopsFormHidden($config[$i]->getVar('conf_name'), htmlspecialchars($config[$i]->getConfValueForOutput(), ENT_QUOTES | ENT_HTML5));
+                $ele  = new \XoopsFormHidden($config[$i]->getVar('conf_name'), htmlspecialchars((string) $config[$i]->getConfValueForOutput(), ENT_QUOTES | ENT_HTML5));
                 break;
             case 'textbox':
             default:
                 $myts = \MyTextSanitizer::getInstance();
-                $ele  = new \XoopsFormText($title, $config[$i]->getVar('conf_name'), 50, 255, htmlspecialchars($config[$i]->getConfValueForOutput(), ENT_QUOTES | ENT_HTML5));
+                $ele  = new \XoopsFormText($title, $config[$i]->getVar('conf_name'), 50, 255, htmlspecialchars((string) $config[$i]->getConfValueForOutput(), ENT_QUOTES | ENT_HTML5));
                 break;
         }
         $hidden = new \XoopsFormHidden('conf_ids[]', $config[$i]->getVar('conf_id'));
-        if (isset($$formCat) && null !== $$formCat) {
-            $$formCat->addElement($ele);
-            $$formCat->addElement($hidden);
+        if (isset(${$formCat}) && null !== ${$formCat}) {
+            ${$formCat}->addElement($ele);
+            ${$formCat}->addElement($hidden);
             unset($ele, $hidden);
         }
     }
@@ -189,10 +191,10 @@ if ('showmod' === $op) {
         if ('others' === $formCat && !$cat_others_used) {
             continue;
         }
-        $$formCat->addElement(new \XoopsFormHidden('op', 'save'));
-        $$formCat->addElement(new \XoopsFormButton('', 'button', _GO, 'submit'));
+        ${$formCat}->addElement(new \XoopsFormHidden('op', 'save'));
+        ${$formCat}->addElement(new \XoopsFormButton('', 'button', _GO, 'submit'));
         Utility::openCollapsableBar($formCat . '_table', $formCat . '_icon', $info['name'], $info['description']);
-        $$formCat->display();
+        ${$formCat}->display();
         Utility::closeCollapsableBar($formCat . '_table', $formCat . '_icon');
     }
     unset($formCat);

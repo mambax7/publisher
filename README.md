@@ -1,21 +1,30 @@
-![alt XOOPS CMS](https://xoops.org/images/logoXoopsPhp81.png)
-## Publisher module for [XOOPS CMS 2.5.10+](https://xoops.org)
-[![XOOPS CMS Module](https://img.shields.io/badge/XOOPS%20CMS-Module-blue.svg)](https://xoops.org)
-[![Software License](https://img.shields.io/badge/license-GPL-brightgreen.svg?style=flat)](https://www.gnu.org/licenses/gpl-2.0.html)
+# Publisher 2.0.0 RC2
 
-[![Scrutinizer Code Quality](https://img.shields.io/scrutinizer/g/mambax7/publisher.svg?style=flat)](https://scrutinizer-ci.com/g/mambax7/publisher/?branch=master)
-[![Codacy Badge](https://api.codacy.com/project/badge/grade/2d27c0023ee54f0b9ba2b5d17a68b2a5)](https://www.codacy.com/app/mambax7/publisher)
-[![Code Climate](https://img.shields.io/codeclimate/github/mambax7/publisher.svg?style=flat)](https://codeclimate.com/github/mambax7/publisher)
-[![Latest Pre-Release](https://img.shields.io/github/tag/XoopsModules25x/publisher.svg?style=flat)](https://github.com/XoopsModules25x/publisher/tags/)
-[![Latest Version](https://img.shields.io/github/release/XoopsModules25x/publisher.svg?style=flat)](https://github.com/XoopsModules25x/publisher/releases/)
+Organize articles in categories, schedule publication and expiry, and manage submissions, images and attachments.
 
-**Content Publishing module** for [XOOPS CMS](https://xoops.org) for static/HTML content and dynamic articles stored and presented in a hierarchical manner
+**Requires PHP 8.2 or later and XOOPS 2.7.5 or later with ModuleTools 1.9.** This release candidate is intended for testing.
 
-[![Tutorial Available](https://xoops.org/images/tutorial-available-blue.svg)](https://xoops.gitbook.io/publisher-tutorial/) Tutorial: see [GitBook](https://xoops.gitbook.io/publisher-tutorial/).
-To contribute to the Tutorial, [fork it on GitHub](https://github.com/XoopsDocs/publisher-tutorial)
+## Installation
 
-[![Translations on Transifex](https://xoops.org/images/translations-transifex-blue.svg)](https://www.transifex.com/xoops)
+Extract the source ZIP and rename the directory containing `xoops_version.php` to `publisher`. Place it in `htdocs/modules/` and install or update **Publisher** in System → Modules. Back up your database and uploads before updating. Import sample data only on a disposable site because it can replace existing data.
 
-Please visit us on https://xoops.org
+[Installation and configuration](docs/readme.txt) · [Release history](CHANGELOG.md) · [License](LICENSE)
 
-Current and upcoming "next generation" versions of XOOPS CMS are crafted on GitHub at: https://github.com/XOOPS
+## Changes in RC2
+
+- Restore category access for members and the original combinations of search and status filters. Handle missing search result fields.
+- Select and export named samples. The second sample is a machine translation of the default articles into Arabic for right-to-left testing.
+- Generate English or Arabic articles with the supplied field map and Faker. Replace on MyISAM cannot roll back.
+- Refuse installation on XOOPS versions older than 2.7.5 before changing any tables.
+
+## Testing
+
+Use the XOOPS 2.7.5 RC2 test build with the XMF wrapped YAML fix. In Publisher administration, enable sample data buttons, choose English or Arabic and check the named confirmation. Test generation with Faker installed. Export a named set, import it again and delete only that local export.
+
+The selector manages module rows, grants and configured attachments. Use the separate Image Manager controls for the site-language sample and its shared image records. Back up the database and uploads first.
+
+[Report a security concern privately](https://github.com/mambax7/publisher/security/advisories/new). Keep sensitive details out of public issues.
+
+[Report a bug](https://github.com/mambax7/publisher/issues) with your module, XOOPS, PHP and database versions, the affected user group, and steps to reproduce it.
+
+[Module tutorial](https://xoops.gitbook.io/publisher-tutorial/) · [Translations](https://github.com/XoopsLanguages) · [XOOPS](https://xoops.org/)

@@ -1,6 +1,20 @@
-INSTALL/UNISTALL
-=================
+Publisher 2.0.0 RC1
+Requires PHP 8.2 or later and XOOPS 2.7.0 or later.
 
-No special measures necessary, follow the standard installation process – extract the /tag folder into the ../modules directory. Install the module through Admin -> System Module -> Modules.
+Installation and updates
+------------------------
+1. Use a test site for this release candidate. Before an update, back up
+   the database, module directory and uploads. Test restoring them together.
+2. Extract the ZIP. Rename the folder containing xoops_version.php to
+   publisher and place it under the site's modules directory. Check that
+   modules/publisher/xoops_version.php exists without an extra directory.
+3. In Administration, open System > Modules. Install Publisher on a new site
+   or update the existing module. Do not uninstall it to perform an update.
+4. Review preferences and group permissions. Clear the caches through
+   System > Maintenance and test with a non-administrator account.
 
-Detailed instructions on installing modules are available in the XOOPS Operations Manual: https://goo.gl/adT2i
+Import sample data only on a disposable site. The import can replace
+existing content and permissions. Skip it when testing an upgrade with
+a populated database.
+
+See docs/readme.txt for configuration and verification.

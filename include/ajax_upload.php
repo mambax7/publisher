@@ -17,9 +17,11 @@
  */
 
 use Xmf\Request;
-use XoopsModules\Publisher\Helper;
-use XoopsModules\Publisher\Resizer;
-use XoopsModules\Publisher\Utility;
+use XoopsModules\Publisher\{
+    Helper,
+    Resizer,
+    Utility
+};
 
 error_reporting(0);
 require \dirname(__DIR__, 3) . '/mainfile.php';
@@ -35,7 +37,7 @@ if (is_object($GLOBALS['xoopsUser'])) {
     $group = [XOOPS_GROUP_ANONYMOUS];
 }
 
-$filename      = basename($_FILES['publisher_upload_file']['name']);
+$filename      = basename((string) $_FILES['publisher_upload_file']['name']);
 $imageNiceName = Request::getString('image_nicename', '', 'POST');
 if ('' === $imageNiceName || _CO_PUBLISHER_IMAGE_NICENAME == $imageNiceName) {
     $imageNiceName = $filename;

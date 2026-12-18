@@ -23,8 +23,13 @@ if (0 == $itemId) {
     redirect_header('<script>javascript:history.go(-1)</script>', 1, _MD_PUBLISHER_NOITEMSELECTED);
 }
 
-//2.5.8
-require_once XOOPS_ROOT_PATH . '/class/libraries/vendor/tecnickcom/tcpdf/tcpdf.php';
+if (\is_file(XOOPS_ROOT_PATH . '/class/libraries/vendor/tecnickcom/tcpdf/tcpdf.php')) {
+    //2.5.8
+    require_once XOOPS_ROOT_PATH . '/class/libraries/vendor/tecnickcom/tcpdf/tcpdf.php';
+} elseif (\is_file(XOOPS_TRUST_PATH . '/vendor/tecnickcom/tcpdf/tcpdf.php')) {
+    //2.7.0
+    require_once XOOPS_TRUST_PATH . '/vendor/tecnickcom/tcpdf/tcpdf.php';
+}
 
 // Creating the item object for the selected item
 $itemObj = $helper->getHandler('Item')
@@ -104,7 +109,7 @@ $firstLine  = Utility::convertCharset($GLOBALS['xoopsConfig']['sitename']) . ' (
 $secondLine = Utility::convertCharset($GLOBALS['xoopsConfig']['slogan']);
 
 $PDF_HEADER_LOGO       = '_blank.png';
-$PDF_HEADER_LOGO_WIDTH = '';
+$PDF_HEADER_LOGO_WIDTH = 0;
 
 //$pdf->SetHeaderData(PDF_HEADER_LOGO, PDF_HEADER_LOGO_WIDTH, $firstLine, $secondLine);
 $pdf->setHeaderData($PDF_HEADER_LOGO, $PDF_HEADER_LOGO_WIDTH, $firstLine, $secondLine);

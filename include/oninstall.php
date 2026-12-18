@@ -10,14 +10,16 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @author          luciorota <lucio.rota@gmail.com>
  */
 
-use XoopsModules\Publisher\Common\Configurator;
-use XoopsModules\Publisher\Helper;
-use XoopsModules\Publisher\Utility;
+use XoopsModules\Publisher\{
+    Common\Configurator,
+    Helper,
+    Utility
+};
 
 /** @var Helper $helper */
 /** @var Utility $utility */
@@ -28,6 +30,13 @@ use XoopsModules\Publisher\Utility;
  */
 function xoops_module_pre_install_publisher(\XoopsModule $module)
 {
+    // Older cores may lack the version helper. Refuse before loading module code or touching tables.
+    $minimum = (string) $module->getInfo('min_xoops');
+    if (!preg_match('/\b\d+\.\d+\.\d+/', XOOPS_VERSION, $version) || version_compare($version[0], $minimum, '<')) {
+        $module->setErrors(sprintf('Publisher requires XOOPS %s or later (%s installed).', $minimum, XOOPS_VERSION));
+        return false;
+    }
+
     require \dirname(__DIR__) . '/preloads/autoloader.php';
     $utility = new Utility();
 
@@ -38,9 +47,9 @@ function xoops_module_pre_install_publisher(\XoopsModule $module)
     $phpSuccess = $utility::checkVerPhp($module);
 
     if ($xoopsSuccess && $phpSuccess) {
-        $moduleTables = &$module->getInfo('tables');
+        $moduleTables = $module->getInfo('tables');
         foreach ($moduleTables as $table) {
-            $GLOBALS['xoopsDB']->queryF('DROP TABLE IF EXISTS ' . $GLOBALS['xoopsDB']->prefix($table) . ';');
+            $GLOBALS['xoopsDB']->exec('DROP TABLE IF EXISTS ' . $GLOBALS['xoopsDB']->prefix($table) . ';');
         }
     }
 
@@ -53,6 +62,46 @@ function xoops_module_pre_install_publisher(\XoopsModule $module)
 function xoops_module_install_publisher(\XoopsModule $module)
 {
     require \dirname(__DIR__) . '/preloads/autoloader.php';
+
+//=====================================================
+
+//    $blockHandler = xoops_getHandler('block');
+//    $mid = $module->getVar('mid');
+//
+//    // Get all blocks for this module
+//    $blocks = $blockHandler->getByModule($mid);
+//
+//    if (false !== $blocks) {
+//        foreach ($blocks as $block) {
+//            // Activate the block
+//            $block->setVar('visible', 1);
+//
+//            // Optionally, set the block position (e.g., left side)
+//            $block->setVar('side', XOOPS_SIDEBLOCK_LEFT);
+//
+//            // Save the changes
+//            if (!$blockHandler->insert($block)) {
+//                return false;
+//            }
+//        }
+//    }
+
+    //=====================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     $helper       = Helper::getInstance();
     $utility      = new Utility();
@@ -91,7 +140,7 @@ function xoops_module_install_publisher(\XoopsModule $module)
 
     //delete .html entries from the tpl table
     $sql = 'DELETE FROM ' . $GLOBALS['xoopsDB']->prefix('tplfile') . " WHERE `tpl_module` = '" . $module->getVar('dirname', 'n') . "' AND `tpl_file` LIKE '%.html%'";
-    $GLOBALS['xoopsDB']->queryF($sql);
+    $GLOBALS['xoopsDB']->exec($sql);
 
     return true;
 }

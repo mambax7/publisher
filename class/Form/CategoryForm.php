@@ -15,16 +15,18 @@ namespace XoopsModules\Publisher\Form;
 /**
  *  Publisher form class
  *
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  */
 
 use Xmf\Request;
-use XoopsModules\Publisher\Category;
-use XoopsModules\Publisher\Helper;
-use XoopsModules\Publisher\Utility;
+use XoopsModules\Publisher\{
+    Category,
+    Helper,
+    Utility
+};
 
 // require_once  \dirname(__DIR__, 2) . '/include/common.php';
 
@@ -57,7 +59,7 @@ class CategoryForm extends \XoopsThemeForm
         $this->subCatsCount = $subCatsCount;
 
         /** @var \XoopsMemberHandler $memberHandler */
-        $memberHandler    = \xoops_getHandler('member');
+        $memberHandler    = xoops_getHandler('member');
         $this->userGroups = $memberHandler->getGroupList();
 
         parent::__construct(\_AM_PUBLISHER_CATEGORY, 'form', \xoops_getenv('SCRIPT_NAME'), 'post', true);

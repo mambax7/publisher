@@ -16,7 +16,7 @@ namespace XoopsModules\Publisher\Common;
  */
 
 /**
- * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @license      https://www.fsf.org/copyleft/gpl.html GNU public license
  * @copyright    https://xoops.org 2000-2022 &copy; XOOPS Project
  * @author       ZySpec <zyspec@yahoo.com>
  * @author       Mamba <mambax7@gmail.com>
@@ -118,9 +118,9 @@ class SysUtility
         $myts    = \MyTextSanitizer::getInstance();
         $content = $myts->undoHtmlSpecialChars($myts->displayTarea($content));
         if (\is_object($xoTheme)) {
-            $xoTheme->addMeta('meta', 'keywords', \strip_tags($content));
+            $xoTheme->addMeta('meta', 'keywords', \strip_tags((string) $content));
         } else {    // Compatibility for old Xoops versions
-            $xoopsTpl->assign('xoops_metaKeywords', \strip_tags($content));
+            $xoopsTpl->assign('xoops_metaKeywords', \strip_tags((string) $content));
         }
     }
 
@@ -134,9 +134,9 @@ class SysUtility
         $myts    = \MyTextSanitizer::getInstance();
         $content = $myts->undoHtmlSpecialChars($myts->displayTarea($content));
         if (\is_object($xoTheme)) {
-            $xoTheme->addMeta('meta', 'description', \strip_tags($content));
+            $xoTheme->addMeta('meta', 'description', \strip_tags((string) $content));
         } else {    // Compatibility for old Xoops versions
-            $xoopsTpl->assign('xoops_metaDescription', \strip_tags($content));
+            $xoopsTpl->assign('xoops_metaDescription', \strip_tags((string) $content));
         }
     }
 
@@ -156,15 +156,15 @@ class SysUtility
 
         $sql    = 'SELECT COLUMN_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = "' . $table . '" AND COLUMN_NAME = "' . $columnName . '"';
         $result = $GLOBALS['xoopsDB']->query($sql);
-        if (!$GLOBALS['xoopsDB']->isResultSet($result)) {
+        if (!$GLOBALS['xoopsDB']->isResultSet($result) || !($result instanceof \mysqli_result)) {
             //            trigger_error($GLOBALS['xoopsDB']->error());
             $logger     = \XoopsLogger::getInstance();
             $logger->handleError(\E_USER_WARNING, $sql, __FILE__, __LINE__);
             return null;
         }
 
-        $row      = $GLOBALS['xoopsDB']->fetchBoth($result);
-        $enumList = \explode(',', \str_replace("'", '', \mb_substr($row['COLUMN_TYPE'], 5, - 6)));
+        $row      = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchBoth($result) : false);
+        $enumList = \explode(',', \str_replace("'", '', \mb_substr((string) $row['COLUMN_TYPE'], 5, - 6)));
         return $enumList;
     }
 
@@ -185,18 +185,19 @@ class SysUtility
         // copy content of the record you wish to clone
         $sql       = "SELECT * FROM $table WHERE $idField='" . $id . "' ";
         $result = $GLOBALS['xoopsDB']->query($sql);
-        if ($GLOBALS['xoopsDB']->isResultSet($result)) {
-            $tempTable = $GLOBALS['xoopsDB']->fetchArray($result, \MYSQLI_ASSOC);
+        if ($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) {
+            $tempTable = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result, \MYSQLI_ASSOC) : false);
         }
         if (!$tempTable) {
             \trigger_error($GLOBALS['xoopsDB']->error());
+
+            return null;
         }
         // set the auto-incremented id's value to blank.
         unset($tempTable[$idField]);
         // insert cloned copy of the original  record
-        $sql    = "INSERT INTO $table (" . \implode(', ', \array_keys($tempTable)) . ") VALUES ('" . \implode("', '", $tempTable) . "')";
-        $result = $GLOBALS['xoopsDB']->queryF($sql);
-        if (!$result) {
+        $sql    = "INSERT INTO $table (" . \implode(', ', \array_keys($tempTable)) . ') VALUES (' . \implode(', ', \array_map([$GLOBALS['xoopsDB'], 'quote'], \array_values($tempTable))) . ')';
+        if (!$GLOBALS['xoopsDB']->exec($sql)) {
             \trigger_error($GLOBALS['xoopsDB']->error());
         }
         // Return the new id
@@ -230,7 +231,7 @@ class SysUtility
         $openTags = [];
         if ($considerHtml) {
             // if the plain text is shorter than the maximum length, return the whole text
-            if (\mb_strlen(\preg_replace('/<.*?' . '>/', '', $text)) <= $length) {
+            if (\mb_strlen((string) \preg_replace('/<.*?' . '>/', '', $text)) <= $length) {
                 return $text;
             }
             // splits all html-tags to scanable lines
@@ -260,7 +261,7 @@ class SysUtility
                     $truncate .= $lineMatchings[1];
                 }
                 // calculate the length of the plain text part of the line; handle entities as one character
-                $contentLength = \mb_strlen(\preg_replace('/&[0-9a-z]{2,8};|&#\d{1,7};|[0-9a-f]{1,6};/i', ' ', $lineMatchings[2]));
+                $contentLength = \mb_strlen((string) \preg_replace('/&[0-9a-z]{2,8};|&#\d{1,7};|[0-9a-f]{1,6};/i', ' ', $lineMatchings[2]));
                 if ($totalLength + $contentLength > $length) {
                     // the number of characters which are left
                     $left            = $length - $totalLength;
@@ -370,10 +371,10 @@ class SysUtility
     public static function fieldExists(string $fieldname, string $table): bool
     {
         $trace = \debug_backtrace(\DEBUG_BACKTRACE_IGNORE_ARGS, 1);
-        \trigger_error(__METHOD__ . " is deprecated, use Xmf\Database\Tables instead - instantiated from {$trace[0]['file']} line {$trace[0]['line']},");
+        $GLOBALS['xoopsLogger']->addDeprecated(__METHOD__ . "() use Xmf\Database\Tables instead - instantiated from {$trace[0]['file']} line {$trace[0]['line']}");
 
-        $result = $GLOBALS['xoopsDB']->queryF("SHOW COLUMNS FROM   $table LIKE '$fieldname'");
-        return ($GLOBALS['xoopsDB']->getRowsNum($result) > 0);
+        $result = self::queryAndCheck($GLOBALS['xoopsDB'], 'SHOW COLUMNS FROM ' . $table . ' LIKE ' . $GLOBALS['xoopsDB']->quote($fieldname));
+        return ((($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->getRowsNum($result) : 0) > 0);
     }
 
 
@@ -386,12 +387,12 @@ class SysUtility
     public static function prepareFolder(string $folder): void
     {
         try {
-            if (!@\mkdir($folder) && !\is_dir($folder)) {
+            if (!\is_dir($folder) && !\mkdir($folder) && !\is_dir($folder)) {
                 throw new \RuntimeException(\sprintf('Unable to create the %s directory', $folder));
             }
             file_put_contents($folder . '/index.html', '<script>history.go(-1);</script>');
         } catch (\Exception $e) {
-            echo 'Caught exception: ', $e->getMessage(), "\n", '<br>';
+            echo 'Caught exception: ', $e->getMessage(), "<br>\n";
         }
     }
 
@@ -404,14 +405,13 @@ class SysUtility
     public static function tableExists(string $tablename): bool
     {
         $trace = \debug_backtrace(\DEBUG_BACKTRACE_IGNORE_ARGS, 1);
-        \trigger_error(__FUNCTION__ . " is deprecated, called from {$trace[0]['file']} line {$trace[0]['line']}");
         $GLOBALS['xoopsLogger']->addDeprecated(
             \basename(\dirname(__DIR__, 2)) . ' Module: ' . __FUNCTION__ . ' function is deprecated, please use Xmf\Database\Tables method(s) instead.' . " Called from {$trace[0]['file']}line {$trace[0]['line']}"
         );
-        $sql = "SHOW TABLES LIKE '$tablename'";
+        $sql = 'SHOW TABLES LIKE ' . $GLOBALS['xoopsDB']->quote($tablename);
         $result = self::queryFAndCheck($GLOBALS['xoopsDB'], $sql);
 
-        return $GLOBALS['xoopsDB']->getRowsNum($result) > 0    ;
+        return $GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result) && $GLOBALS['xoopsDB']->getRowsNum($result) > 0;
     }
 
 
@@ -423,7 +423,7 @@ class SysUtility
     public static function addField(string $field, string $table)
     {
         global $xoopsDB;
-        return $xoopsDB->queryF('ALTER TABLE ' . $table . " ADD $field;");
+        return $xoopsDB->exec('ALTER TABLE ' . $table . " ADD $field;");
     }
 
     /**
@@ -453,7 +453,7 @@ class SysUtility
      */
     public static function renameUploadFolder(): bool
     {
-        $moduleDirName      = \basename(\dirname(__DIR__));
+        $moduleDirName      = \basename(\dirname(__DIR__, 2));
         $moduleDirNameUpper = \mb_strtoupper($moduleDirName);
         $helper             = Helper::getInstance();
 
@@ -467,12 +467,103 @@ class SysUtility
             // The directory exists so rename it
             $date = \date('Y-m-d');
             if (!\rename($uploadDirectory, $uploadDirectory . "_BAK_$date")) {
-                $helper->getModule()->setErrors(\sprintf(\constant('CO_' . $moduleDirNameUpper . '_ERROR_BAD_DEL_PATH'), $uploadDirectory));
+                $helper->getModule()->setErrors(\sprintf(\constant('_CO_' . $moduleDirNameUpper . '_ERROR_BAD_DEL_PATH'), $uploadDirectory));
                 $success = false;
             }
         }
         unset($dirInfo);
 
         return $success;
+    }
+
+
+    /**
+     * Query and check if the result is a valid result set
+     *
+     * @param \XoopsMySQLDatabase $xoopsDB XOOPS Database
+     * @param string              $sql     a valid MySQL query
+     * @param int                 $limit   number of records to return
+     * @param int                 $start   offset of first record to return
+     *
+     * @return \mysqli_result query result
+     */
+    public static function queryAndCheck(\XoopsMySQLDatabase $xoopsDB, string $sql, $limit = 0, $start = 0): \mysqli_result
+    {
+        $result = $xoopsDB->query($sql);
+
+        if (!$xoopsDB->isResultSet($result) || !($result instanceof \mysqli_result)) {
+            throw new \RuntimeException(
+                \sprintf(\_DB_QUERY_ERROR, $sql) . $xoopsDB->error(), \E_USER_ERROR);
+        }
+
+        return $result;
+    }
+
+    /**
+     * QueryF and check if the result is a valid result set
+     *
+     * @param \XoopsMySQLDatabase $xoopsDB XOOPS Database
+     * @param string              $sql     a valid MySQL query
+     * @param int                 $limit   number of records to return
+     * @param int                 $start   offset of first record to return
+     *
+     * @return \mysqli_result query result
+     */
+    public static function queryFAndCheck(\XoopsMySQLDatabase $xoopsDB, string $sql, $limit = 0, $start = 0): \mysqli_result
+    {
+        $result = $xoopsDB->query($sql);
+
+        if (!$xoopsDB->isResultSet($result) || !($result instanceof \mysqli_result)) {
+            throw new \RuntimeException(
+                \sprintf(\_DB_QUERY_ERROR, $sql) . $xoopsDB->error(), \E_USER_ERROR
+            );
+        }
+
+        return $result;
+    }
+
+/**
+     * Create a safe Criteria object that handles empty values, different data types,
+     * and various operators.
+     *
+     * @param string         $column           Database field name
+     * @param mixed          $values          Array or scalar value(s) to be used in the criteria
+     * @param string         $operator        SQL operator (e.g., 'IN', 'LIKE', '=', '>')
+     * @param \Criteria|null $noMatchCriteria Optional criteria to use when no valid values are provided
+     * @return \Criteria
+     */
+    public static function createSafeCriteria(string $column, mixed $values, string $operator = 'IN', ?\Criteria $noMatchCriteria = null): \Criteria
+    {
+        if (!empty($values)) {
+            $values = (array)$values;
+
+            // Filter out null, empty string, and false values
+            $values = array_filter(
+                $values, fn($value) => $value !== null && $value !== '' && $value !== false
+            );
+
+            if (empty($values)) {
+                // Return a criteria that always evaluates to false
+                return $noMatchCriteria ?? new \Criteria($column, -1, '=');
+            }
+
+            switch ($operator) {
+                case 'IN':
+                    // Pass the array directly; Criteria handles it
+                    return new \Criteria($column, $values, 'IN');
+                case 'LIKE':
+                    $criteria = new \CriteriaCompo();
+                    foreach ($values as $value) {
+                        $criteria->add(new \Criteria($column, '%' . $value . '%', 'LIKE'));
+                    }
+                    return $criteria;
+                default:
+                    // For other operators, use the first value
+                    return new \Criteria($column, reset($values), $operator);
+            }
+        }
+
+        // If values are empty, return a criteria that matches no records
+        return $noMatchCriteria ?? new \Criteria($column, -1, '=');
     }
 }

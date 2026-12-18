@@ -10,8 +10,8 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
@@ -33,9 +33,9 @@ $editorHandler = \XoopsEditorHandler::getInstance();
 $xoops_url = parse_url(XOOPS_URL);
 
 $modversion = [
-    'version'             => '1.8.0',
-    'module_status'       => 'Alpha.12 NOT RELEASED',
-    'release_date'        => '2024/01/18',
+    'version'             => '2.0.0',
+    'module_status'       => 'RC2',
+    'release_date'        => '2026/12/16',
     'name'                => _MI_PUBLISHER_MD_NAME,
     'description'         => _MI_PUBLISHER_MD_DESC,
     'author'              => 'Trabis (www.xoops.org)',
@@ -61,8 +61,8 @@ $modversion = [
     'onUpdate'            => 'include/onupdate.php',
     'onUninstall'         => 'include/onuninstall.php',
     // ------------------- Min Requirements -------------------
-    'min_php'             => '7.4',
-    'min_xoops'           => '2.5.10',
+    'min_php'             => '8.2',
+    'min_xoops'           => '2.7.5',
     'min_admin'           => '1.2',
     'min_db'              => ['mysql' => '5.5'],
     // ------------------- Admin Menu -------------------
@@ -75,6 +75,8 @@ $modversion = [
     // ------------------- Mysql -------------------
     'sqlfile'             => ['mysql' => 'sql/mysql.sql'],
     // ------------------- Tables -------------------
+    'testdata_sets'       => true,
+    'testdata_uploads'    => ['publisher_files' => ['filename' => '']],
     'tables'              => [
         $moduleDirName . '_' . 'categories',
         $moduleDirName . '_' . 'items',
@@ -82,12 +84,13 @@ $modversion = [
         $moduleDirName . '_' . 'meta',
         $moduleDirName . '_' . 'mimetypes',
         $moduleDirName . '_' . 'rating',
-        //        $moduleDirName . '_' . 'voting',
-        $moduleDirName . '_' . 'field',
-        $moduleDirName . '_' . 'category_field',
-        $moduleDirName . '_' . 'item_field',
-        $moduleDirName . '_' . 'field_option',
+//        $moduleDirName . '_' . 'voting',
+//        $moduleDirName . '_' . 'field',
+//        $moduleDirName . '_' . 'category_field',
+//        $moduleDirName . '_' . 'item_field',
+//        $moduleDirName . '_' . 'field_option',
     ],
+    'icon'        => 'fa-solid fa-newspaper',
 ];
 
 // ------------------- Help files ------------------- //
@@ -124,6 +127,7 @@ if (is_object($xoopsModule) && $xoopsModule->dirname() == $modversion['dirname']
         $modversion['sub'][] = [
             'name' => _MI_PUBLISHER_SUB_SMNAME1,
             'url'  => 'submit.php?op=add',
+            'icon'  => 'fa-solid fa-plus',
         ];
     }
 
@@ -133,6 +137,7 @@ if (is_object($xoopsModule) && $xoopsModule->dirname() == $modversion['dirname']
         $modversion['sub'][] = [
             'name' => _MI_PUBLISHER_SUB_SMNAME3,
             'url'  => 'search.php',
+            'icon'  => 'fa-solid fa-magnifying-glass',
         ];
     }
 }
@@ -140,6 +145,7 @@ if (is_object($xoopsModule) && $xoopsModule->dirname() == $modversion['dirname']
 $modversion['sub'][] = [
     'name' => _MI_PUBLISHER_SUB_ARCHIVE,
     'url'  => 'archive.php',
+    'icon'  => 'fa-solid fa-box-archive',
 ];
 
 // ------------------- Blocks -------------------
@@ -214,16 +220,6 @@ $modversion['blocks'][] = [
 ];
 
 $modversion['blocks'][] = [
-    'file'        => 'items_columns.php',
-    'name'        => _MI_PUBLISHER_COLUMNS,
-    'description' => _MI_PUBLISHER_COLUMNS_DSC,
-    'show_func'   => 'publisher_items_columns_show',
-    'edit_func'   => 'publisher_items_columns_edit',
-    'options'     => '2|0|4|256|normal|0|0',
-    'template'    => 'publisher_items_columns.tpl',
-];
-
-$modversion['blocks'][] = [
     'file'        => 'latest_news.php',
     'name'        => _MI_PUBLISHER_LATEST_NEWS,
     'description' => _MI_PUBLISHER_LATEST_NEWS_DSC,
@@ -251,6 +247,17 @@ $modversion['blocks'][] = [
     'template'    => 'publisher_category_items_sel.tpl',
 ];
 
+//-------------------------------------------
+
+$modversion['blocks'][] = [
+    'file'        => 'items_columns.php',
+    'name'        => _MI_PUBLISHER_COLUMNS,
+    'description' => _MI_PUBLISHER_COLUMNS_DSC,
+    'show_func'   => 'publisher_items_columns_show',
+    'edit_func'   => 'publisher_items_columns_edit',
+    'options'     => '2|0|4|256|normal|0|0',
+    'template'    => 'publisher_items_columns.tpl',
+];
 // ------------------- Templates -------------------
 
 $modversion['templates'] = [
@@ -277,6 +284,10 @@ $modversion['templates'] = [
     ['file' => 'publisher_trello.tpl', 'description' => '_MI_PUBLISHER_TRELLO_DSC', 'type' => 'admin'],
     ['file' => 'publisher_admin_field.tpl', 'description' => 'PUBLISHER_FIELD_DSC', 'type' => 'admin'],
     ['file' => 'publisher_admin_fields.tpl', 'description' => 'PUBLISHER_FIELD_DSC', 'type' => 'admin'],
+
+    ['file' => 'publisher_admin_about.tpl', 'description' => 'PUBLISHER_FIELD_DSC', 'type' => 'admin'],
+
+
 
     //custom
     ['file' => 'publisher_category_custom.tpl', 'description' => ''],
@@ -1009,7 +1020,7 @@ $modversion['config'][] = [
 
 // Get groups
 /** @var \XoopsMemberHandler $memberHandler */
-$memberHandler    = \xoops_getHandler('member');
+$memberHandler    = xoops_getHandler('member');
 $xoopsGroups      = $memberHandler->getGroupList();
 $ratingbar_groups = [];
 foreach ($xoopsGroups as $key => $group) {
@@ -1775,8 +1786,8 @@ $modversion['config'][] = [
 
 $modversion['config'][] = [
     'name'        => 'generate_jsonld',
-    'title'       => 'CO_' . $moduleDirNameUpper . '_' . 'GENERATE_JSONLD',
-    'description' => 'CO_' . $moduleDirNameUpper . '_' . 'GENERATE_JSONLD_DESC',
+    'title'       => '_CO_' . $moduleDirNameUpper . '_' . 'GENERATE_JSONLD',
+    'description' => '_CO_' . $moduleDirNameUpper . '_' . 'GENERATE_JSONLD_DESC',
     'formtype'    => 'yesno',
     'valuetype'   => 'int',
     'default'     => 1,
@@ -1799,8 +1810,8 @@ $modversion['config'][] = [
  */
 $modversion['config'][] = [
     'name'        => 'displayDeveloperTools',
-    'title'       => 'CO_' . $moduleDirNameUpper . '_' . 'SHOW_DEV_TOOLS',
-    'description' => 'CO_' . $moduleDirNameUpper . '_' . 'SHOW_DEV_TOOLS_DESC',
+    'title'       => '_CO_' . $moduleDirNameUpper . '_' . 'SHOW_DEV_TOOLS',
+    'description' => '_CO_' . $moduleDirNameUpper . '_' . 'SHOW_DEV_TOOLS_DESC',
     'formtype'    => 'yesno',
     'valuetype'   => 'int',
     'default'     => 0,

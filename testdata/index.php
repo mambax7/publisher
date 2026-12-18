@@ -8,7 +8,7 @@
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
- * @copyright       XOOPS Project (https://xoops.org)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
  * @license         GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
  * @since           2.5.9
  * @author          Michael Beck (aka Mamba): https://github.com/mambax7
@@ -18,10 +18,12 @@ use Xmf\Database\TableLoad;
 use Xmf\Database\Tables;
 use Xmf\Request;
 use Xmf\Yaml;
-use XoopsModules\Publisher\Common\Configurator;
-use XoopsModules\Publisher\Helper;
-use XoopsModules\Publisher\Utility;
-
+use Xoops\ModuleTools\Common\TestdataSample;
+use XoopsModules\Publisher\{
+    Helper,
+    Common\Configurator,
+    Utility
+};
 /** @var Helper $helper */
 /** @var Utility $utility */
 /** @var Configurator $configurator */
@@ -38,6 +40,14 @@ $helper = Helper::getInstance();
 $helper->loadLanguage('common');
 
 switch ($op) {
+    case 'generate':
+    case 'datasets':
+        $sample = new TestdataSample($helper);
+        $html = 'generate' === $op ? $sample->generateData() : $sample->dataSets();
+        xoops_cp_header();
+        echo $html;
+        xoops_cp_footer();
+        break;
     case 'load':
         if (Request::hasVar('ok', 'REQUEST') && 1 === Request::getInt('ok', 0)) {
             if (!$GLOBALS['xoopsSecurity']->check()) {
@@ -46,12 +56,18 @@ switch ($op) {
             loadSampleData();
         } else {
             xoops_cp_header();
-            xoops_confirm(['ok' => 1, 'op' => 'load'], 'index.php', constant('CO_' . $moduleDirNameUpper . '_' . 'LOAD_SAMPLEDATA_CONFIRM'), constant('CO_' . $moduleDirNameUpper . '_' . 'CONFIRM'), true);
+            xoops_confirm(['ok' => 1, 'op' => 'load'], 'index.php', constant('_CO_' . $moduleDirNameUpper . '_' . 'LOAD_SAMPLEDATA_CONFIRM'), constant('_CO_' . $moduleDirNameUpper . '_' . 'CONFIRM'));
             xoops_cp_footer();
         }
         break;
     case 'save':
-        saveSampleData();
+        if ('POST' === $_SERVER['REQUEST_METHOD'] && $GLOBALS['xoopsSecurity']->check()) {
+            saveSampleData();
+        } else {
+            xoops_cp_header();
+            xoops_confirm(['op' => 'save'], 'index.php', constant('_CO_' . $moduleDirNameUpper . '_SAVE_SAMPLEDATA'));
+            xoops_cp_footer();
+        }
         break;
     case 'clear':
         if (Request::hasVar('ok', 'REQUEST') && 1 === Request::getInt('ok', 0)) {
@@ -61,7 +77,7 @@ switch ($op) {
             clearSampleData();
         } else {
             xoops_cp_header();
-            xoops_confirm(['ok' => 1, 'op' => 'clear'], 'index.php', sprintf(constant('CO_' . $moduleDirNameUpper . '_' . 'CLEAR_SAMPLEDATA')), constant('CO_' . $moduleDirNameUpper . '_' . 'CONFIRM'), true);
+            xoops_confirm(['ok' => 1, 'op' => 'clear'], 'index.php', sprintf(constant('_CO_' . $moduleDirNameUpper . '_' . 'CLEAR_SAMPLEDATA')), constant('_CO_' . $moduleDirNameUpper . '_' . 'CONFIRM'));
             xoops_cp_footer();
         }
         break;
@@ -130,7 +146,7 @@ function loadSampleData(): void
             $utility::rcopy($src, $dest);
         }
     }
-    \redirect_header('../admin/index.php', 1, \constant('CO_' . $moduleDirNameUpper . '_' . 'LOAD_SAMPLEDATA_SUCCESS'));
+    \redirect_header('../admin/index.php', 1, \constant('_CO_' . $moduleDirNameUpper . '_' . 'LOAD_SAMPLEDATA_SUCCESS'));
 }
 
 function saveSampleData(): void
@@ -181,7 +197,7 @@ function saveSampleData(): void
         unset($criteria);
     }
 
-    \redirect_header('../admin/index.php', 1, \constant('CO_' . $moduleDirNameUpper . '_' . 'SAVE_SAMPLEDATA_SUCCESS'));
+    \redirect_header('../admin/index.php', 1, \constant('_CO_' . $moduleDirNameUpper . '_' . 'SAVE_SAMPLEDATA_SUCCESS'));
 }
 
 function exportSchema(): void
@@ -194,9 +210,9 @@ function exportSchema(): void
         //        $migrate = new Migrate($moduleDirName);
         //        $migrate->saveCurrentSchema();
         //
-        //        redirect_header('../admin/index.php', 1, constant('CO_' . $moduleDirNameUpper . '_' . 'EXPORT_SCHEMA_SUCCESS'));
-    } catch (\Throwable $e) {
-        exit(constant('CO_' . $moduleDirNameUpper . '_' . 'EXPORT_SCHEMA_ERROR'));
+        //        redirect_header('../admin/index.php', 1, constant('_CO_' . $moduleDirNameUpper . '_' . 'EXPORT_SCHEMA_SUCCESS'));
+    } catch (\Throwable) {
+        exit(constant('_CO_' . $moduleDirNameUpper . '_' . 'EXPORT_SCHEMA_ERROR'));
     }
 }
 
@@ -222,7 +238,7 @@ function loadTableFromArrayWithReplace($table, $data, $search, $replace)
 
     $sql = 'DELETE FROM ' . $prefixedTable . ' WHERE `' . $search . '`=' . $db->quote($replace);
 
-    $result = $db->queryF($sql);
+    $result = $db->exec($sql);
 
     foreach ($data as $row) {
         $insertInto  = 'INSERT INTO ' . $prefixedTable . ' (';
@@ -246,7 +262,7 @@ function loadTableFromArrayWithReplace($table, $data, $search, $replace)
 
         $sql = $insertInto . ') ' . $valueClause . ')';
 
-        $result = $db->queryF($sql);
+        $result = $db->exec($sql);
         if (false !== $result) {
             ++$count;
         }
@@ -271,7 +287,7 @@ function clearSampleData(): void
 
     clearImages();
 
-    redirect_header($helper->url('admin/index.php'), 1, constant('CO_' . $moduleDirNameUpper . '_' . 'CLEAR_SAMPLEDATA_OK'));
+    redirect_header($helper->url('admin/index.php'), 1, constant('_CO_' . $moduleDirNameUpper . '_' . 'CLEAR_SAMPLEDATA_OK'));
 }
 
 function clearImages(): void
@@ -282,18 +298,18 @@ function clearImages(): void
         // clear test image category
         $criteria = new \CriteriaCompo();
         $criteria->add(new \Criteria('imgcat_name', $configurator->testimages['imgcat_name']));
-        deleteRecords($criteria, 'imagecategory');//::saveTableToYamlFile('imagecategory', $exportFolder . 'imagecategory.yml', $criteria);
+        deleteRecords('imagecategory', $criteria);//::saveTableToYamlFile('imagecategory', $exportFolder . 'imagecategory.yml', $criteria);
         unset($criteria);
 
         // clear test images
         $criteria = new \CriteriaCompo();
         $criteria->add(new \Criteria('imgcat_id', $configurator->testimages['imgcat_id']));
-        deleteRecords($criteria, 'image');
+        deleteRecords('image', $criteria);
         unset($criteria);
     }
 }
 
-function deleteRecords(?\CriteriaCompo $criteria = null, ?string $table = null): bool
+function deleteRecords(?string $table = null, ?\CriteriaCompo $criteria = null): bool
 {
     /** @var \XoopsMySQLDatabase $db */
     $db            = \XoopsDatabaseFactory::getDatabaseConnection();
@@ -303,7 +319,7 @@ function deleteRecords(?\CriteriaCompo $criteria = null, ?string $table = null):
         /** @var  \CriteriaCompo $criteria */
         $sql .= $criteria->renderWhere();
     }
-    $result = $db->queryF($sql);
+    $result = $db->exec($sql);
     if ($result) {
         return true;
     }

@@ -98,11 +98,11 @@ class Resizer
             }
 
             // release the memory
-            \imagedestroy($tmpimg);
+            // \imagedestroy($tmpimg);  // no-op since PHP 8.0, deprecated 8.5
         } else {
             return 'copy';
         }
-        \imagedestroy($img);
+        // \imagedestroy($img);  // no-op since PHP 8.0, deprecated 8.5
 
         return true;
     }
@@ -233,7 +233,7 @@ class Resizer
         }
         \imagejpeg($dest, $this->endFile);
 
-        \imagedestroy($src);
-        \imagedestroy($dest);
+        // \imagedestroy($src);  // no-op since PHP 8.0, deprecated 8.5
+        // \imagedestroy($dest);  // no-op since PHP 8.0, deprecated 8.5
     }
 }

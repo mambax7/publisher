@@ -10,16 +10,20 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
  */
 
 use Xmf\Request;
-use XoopsModules\Publisher\Helper;
-use XoopsModules\Publisher\Utility;
+use XoopsModules\Publisher\{
+    Category,
+    CategoryHandler,
+    Helper,
+    Utility
+};
 
 /** @var Helper $helper */
 require_once __DIR__ . '/admin_header.php';
@@ -31,23 +35,27 @@ $op = Request::getString('addcategory', '', 'POST') ? 'addcategory' : $op;
 
 // Where do we start ?
 $startcategory = Request::getInt('startcategory', 0, 'GET');
-$categoryid    = Request::getInt('categoryid', null);
+$categoryid    = Request::getInt('categoryid', 0);
+/** @var Category $categoryObj */
+/** @var CategoryHandler $categoryHandler */
+$categoryHandler = $helper->getHandler('Category');
 
 switch ($op) {
     case 'del':
-        $categoryObj = $helper->getHandler('Category')
-                              ->get($categoryid);
+        $categoryObj = $categoryHandler->get($categoryid);
         $confirm     = Request::getString('confirm', '', 'POST');
         $name        = Request::getString('name', '', 'POST');
-        if ($confirm) {
-            if (!$helper->getHandler('Category')
-                        ->delete($categoryObj)) {
+        if ($confirm && $categoryObj) {
+            if (!$GLOBALS['xoopsSecurity']->check()) {
+                redirect_header('category.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+            }
+            if (!$categoryHandler->delete($categoryObj)) {
                 redirect_header('category.php', 1, _AM_PUBLISHER_DELETE_CAT_ERROR);
             }
             redirect_header('category.php', 1, sprintf(_AM_PUBLISHER_COLISDELETED, $name));
         } else {
             xoops_cp_header();
-            xoops_confirm(['op' => 'del', 'categoryid' => $categoryObj->categoryid(), 'confirm' => 1, 'name' => $categoryObj->name()], 'category.php', _AM_PUBLISHER_DELETECOL . " '" . $categoryObj->name() . "'. <br> <br>" . _AM_PUBLISHER_DELETE_CAT_CONFIRM, _AM_PUBLISHER_DELETE);
+            xoops_confirm(['op' => 'del', 'categoryid' => $categoryObj->categoryid, 'confirm' => 1, 'name' => $categoryObj->name()], 'category.php', _AM_PUBLISHER_DELETECOL . " '" . $categoryObj->name() . "'. <br> <br>" . _AM_PUBLISHER_DELETE_CAT_CONFIRM, _AM_PUBLISHER_DELETE);
             xoops_cp_footer();
         }
         break;
@@ -61,15 +69,16 @@ switch ($op) {
         Utility::editCategory(true, $categoryid, $numberSubcats);
         break;
     case 'addcategory':
+        if (!$GLOBALS['xoopsSecurity']->check()) {
+            redirect_header('category.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+        }
         global $modify;
 
         $parentid = Request::getInt('parentid');
         if (0 != $categoryid) {
-            $categoryObj = $helper->getHandler('Category')
-                                  ->get($categoryid);
+            $categoryObj = $categoryHandler->get($categoryid);
         } else {
-            $categoryObj = $helper->getHandler('Category')
-                                  ->create();
+            $categoryObj = $categoryHandler->create();
         }
 
         // Uploading the image, if any
@@ -135,18 +144,18 @@ switch ($op) {
             redirect_header('<script>javascript:history.go(-1)</script>', 3, _AM_PUBLISHER_CATEGORY_SAVE_ERROR . Utility::formatErrors($categoryObj->getErrors()));
         }
         // TODO : put this function in the category class
-        Utility::saveCategoryPermissions($grpread, $categoryObj->categoryid(), 'category_read');
-        Utility::saveCategoryPermissions($grpsubmit, $categoryObj->categoryid(), 'item_submit');
-        Utility::saveCategoryPermissions($grpmoderation, $categoryObj->categoryid(), 'category_moderation');
+        Utility::saveCategoryPermissions($grpread, $categoryObj->categoryid, 'category_read');
+        Utility::saveCategoryPermissions($grpsubmit, $categoryObj->categoryid, 'item_submit');
+        Utility::saveCategoryPermissions($grpmoderation, $categoryObj->categoryid, 'category_moderation');
 
         //Added by fx2024
-        $parentCat = $categoryObj->categoryid();
+        $parentCat = $categoryObj->categoryid;
         $sizeof    = count(Request::getArray('scname', [], 'POST'));
         for ($i = 0; $i < $sizeof; ++$i) {
             $temp = Request::getArray('scname', [], 'POST');
             if ('' != $temp[$i]) {
-                $categoryObj = $helper->getHandler('Category')
-                                      ->create();
+                /** @var Category $categoryObj */
+                $categoryObj = $categoryHandler->create();
                 $temp2       = Request::getArray('scname', [], 'POST');
                 $categoryObj->setVar('name', $temp2[$i]);
                 $categoryObj->setVar('parentid', $parentCat);
@@ -155,9 +164,9 @@ switch ($op) {
                     redirect_header('<script>javascript:history.go(-1)</script>', 3, _AM_PUBLISHER_SUBCATEGORY_SAVE_ERROR . Utility::formatErrors($categoryObj->getErrors()));
                 }
                 // TODO : put this function in the category class
-                Utility::saveCategoryPermissions($grpread, $categoryObj->categoryid(), 'category_read');
-                Utility::saveCategoryPermissions($grpsubmit, $categoryObj->categoryid(), 'item_submit');
-                Utility::saveCategoryPermissions($grpmoderation, $categoryObj->categoryid(), 'category_moderation');
+                Utility::saveCategoryPermissions($grpread, $categoryObj->categoryid, 'category_read');
+                Utility::saveCategoryPermissions($grpsubmit, $categoryObj->categoryid, 'item_submit');
+                Utility::saveCategoryPermissions($grpmoderation, $categoryObj->categoryid, 'category_moderation');
             }
         }
         //end of fx2024 code
@@ -169,8 +178,8 @@ switch ($op) {
         $categoryid    = 0;
         $numberSubcats = Request::getInt('nb_subcats', 0, 'POST') + Request::getInt('nb_sub_yet', 0, 'POST');
 
-        $categoryObj = $helper->getHandler('Category')
-                              ->create();
+        /** @var Category $categoryObj */
+        $categoryObj = $categoryHandler->create();
         $categoryObj->setVar('name', Request::getString('name', '', 'POST'));
         $categoryObj->setVar('description', Request::getString('description', '', 'POST'));
         $categoryObj->setVar('weight', Request::getInt('weight', 0, 'POST'));
@@ -198,8 +207,7 @@ switch ($op) {
         echo '</div></form>';
 
         // Creating the objects for top categories
-        $categoriesObj = $helper->getHandler('Category')
-                                ->getCategories($helper->getConfig('idxcat_perpage'), $startcategory, 0);
+        $categoriesObj = $categoryHandler->getCategories($helper->getConfig('idxcat_perpage'), $startcategory, 0);
 
         Utility::openCollapsableBar('createdcategories', 'createdcategoriesicon', _AM_PUBLISHER_CATEGORIES_TITLE, _AM_PUBLISHER_CATEGORIES_DSC);
 
@@ -210,8 +218,7 @@ switch ($op) {
         echo "<th width='60' class='bg3' width='65' align='center'><strong>" . _CO_PUBLISHER_WEIGHT . '</strong></td>';
         echo "<th width='60' class='bg3' align='center'><strong>" . _AM_PUBLISHER_ACTION . '</strong></td>';
         echo '</tr>';
-        $totalCategories = $helper->getHandler('Category')
-                                  ->getCategoriesCount(0);
+        $totalCategories = $categoryHandler->getCategoriesCount(0);
         if (count($categoriesObj) > 0) {
             foreach ($categoriesObj as $key => $thiscat) {
                 Utility::displayCategory($thiscat);

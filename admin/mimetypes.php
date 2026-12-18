@@ -10,8 +10,8 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
@@ -50,33 +50,14 @@ if ('POST' === Request::getMethod() && !$GLOBALS['xoopsSecurity']->check()) {
     redirect_header(PUBLISHER_ADMIN_URL . '/mimetypes.php?op=manage', 3, _CO_PUBLISHER_BAD_TOKEN);
 }
 
-switch ($op) {
-    case 'add':
-        MimetypesUtility::add();
-        break;
-    case 'delete':
-        MimetypesUtility::delete();
-        break;
-    case 'edit':
-        MimetypesUtility::edit();
-        break;
-    case 'search':
-        MimetypesUtility::search($icons);
-        break;
-    case 'updateMimeValue':
-        MimetypesUtility::updateMimeValue();
-        break;
-    case 'confirmUpdateMimeValue':
-        MimetypesUtility::confirmUpdateMimeValue();
-        break;
-    case 'clearAddSession':
-        MimetypesUtility::clearAddSession();
-        break;
-    case 'clearEditSession':
-        MimetypesUtility::clearEditSession();
-        break;
-    case 'manage':
-    default:
-        MimetypesUtility::manage($icons);
-        break;
-}
+match ($op) {
+    'add' => MimetypesUtility::add(),
+    'delete' => MimetypesUtility::delete(),
+    'edit' => MimetypesUtility::edit(),
+    'search' => MimetypesUtility::search($icons),
+    'updateMimeValue' => MimetypesUtility::updateMimeValue(),
+    'confirmUpdateMimeValue' => MimetypesUtility::confirmUpdateMimeValue(),
+    'clearAddSession' => MimetypesUtility::clearAddSession(),
+    'clearEditSession' => MimetypesUtility::clearEditSession(),
+    default => MimetypesUtility::manage($icons),
+};

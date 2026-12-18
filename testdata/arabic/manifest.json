@@ -1,0 +1,17 @@
+{
+  "label": "Arabic — machine-translated default sample",
+  "language": "arabic",
+  "created": "2026-12-16T21:01:26Z",
+  "module_version": "2.0.0 RC2",
+  "rows": {
+    "group_permission": 80,
+    "image": 18,
+    "imagecategory": 1,
+    "publisher_categories": 6,
+    "publisher_files": 1,
+    "publisher_items": 14,
+    "publisher_meta": 1,
+    "publisher_mimetypes": 123,
+    "publisher_rating": 113
+  }
+}

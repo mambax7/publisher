@@ -10,18 +10,21 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
  */
 
 use Xmf\Request;
-use XoopsModules\Publisher\Constants;
-use XoopsModules\Publisher\Helper;
-use XoopsModules\Publisher\Item;
-use XoopsModules\Publisher\Utility;
+use XoopsModules\Publisher\{
+    CategoryHandler,
+    Constants,
+    Helper,
+    Item,
+    Utility
+};
 
 require_once __DIR__ . '/admin_header.php';
 
@@ -29,6 +32,8 @@ require_once __DIR__ . '/admin_header.php';
 if ('POST' === Request::getMethod() && !$GLOBALS['xoopsSecurity']->check()) {
     redirect_header('item.php', 2, _CO_PUBLISHER_BAD_TOKEN);
 }
+
+$helper = Helper::getInstance();
 
 $itemId = Request::getInt('itemid', Request::getInt('itemid', 0, 'POST'), 'GET');
 $op     = ($itemId > 0 || Request::getString('editor', '', 'POST')) ? 'mod' : '';
@@ -45,11 +50,13 @@ $expiredstartitem   = Request::getInt('publishedstartitem', Request::getInt('exp
 $offlinestartitem   = Request::getInt('offlinestartitem', Request::getInt('offlinestartitem', 0, 'GET'), 'POST');
 $rejectedstartitem  = Request::getInt('rejectedstartitem', Request::getInt('submittedstartitem', 0, 'GET'), 'POST');
 
+/** @var CategoryHandler $categoryHandler */
+$categoryHandler = $helper->getHandler('Category');
+
 switch ($op) {
     case 'clone':
         if (0 == $itemId) {
-            $totalcategories = $helper->getHandler('Category')
-                                      ->getCategoriesCount(-1);
+            $totalcategories = $categoryHandler->getCategoriesCount(-1);
             if (0 == $totalcategories) {
                 redirect_header('category.php?op=mod', 3, _AM_PUBLISHER_NEED_CATEGORY_ITEM);
             }
@@ -59,8 +66,7 @@ switch ($op) {
         break;
     case 'mod':
         if (0 == $itemId) {
-            $totalcategories = $helper->getHandler('Category')
-                                      ->getCategoriesCount(-1);
+            $totalcategories = $categoryHandler->getCategoriesCount(-1);
             if (0 == $totalcategories) {
                 redirect_header('category.php?op=mod', 3, _AM_PUBLISHER_NEED_CATEGORY_ITEM);
             }
@@ -495,12 +501,12 @@ function publisher_editItem($showmenu = false, $itemId = 0, $clone = false): voi
     } else {
         // there's no parameter, so we're adding an item
         /** @var Item $itemObj */
-        $itemObj = $helper->getHandler('Item')
-                          ->create();
+        $itemObj = $helper->getHandler('Item')->create();
         $itemObj->setVarsFromRequest();
 
-        $categoryObj       = $helper->getHandler('Category')
-                                    ->create();
+        /** @var CategoryHandler $categoryHandler */
+        $categoryHandler = $helper->getHandler('Category');
+        $categoryObj       = $categoryHandler->create();
         $breadcrumbAction1 = _AM_PUBLISHER_ITEMS;
         $breadcrumbAction2 = _AM_PUBLISHER_CREATINGNEW;
         $buttonCaption     = _AM_PUBLISHER_CREATE;

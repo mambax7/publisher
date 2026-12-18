@@ -10,16 +10,18 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
  */
 
-use XoopsModules\Publisher\BlockForm;
-use XoopsModules\Publisher\Helper;
-use XoopsModules\Publisher\ItemHandler;
+use XoopsModules\Publisher\{
+    BlockForm,
+    Helper,
+    ItemHandler
+};
 
 require_once \dirname(__DIR__) . '/include/common.php';
 
@@ -91,9 +93,9 @@ function publisher_date_to_date_edit($options)
     }
 
     $form    = new BlockForm();
-    $fromEle = new \XoopsFormTextDateSelect(_MB_PUBLISHER_FROM, 'options[0]', 15, strtotime($options[0]));
+    $fromEle = new \XoopsFormTextDateSelect(_MB_PUBLISHER_FROM, 'options[0]', 15, strtotime((string) $options[0]));
     //    $fromEle->setNocolspan();
-    $untilEle = new \XoopsFormTextDateSelect(_MB_PUBLISHER_UNTIL, 'options[1]', 15, isset($options[1]) ? strtotime($options[1]) : '');
+    $untilEle = new \XoopsFormTextDateSelect(_MB_PUBLISHER_UNTIL, 'options[1]', 15, isset($options[1]) ? strtotime((string) $options[1]) : '');
     //    $untilEle->setNocolspan();
 
     $form->addElement($fromEle);

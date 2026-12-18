@@ -13,8 +13,8 @@ namespace XoopsModules\Publisher;
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
- * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
+ * @license         https://www.fsf.org/copyleft/gpl.html GNU public license
  * @since           1.0
  * @author          trabis <lusopoemas@gmail.com>
  * @author          The SmartFactory <www.smartfactory.ca>
@@ -55,6 +55,7 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
      *
      * @return \XoopsObject
      */
+    #[\Override]
     public function create($isNew = true)
     {
         $obj = parent::create($isNew);
@@ -75,6 +76,7 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
      * @return mixed reference to the <a href='psi_element://Category'>Category</a> object, FALSE if failed
      *                      object, FALSE if failed
      */
+    #[\Override]
     public function get($id = null, $fields = null)
     {
         static $cats;
@@ -94,6 +96,7 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
      * @param bool         $force
      * @return bool        FALSE if failed, TRUE if already present and unchanged or successful
      */
+    #[\Override]
     public function insert(\XoopsObject $category, $force = false) //insert(&$category, $force = false)
     {
         // Auto create meta tags if empty
@@ -124,6 +127,7 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
      *
      * @return bool FALSE if failed.
      */
+    #[\Override]
     public function delete(\XoopsObject $category, $force = false) //delete(&$category, $force = false)
     {
         /** @var Category $category */
@@ -133,7 +137,7 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
                      ->deleteAll($criteria);
         unset($criteria);
         // Deleting the sub categories
-        $subcats = &$this->getCategories(0, 0, $category->categoryid());
+        $subcats = $this->getCategories(0, 0, $category->categoryid());
         foreach ($subcats as $subcat) {
             $this->delete($subcat);
         }
@@ -164,6 +168,9 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
     {
         $ret        = [];
         $theObjects = parent::getObjects($criteria, true);
+        if (!\is_array($theObjects)) {
+            return $ret;
+        }
         foreach ($theObjects as $theObject) {
             if ($idAsKey) {
                 $ret[$theObject->categoryid()] = $theObject;
@@ -400,6 +407,7 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
      * @param bool                  $asObject
      * @return bool FALSE if deletion failed
      */
+    #[\Override]
     public function deleteAll(?\CriteriaElement $criteria = null, $force = true, $asObject = false) //deleteAll($criteria = null)
     {
         $categories = $this->getObjects($criteria);

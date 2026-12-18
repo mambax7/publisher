@@ -33,11 +33,13 @@ $moduleDirNameUpper = \mb_strtoupper($moduleDirName);
 $xoopsDB     = \XoopsDatabaseFactory::getDatabaseConnection();
 $blocksadmin = new Blocksadmin($xoopsDB, $helper);
 
-$xoopsModule = XoopsModule::getByDirname($moduleDirName);
+//$xoopsModule = XoopsModule::getByDirname($moduleDirName);
+
+$xoopsModule = $helper->getModule();
 
 if (!is_object($GLOBALS['xoopsUser']) || !is_object($xoopsModule)
     || !$GLOBALS['xoopsUser']->isAdmin($xoopsModule->mid())) {
-    exit(constant('CO_' . $moduleDirNameUpper . '_' . 'ERROR403'));
+    exit(constant('_CO_' . $moduleDirNameUpper . '_' . 'ERROR403'));
 }
 if ($GLOBALS['xoopsUser']->isAdmin($xoopsModule->mid())) {
     require_once XOOPS_ROOT_PATH . '/class/xoopsblock.php';
@@ -86,7 +88,7 @@ if ($GLOBALS['xoopsUser']->isAdmin($xoopsModule->mid())) {
                 $blocksadmin->deleteBlock($bid);
             } else {
                 //            xoops_cp_header();
-                xoops_confirm(['ok' => 1, 'op' => 'delete', 'bid' => $bid], 'blocksadmin.php', constant('CO_' . $moduleDirNameUpper . '_' . 'DELETE_BLOCK_CONFIRM'), constant('CO_' . $moduleDirNameUpper . '_' . 'CONFIRM'), true);
+                xoops_confirm(['ok' => 1, 'op' => 'delete', 'bid' => $bid], 'blocksadmin.php', constant('_CO_' . $moduleDirNameUpper . '_' . 'DELETE_BLOCK_CONFIRM'), constant('_CO_' . $moduleDirNameUpper . '_' . 'CONFIRM'));
                 xoops_cp_footer();
             }
         }
@@ -141,7 +143,7 @@ if ($GLOBALS['xoopsUser']->isAdmin($xoopsModule->mid())) {
         );
     }
 } else {
-    echo constant('CO_' . $moduleDirNameUpper . '_' . 'ERROR403');
+    echo constant('_CO_' . $moduleDirNameUpper . '_' . 'ERROR403');
 }
 
 require __DIR__ . '/admin_footer.php';
