@@ -52,7 +52,14 @@ final class ClubSample
         $shipped = in_array($source, [$root . '/english', $root . '/arabic'], true);
         $pairs = $shipped ? [] : SampleDataStore::catalog($root)->uploadPairs($source);
         $files = SampleSets::fixtureFiles($source);
-        $meta = Yaml::readWrapped($files['publisher_meta']);
+        $meta = isset($files['publisher_meta']) ? Yaml::readWrapped($files['publisher_meta']) : null;
+        $attachments = isset($files['publisher_files']) ? Yaml::readWrapped($files['publisher_files']) : null;
+        if (!is_array($meta) || !is_array($attachments)) {
+            throw new RuntimeException('Missing or invalid Publisher metadata or file records.');
+        }
+        if (!$shipped && in_array(self::GUIDE, array_column($attachments, 'filename'), true)) {
+            self::checkGuide($source);
+        }
         $photos = array_intersect(self::PHOTOS, array_column($meta, 'metakey'));
         $restore = static function () use ($pairs): void {
             if (SampleFolders::copy($pairs, null, true)) {
@@ -75,7 +82,6 @@ final class ClubSample
         try {
             $items = Yaml::readWrapped($files['publisher_items']);
             if ($shipped) {
-                $attachments = Yaml::readWrapped($files['publisher_files']);
                 foreach ($items as $i => $row) {
                     $items[$i]['datesub'] = self::timestamp($row['datesub'], $today);
                 }
@@ -95,9 +101,6 @@ final class ClubSample
                 $assets[] = self::GUIDE;
             }
             self::checkFiles($root, $assets);
-            if (!$shipped && in_array(self::GUIDE, array_column(Yaml::readWrapped($files['publisher_files']), 'filename'), true)) {
-                self::checkGuide($source);
-            }
             // A snapshot can be saved under a different site language.
             $language = (array_column($meta, 'metavalue', 'metakey')['club_language'] ?? '') === 'arabic' ? 'arabic' : 'english';
             $saved = !$shipped && isset($files['image'], $files['imagecategory']);

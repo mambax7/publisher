@@ -15,3 +15,7 @@ Repeat with a preexisting file category named Publisher Harbor Photo Club.
 Load twice, then clear. The empty category must survive. Repeat with an
 existing image named publisher/publisher-sample-red-rowboat.jpg in that
 category. Its row, ID, caption and matching file must survive as well.
+
+With only the guide record and no club photo metadata, export again.
+Clear, put a different ZIP at the guide path and restore. The import must
+refuse the conflict before changing either the tables or the replacement.
