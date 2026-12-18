@@ -20,15 +20,16 @@ use Xmf\Request;
 use XoopsModules\Publisher\{
     Constants,
     GroupPermHandler,
-    Helper
+    Helper,
+    Utility
 };
 
 /** @var Helper $helper */
 require_once __DIR__ . '/header.php';
 
-//getting the values
-$rating = Request::getInt('rating', 0, 'GET');
-$itemId = Request::getInt('itemid', 0, 'GET');
+Utility::requireFormToken();
+$rating = Request::getInt('rating', 0, 'POST');
+$itemId = Request::getInt('itemid', 0, 'POST');
 
 $groups = $GLOBALS['xoopsUser'] ? $GLOBALS['xoopsUser']->getGroups() : XOOPS_GROUP_ANONYMOUS;
 /** @var GroupPermHandler $grouppermHandler */
@@ -44,7 +45,7 @@ if (!$helper->getConfig('perm_rating') || !$grouppermHandler->checkRight('global
     redirect_header(PUBLISHER_URL . '/item.php?itemid=' . $itemId, 2, _NOPERM);
 }
 
-if ($rating > 5 || $rating < 1) {
+if ($itemId < 1 || $rating > 5 || $rating < 1) {
     redirect_header(PUBLISHER_URL . '/item.php?itemid=' . $itemId, 2, _MD_PUBLISHER_VOTE_BAD);
 }
 

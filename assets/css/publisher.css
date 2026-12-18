@@ -503,6 +503,18 @@ ul.publisher_breadcrumb li a:hover {
     width: 150px;
 }
 
+.publisher_unit-rating button {
+    background: transparent;
+    color: inherit;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+}
+.publisher_unit-rating button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
 .publisher_unit-rating {
     list-style: none;
     height: 30px;
@@ -520,8 +532,7 @@ ul.publisher_breadcrumb li a:hover {
     padding: 0;
 }
 
-.publisher_unit-rating div a {
-    outline: none;
+.publisher_unit-rating div button {
     display: block;
     width: 30px;
     height: 30px;
@@ -533,89 +544,89 @@ ul.publisher_breadcrumb li a:hover {
     padding: 0;
 }
 
-.publisher_unit-rating div a:hover {
+.publisher_unit-rating div button:hover {
     background: url(../images/starrating.gif) left center;
     z-index: 2;
     left: 0;
 }
 
-.publisher_unit-rating a.publisher_r1-unit {
+.publisher_unit-rating button.publisher_r1-unit {
     left: 0;
 }
 
-.publisher_unit-rating a.publisher_r1-unit:hover {
+.publisher_unit-rating button.publisher_r1-unit:hover {
     width: 30px;
 }
 
-.publisher_unit-rating a.publisher_r2-unit {
+.publisher_unit-rating button.publisher_r2-unit {
     left: 30px;
 }
 
-.publisher_unit-rating a.publisher_r2-unit:hover {
+.publisher_unit-rating button.publisher_r2-unit:hover {
     width: 60px;
 }
 
-.publisher_unit-rating a.publisher_r3-unit {
+.publisher_unit-rating button.publisher_r3-unit {
     left: 60px;
 }
 
-.publisher_unit-rating a.publisher_r3-unit:hover {
+.publisher_unit-rating button.publisher_r3-unit:hover {
     width: 90px;
 }
 
-.publisher_unit-rating a.publisher_r4-unit {
+.publisher_unit-rating button.publisher_r4-unit {
     left: 90px;
 }
 
-.publisher_unit-rating a.publisher_r4-unit:hover {
+.publisher_unit-rating button.publisher_r4-unit:hover {
     width: 120px;
 }
 
-.publisher_unit-rating a.publisher_r5-unit {
+.publisher_unit-rating button.publisher_r5-unit {
     left: 120px;
 }
 
-.publisher_unit-rating a.publisher_r5-unit:hover {
+.publisher_unit-rating button.publisher_r5-unit:hover {
     width: 150px;
 }
 
-.publisher_unit-rating a.publisher_r6-unit {
+.publisher_unit-rating button.publisher_r6-unit {
     left: 150px;
 }
 
-.publisher_unit-rating a.publisher_r6-unit:hover {
+.publisher_unit-rating button.publisher_r6-unit:hover {
     width: 180px;
 }
 
-.publisher_unit-rating a.publisher_r7-unit {
+.publisher_unit-rating button.publisher_r7-unit {
     left: 180px;
 }
 
-.publisher_unit-rating a.publisher_r7-unit:hover {
+.publisher_unit-rating button.publisher_r7-unit:hover {
     width: 210px;
 }
 
-.publisher_unit-rating a.publisher_r8-unit {
+.publisher_unit-rating button.publisher_r8-unit {
     left: 210px;
 }
 
-.publisher_unit-rating a.publisher_r8-unit:hover {
+.publisher_unit-rating button.publisher_r8-unit:hover {
     width: 240px;
 }
 
-.publisher_unit-rating a.publisher_r9-unit {
+.publisher_unit-rating button.publisher_r9-unit {
     left: 240px;
 }
 
-.publisher_unit-rating a.publisher_r9-unit:hover {
+.publisher_unit-rating button.publisher_r9-unit:hover {
     width: 270px;
 }
 
-.publisher_unit-rating a.publisher_r10-unit {
+.publisher_unit-rating button.publisher_r10-unit {
     left: 270px;
 }
 
-.publisher_unit-rating a.publisher_r10-unit:hover {
+.publisher_unit-rating button.publisher_r10-unit:hover {
     width: 300px;
 }
 

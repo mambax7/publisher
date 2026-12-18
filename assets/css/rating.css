@@ -26,6 +26,18 @@
 }
 
 /* star rating */
+:where(.publisher-vote) button {
+    background: transparent;
+    color: inherit;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+}
+.publisher-vote button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
 .blog_unit-rating {
     width: 125px;
 	list-style: none;
@@ -50,8 +62,7 @@
     margin: 0;
     padding: 0;
 }
-.blog_unit-rating div a, .blog_unit-rating-10 div a {
-    outline: none;
+.blog_unit-rating div button, .blog_unit-rating-10 div button {
     display: block;
     width: 25px;
     height: 25px;
@@ -62,7 +73,7 @@
     position: absolute;
     padding: 0;
 }
-.blog_unit-rating div a:hover, .blog_unit-rating-10 div a:hover {
+.blog_unit-rating div button:hover, .blog_unit-rating-10 div button:hover {
     background: url(../images/starrating.png) left bottom;
     z-index: 2;
     left: 0;
@@ -76,37 +87,37 @@
     z-index: 1;
     overflow: hidden;
 }
-.blog_unit-rating a.blog_r1-unit {left: 0;}
-.blog_unit-rating a.blog_r1-unit:hover {width: 25px;}
-.blog_unit-rating a.blog_r2-unit {left: 25px;}
-.blog_unit-rating a.blog_r2-unit:hover {width: 50px;}
-.blog_unit-rating a.blog_r3-unit {left: 50px;}
-.blog_unit-rating a.blog_r3-unit:hover {width: 75px;}
-.blog_unit-rating a.blog_r4-unit {left: 75px;}
-.blog_unit-rating a.blog_r4-unit:hover {width: 100px;}
-.blog_unit-rating a.blog_r5-unit {left: 100px;}
-.blog_unit-rating a.blog_r5-unit:hover {width: 125px;}
+.blog_unit-rating button.blog_r1-unit {left: 0;}
+.blog_unit-rating button.blog_r1-unit:hover {width: 25px;}
+.blog_unit-rating button.blog_r2-unit {left: 25px;}
+.blog_unit-rating button.blog_r2-unit:hover {width: 50px;}
+.blog_unit-rating button.blog_r3-unit {left: 50px;}
+.blog_unit-rating button.blog_r3-unit:hover {width: 75px;}
+.blog_unit-rating button.blog_r4-unit {left: 75px;}
+.blog_unit-rating button.blog_r4-unit:hover {width: 100px;}
+.blog_unit-rating button.blog_r5-unit {left: 100px;}
+.blog_unit-rating button.blog_r5-unit:hover {width: 125px;}
 
-.blog_unit-rating-10 a.blog_r1-unit {left: 0;}
-.blog_unit-rating-10 a.blog_r1-unit:hover {width: 25px;}
-.blog_unit-rating-10 a.blog_r2-unit {left: 25px;}
-.blog_unit-rating-10 a.blog_r2-unit:hover {width: 50px;}
-.blog_unit-rating-10 a.blog_r3-unit {left: 50px;}
-.blog_unit-rating-10 a.blog_r3-unit:hover {width: 75px;}
-.blog_unit-rating-10 a.blog_r4-unit {left: 75px;}
-.blog_unit-rating-10 a.blog_r4-unit:hover {width: 100px;}
-.blog_unit-rating-10 a.blog_r5-unit {left: 100px;}
-.blog_unit-rating-10 a.blog_r5-unit:hover {width: 125px;}
-.blog_unit-rating-10 a.blog_r6-unit {left: 125px;}
-.blog_unit-rating-10 a.blog_r6-unit:hover {width: 150px;}
-.blog_unit-rating-10 a.blog_r7-unit {left: 150px;}
-.blog_unit-rating-10 a.blog_r7-unit:hover {width: 175px;}
-.blog_unit-rating-10 a.blog_r8-unit {left: 175px;}
-.blog_unit-rating-10 a.blog_r8-unit:hover {width: 200px;}
-.blog_unit-rating-10 a.blog_r9-unit {left: 200px;}
-.blog_unit-rating-10 a.blog_r9-unit:hover {width: 225px;}
-.blog_unit-rating-10 a.blog_r10-unit {left: 225px;}
-.blog_unit-rating-10 a.blog_r10-unit:hover {width: 250px;}
+.blog_unit-rating-10 button.blog_r1-unit {left: 0;}
+.blog_unit-rating-10 button.blog_r1-unit:hover {width: 25px;}
+.blog_unit-rating-10 button.blog_r2-unit {left: 25px;}
+.blog_unit-rating-10 button.blog_r2-unit:hover {width: 50px;}
+.blog_unit-rating-10 button.blog_r3-unit {left: 50px;}
+.blog_unit-rating-10 button.blog_r3-unit:hover {width: 75px;}
+.blog_unit-rating-10 button.blog_r4-unit {left: 75px;}
+.blog_unit-rating-10 button.blog_r4-unit:hover {width: 100px;}
+.blog_unit-rating-10 button.blog_r5-unit {left: 100px;}
+.blog_unit-rating-10 button.blog_r5-unit:hover {width: 125px;}
+.blog_unit-rating-10 button.blog_r6-unit {left: 125px;}
+.blog_unit-rating-10 button.blog_r6-unit:hover {width: 150px;}
+.blog_unit-rating-10 button.blog_r7-unit {left: 150px;}
+.blog_unit-rating-10 button.blog_r7-unit:hover {width: 175px;}
+.blog_unit-rating-10 button.blog_r8-unit {left: 175px;}
+.blog_unit-rating-10 button.blog_r8-unit:hover {width: 200px;}
+.blog_unit-rating-10 button.blog_r9-unit {left: 200px;}
+.blog_unit-rating-10 button.blog_r9-unit:hover {width: 225px;}
+.blog_unit-rating-10 button.blog_r10-unit {left: 225px;}
+.blog_unit-rating-10 button.blog_r10-unit:hover {width: 250px;}
 
 /* rating with likes */
 .blog-rate-dislike {

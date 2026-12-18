@@ -26,9 +26,9 @@ use XoopsModules\Publisher\{
 /** @var Helper $helper */
 /** @var VoteHandler $voteHandler */
 require __DIR__ . '/header.php';
-$op     = Request::getCmd('op', 'list');
-$source = Request::getInt('source', 0);
-$itemId = Request::getInt('itemid', 0);
+$op     = Request::getCmd('op', 'list', 'POST');
+$source = Request::getInt('source', 0, 'POST');
+$itemId = Request::getInt('itemid', 0, 'POST');
 
 $voteHandler    = $helper->getHandler('Vote');
 $articleHandler = $helper->getHandler('Item');
@@ -41,23 +41,16 @@ switch ($op) {
         \redirect_header('index.php', 3, _NOPERM);
         break;
     case 'save':
-        // Security Check
-        if ($GLOBALS['xoopsSecurity']->check()) {
-            \redirect_header('index.php', 3, \implode(',', $GLOBALS['xoopsSecurity']->getErrors()));
+        Utility::requireFormToken();
+        $rating = Request::getInt('rating', 0, 'POST');
+        if ($itemId < 1 || !in_array($source, [Constants::TABLE_CATEGORY, Constants::TABLE_ARTICLE], true)) {
+            redirect_header('index.php', 3, _MA_PUBLISHER_RATING_VOTE_BAD);
         }
-        $rating = Request::getInt('rating', 0);
-
-        $redir = Request::getString('HTTP_REFERER', '', 'SERVER');
-        if (Constants::TABLE_CATEGORY === $source) {
-            $redir = 'category.php?op=show&amp;itemid=' . $itemId;
-        }
-        if (Constants::TABLE_ARTICLE === $source) {
-            $redir = 'item.php?op=show&amp;itemid=' . $itemId;
-        }
+        $redir = ($source === Constants::TABLE_CATEGORY ? 'category.php' : 'item.php') . '?op=show&amp;itemid=' . $itemId;
 
         // Check permissions
         $rateAllowed = false;
-        $groups      = (isset($xoopsUser) && \is_object($xoopsUser)) ? $xoopsUser->getGroups() : XOOPS_GROUP_ANONYMOUS;
+        $groups      = (isset($xoopsUser) && \is_object($xoopsUser)) ? $xoopsUser->getGroups() : [XOOPS_GROUP_ANONYMOUS];
         foreach ($groups as $group) {
             if (XOOPS_GROUP_ADMIN == $group || \in_array($group, $helper->getConfig('ratingbar_groups'), true)) {
                 $rateAllowed = true;
@@ -72,6 +65,9 @@ switch ($op) {
         //        switch ((int)$helper->getConfig('ratingbars')) {
 
         $articleObj = $articleHandler->get($itemId);
+        if (!$articleObj) {
+            redirect_header('index.php', 3, _MA_PUBLISHER_RATING_VOTE_BAD);
+        }
         $votingType = (int)$articleObj->votetype();
         switch ($votingType) {
             case Constants::RATING_NONE:

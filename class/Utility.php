@@ -1421,15 +1421,17 @@ class Utility extends Common\SysUtility
         $rater .= '<div id="unit_ul' . $itemId . '" class="publisher_unit-rating" style="width:' . $ratingUnitWidth * $units . 'px;">';
         $rater .= '<div class="publisher_current-rating" style="width:' . $ratingWidth . 'px;">' . \_MD_PUBLISHER_VOTE_RATING . ' ' . $rating2 . '/' . $units . '</div>';
 
-        for ($ncount = 1; $ncount <= $units; ++$ncount) {
-            // loop from 1 to the number of units
-            if (!$voted) {
-                // if the user hasn't yet voted, draw the voting stars
-                $rater .= '<div><a href="' . PUBLISHER_URL . '/rate.php?itemid=' . $itemId . '&amp;rating=' . $ncount . '" title="' . $ncount . ' ' . \_MD_PUBLISHER_VOTE_OUTOF . ' ' . $units . '" class="publisher_r' . $ncount . '-unit rater" rel="nofollow">' . $ncount . '</a></div>';
+        if (!$voted) {
+            $rater .= '<form method="post" action="' . PUBLISHER_URL . '/rate.php">';
+            $rater .= $GLOBALS['xoopsSecurity']->getTokenHTML();
+            $rater .= '<input type="hidden" name="itemid" value="' . (int) $itemId . '">';
+            for ($ncount = 1; $ncount <= $units; ++$ncount) {
+                $rater .= '<div><button type="submit" name="rating" value="' . $ncount . '" title="' . $ncount . ' '
+                    . \_MD_PUBLISHER_VOTE_OUTOF . ' ' . $units . '" class="publisher_r' . $ncount . '-unit rater">'
+                    . $ncount . '</button></div>';
             }
+            $rater .= '</form>';
         }
-
-        $ncount = 0; // resets the count
         $rater  .= '  </div>';
         $rater  .= '  <div';
 

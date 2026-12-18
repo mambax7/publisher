@@ -42,3 +42,23 @@ foreach ([['GET', $valid], ['POST', null], ['POST', 'wrong'], ['POST', $valid]] 
     }
 }
 echo "Form validation passed.\n";
+
+$module = dirname(__DIR__);
+$source = file_get_contents($module . '/vote.php');
+if (!preg_match("/case 'save':\s*Utility::requireFormToken\(\);/", $source)) {
+    throw new RuntimeException('Rating save must use the verified POST guard.');
+}
+$form = file_get_contents($module . '/templates/publisher_vote.tpl');
+if (!str_contains($form, 'method="post"') || !str_contains($form, '<{securityToken}>')
+    || substr_count($form, 'name="rating"') !== 33 || !str_contains($form, 'name="itemid" value="<{$item2.itemid}>"')
+    || str_contains($form, 'vote.php?op=save')) {
+    throw new RuntimeException('Ratings must submit a verified form.');
+}
+echo "Rating form and handler passed.\n";
+
+$legacy = file_get_contents($module . '/rate.php');
+$bar = file_get_contents($module . '/class/Utility.php');
+if (!str_contains($legacy, 'Utility::requireFormToken();') || !str_contains($bar, '/rate.php">')
+    || str_contains($bar, '/rate.php?') || !str_contains($bar, '->getTokenHTML()')) {
+    throw new RuntimeException('Legacy ratings must submit a verified form.');
+}
