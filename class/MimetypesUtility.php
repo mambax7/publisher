@@ -378,6 +378,8 @@ class MimetypesUtility
         $crit  = new \CriteriaCompo();
         $order = Request::getString('order', 'ASC', 'POST');
         $sort  = Request::getString('sort', 'mime_ext', 'POST');
+        $sort  = isset($aSortBy[$sort]) ? $sort : 'mime_ext';
+        $order = isset($aOrderBy[$order]) ? $order : 'ASC';
 
         $crit->setOrder($order);
         $crit->setStart($start);
@@ -515,6 +517,8 @@ class MimetypesUtility
 
         $order = Request::getString('order', 'ASC');
         $sort  = Request::getString('sort', 'mime_name');
+        $sort  = isset($aSortBy[$sort]) ? $sort : 'mime_name';
+        $order = isset($aOrderBy[$order]) ? $order : 'ASC';
 
         Utility::cpHeader();
         //publisher_adminMenu(4, _AM_PUBLISHER_MIMETYPES . " > " . _AM_PUBLISHER_BUTTON_SEARCH);
