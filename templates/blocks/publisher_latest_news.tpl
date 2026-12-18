@@ -181,6 +181,10 @@
             //Display the caption
             $('#pub_slideshow1-caption').css({opacity: 0.7, bottom: 0});
 
+            if ($('ul.pub_slideshow1 > li:not(.caption)').length < 2) {
+                return;
+            }
+
             //Call the gallery function to run the slideshow
             var timer = setInterval('gallery()', speed);
 
@@ -251,6 +255,7 @@
     <script type="text/javascript">
         jQuery(document).ready(function () {
             jQuery('#lofslidecontent45').lofJSidernews({
+                auto: jQuery('#lofslidecontent45 .lof-main-wapper > li').length > 1,
                 interval: 4000,
                 direction: 'opacity',
                 duration: 1000,
