@@ -186,12 +186,27 @@ $xoopsDB = new class {
 $xoopsDB->conn = $xoopsDB;
 $folder = XOOPS_UPLOAD_PATH . '/publisher';
 $file = $folder . '/7_XoopsHappyBirthday2015a.jpg';
+$module = new XoopsModule();
+if (!publisher_repair_sample_file($module) || !$xoopsDB->record) {
+    throw new RuntimeException('An unavailable folder cannot prove the file is absent.');
+}
 mkdir($folder, 0700, true);
 try {
     touch($file);
     $module = new XoopsModule();
     if (!publisher_repair_sample_file($module) || !$xoopsDB->record || $module->error !== '') {
         throw new RuntimeException('Existing upload was not preserved.');
+    }
+    if (DIRECTORY_SEPARATOR === '/') {
+        try {
+            chmod($folder, 0400);
+            clearstatcache();
+            if (!file_exists($file) && (!publisher_repair_sample_file($module) || !$xoopsDB->record)) {
+                throw new RuntimeException('An unsearchable folder hid the upload.');
+            }
+        } finally {
+            chmod($folder, 0700);
+        }
     }
     unlink($file);
     if (!publisher_repair_sample_file($module) || $xoopsDB->record || !str_contains($module->error, basename($file))) {

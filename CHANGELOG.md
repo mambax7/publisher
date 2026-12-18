@@ -7,7 +7,7 @@
 - Date the club sample when it loads. Saved sets retain their original dates. Clear removes unused club uploads.
 - Shorten the Image Manager button labels and keep their descriptions in English and Arabic.
 - Remove the missing birthday image reference from the English and Arabic samples so they export correctly.
-- On update, remove the stale sample record only if the corresponding upload is missing.
+- On update, remove the stale sample record only when a directory listing confirms the upload is missing.
 - A native speaker has not yet reviewed the Arabic sample. Please report any corrections.
 
 <h2>2.0.0 RC2 [2026-12-16]</h2>

@@ -30,7 +30,8 @@ function publisher_repair_sample_file(\XoopsModule $module): bool
 {
     $filename = '7_XoopsHappyBirthday2015a.jpg';
     $folder = XOOPS_UPLOAD_PATH . '/publisher';
-    if (file_exists($folder . '/' . $filename) || (is_dir($folder) && !is_readable($folder))) {
+    $entries = @scandir($folder);
+    if ($entries === false || in_array($filename, $entries, true) || file_exists($folder . '/' . $filename)) {
         return true;
     }
 
