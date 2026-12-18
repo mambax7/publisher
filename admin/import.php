@@ -31,15 +31,14 @@ $op = Request::getString('op', Request::getString('op', 'none', 'GET'), 'POST');
 
 switch ($op) {
     case 'importExecute':
-        if (!$GLOBALS['xoopsSecurity']->check()) {
-            redirect_header('import.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+        Utility::requireFormToken();
+        $importfile = Request::getString('importfile', '', 'POST');
+        $importers = ['ams', 'cjaycontent', 'fmcontent', 'news', 'smartsection', 'wfsection', 'xfsection', 'xnews'];
+        if (!in_array($importfile, $importers, true)) {
+            redirect_header('import.php', 3, _NOPERM);
+            return;
         }
-        $importfile = Request::getString('importfile', 'nonselected', 'POST');
-        $importfile_path = $GLOBALS['xoops']->path(
-            'modules/' . $helper->getModule()
-                                ->dirname() . '/admin/import/' . $importfile . '.php'
-        );
-        require_once $importfile_path;
+        require_once __DIR__ . '/import/' . $importfile . '.php';
         break;
     case 'default':
     default:
@@ -174,6 +173,7 @@ switch ($op) {
             $sform->addElement(new \XoopsFormHidden('xnews_version', (string)$xnews_version));
             $sform->addElement(new \XoopsFormHidden('ams_version', (string)$ams_version));
             $sform->addElement(new \XoopsFormHidden('cjaycontent_version', (string)$cjaycontent_version));
+            $sform->addElement(new \XoopsFormHidden('fmcontent_version', (string)$fmcontent_version));
             $sform->addElement(new \XoopsFormHidden('smartsection_version', (string)$smartsection_version));
             $sform->display();
             unset($hidden);

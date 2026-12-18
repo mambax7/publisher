@@ -41,6 +41,9 @@ foreach ([['GET', $valid], ['POST', null], ['POST', 'wrong'], ['POST', $valid]] 
         throw new RuntimeException('Unexpected form result.');
     }
 }
+if (Utility::verifyFormToken()) {
+    throw new RuntimeException('A submitted token must be single-use.');
+}
 echo "Form validation passed.\n";
 
 $module = dirname(__DIR__);
@@ -62,3 +65,35 @@ if (!str_contains($legacy, 'Utility::requireFormToken();') || !str_contains($bar
     || str_contains($bar, '/rate.php?') || !str_contains($bar, '->getTokenHTML()')) {
     throw new RuntimeException('Legacy ratings must submit a verified form.');
 }
+
+$dispatcher = file_get_contents($module . '/admin/import.php');
+if (!preg_match("/case 'importExecute':\s*Utility::requireFormToken\(\);/", $dispatcher)
+    || !str_contains($dispatcher, "xoops_getenv('SCRIPT_NAME'), 'post', true")) {
+    throw new RuntimeException('The import selector requires a verified form.');
+}
+foreach (['ams', 'cjaycontent', 'fmcontent', 'news', 'smartsection', 'wfsection', 'xfsection', 'xnews'] as $name) {
+    $import = file_get_contents("$module/admin/import/$name.php");
+    if (!preg_match('/if \(\'go\' === \$op\) \{\s*Utility::requireFormToken\(\);/', $import)
+        || !preg_match('/new \\\\XoopsThemeForm\(.*\'import_form\'.*\'post\', true\);/', $import)) {
+        throw new RuntimeException("Expected a verified import form for $name.");
+    }
+}
+foreach (['ajax_rating', 'ajax_upload'] as $name) {
+    $source = file_get_contents("$module/include/$name.php");
+    if (!str_contains($source, 'if (!Utility::verifyFormToken())')) {
+        throw new RuntimeException("Expected AJAX form verification for $name.");
+    }
+}
+$upload = file_get_contents($module . '/class/Form/ItemForm.php');
+$rating = file_get_contents($module . '/assets/js/rating.js');
+if (!str_contains($upload, '"XOOPS_TOKEN_REQUEST": uploadToken')
+    || !str_contains($bar, 'data-rating-url=')
+    || !str_contains($rating, 'new FormData(form)')) {
+    throw new RuntimeException('AJAX forms must send the form token.');
+}
+$migration = file_get_contents("$module/admin/migrate.php");
+if (!preg_match('/in_array\(\$op, \[\'migrate\', \'confirmwrite\'\], true\)\) \{\s*Utility::requireFormToken\(\);/', $migration)
+    || !str_contains($migration, '->getTokenHTML()') || !str_contains($migration, 'xoops_confirm(')) {
+    throw new RuntimeException('Migration and schema writes require verified forms.');
+}
+echo "Import, AJAX and schema form contracts passed.\n";

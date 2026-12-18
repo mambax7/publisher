@@ -19,73 +19,43 @@
 
 use Xmf\Request;
 use XoopsModules\Publisher\{
-    GroupPermHandler,
+    Constants,
     Helper,
-    Rating
+    Rating,
+    Utility
 };
 
 require_once \dirname(__DIR__) . '/header.php';
+$GLOBALS['xoopsLogger']->activated = false;
+header('Cache-Control: no-store');
+
+$itemId = Request::getInt('itemid', 0, 'POST');
+$rating = Request::getInt('rating', 0, 'POST');
+if (!Utility::verifyFormToken()) {
+    echo "unit_long$itemId|" . _NOPERM;
+    return;
+}
+
 $helper = Helper::getInstance();
-
-error_reporting(0);
-/** @var \XoopsLogger $xoopsLogger */
-$xoopsLogger->activated = false;
-
-header('Cache-Control: no-cache');
-header('Pragma: nocache');
-
-//getting the values
-$rating = Request::getInt('rating', 0, 'GET');
-$itemId = Request::getInt('itemid', 0, 'GET');
-
 $helper->loadLanguage('main');
-$groups = $GLOBALS['xoopsUser'] ? $GLOBALS['xoopsUser']->getGroups() : XOOPS_GROUP_ANONYMOUS;
-/** @var GroupPermHandler $grouppermHandler */
-$grouppermHandler = $helper->getHandler('GroupPerm');
-/** @var \XoopsConfigHandler $configHandler */
-$configHandler = xoops_getHandler('config');
-$moduleId      = $helper->getModule()->getVar('mid');
-
-//Checking permissions
-//if (!$helper->getConfig('perm_rating') || !$grouppermHandler->checkRight('global', _PUBLISHER_RATE, $groups, $moduleId)) {
-//    $output = "unit_long$itemId|" . _NOPERM . "\n";
-//    echo $output;
-//    exit();
-//}
-
-try {
-    if (!$helper->getConfig('perm_rating') || !$grouppermHandler->checkRight('global', _PUBLISHER_RATE, $groups, $moduleId)) {
-        throw new RuntimeException(_NOPERM);
-    }
-} catch (\Throwable $e) {
-    $helper->addLog($e);
-    //    redirect_header('<script>javascript:history.go(-1)</script>', 1, _NOPERM);
-    $output = "unit_long$itemId|" . _NOPERM . "\n";
-    echo $output;
+$groups = $GLOBALS['xoopsUser'] ? $GLOBALS['xoopsUser']->getGroups() : [XOOPS_GROUP_ANONYMOUS];
+$moduleId = $helper->getModule()->getVar('mid');
+if (!$helper->getConfig('perm_rating')
+    || !$helper->getHandler('GroupPerm')->checkRight('global', Constants::PUBLISHER_RATE, $groups, $moduleId)) {
+    echo "unit_long$itemId|" . _NOPERM;
+    return;
 }
 
 $ratingUnitWidth = 30;
-$units           = 5;
-
-//if ($rating > 5 || $rating < 1) {
-//    $output = "unit_long$itemId|" . _MD_PUBLISHER_VOTE_BAD . "\n";
-//    echo $output;
-//    exit();
-//}
-
-try {
-    if ($rating > 5 || $rating < 1) {
-        throw new RuntimeException(_MD_PUBLISHER_VOTE_BAD);
-    }
-} catch (\Throwable $e) {
-    $helper->addLog($e);
-    //    redirect_header('<script>javascript:history.go(-1)</script>', 1, _NOPERM);
-    $output = "unit_long$itemId|" . _MD_PUBLISHER_VOTE_BAD . "\n";
-    echo $output;
+$units = 5;
+if ($itemId < 1 || $rating < 1 || $rating > $units) {
+    echo "unit_long$itemId|" . _MD_PUBLISHER_VOTE_BAD;
+    return;
 }
 
-$criteria   = new \Criteria('itemid', $itemId);
-$ratingObjs = $helper->getHandler('Rating')->getObjects($criteria);
+$criteria = new \Criteria('itemid', $itemId);
+$ratingHandler = $helper->getHandler('Rating');
+$ratingObjs = $ratingHandler->getObjects($criteria);
 
 $uid           = is_object($GLOBALS['xoopsUser']) ? $GLOBALS['xoopsUser']->getVar('uid') : 0;
 $count         = count($ratingObjs);
@@ -101,57 +71,46 @@ foreach ($ratingObjs as $ratingObj) {
     }
 }
 
-//if ($voted) {
-//    $output = "unit_long$itemId|" . _MD_PUBLISHER_VOTE_ALREADY . "\n";
-//    echo $output;
-//    exit();
-//}
-
-try {
-    if ($voted) {
-        throw new RuntimeException(_MD_PUBLISHER_VOTE_ALREADY);
-    }
-} catch (\Throwable $e) {
-    $helper->addLog($e);
-    //    redirect_header('<script>javascript:history.go(-1)</script>', 1, _NOPERM);
-    $output = "unit_long$itemId|" . _MD_PUBLISHER_VOTE_ALREADY . "\n";
-    echo $output;
+if ($voted) {
+    echo "unit_long$itemId|" . _MD_PUBLISHER_VOTE_ALREADY;
+    return;
 }
 
-$newRatingObj = $helper->getHandler('Rating')->create();
+$newRatingObj = $ratingHandler->create();
 $newRatingObj->setVar('itemid', $itemId);
 $newRatingObj->setVar('ip', $ip);
 $newRatingObj->setVar('uid', $uid);
 $newRatingObj->setVar('rate', $rating);
 $newRatingObj->setVar('date', time());
-$helper->getHandler('Rating')->insert($newRatingObj);
+if (!$ratingHandler->insert($newRatingObj)) {
+    echo "unit_long$itemId|" . _MD_PUBLISHER_VOTE_BAD;
+    return;
+}
 
 $currentRating += $rating;
 ++$count;
 
-$helper->getHandler('Item')->updateAll('rating',number_format((float)$currentRating / $count, 4), $criteria, true);
-$helper->getHandler('Item')->updateAll('votes', $count, $criteria, true);
+$itemHandler = $helper->getHandler('Item');
+if (!$itemHandler->updateAll('rating', number_format($currentRating / $count, 4), $criteria, true)
+    || !$itemHandler->updateAll('votes', $count, $criteria, true)) {
+    echo "unit_long$itemId|" . _MA_PUBLISHER_RATING_ERROR1;
+    return;
+}
 
-$tense = 1 == $count ? _MD_PUBLISHER_VOTE_VOTE : _MD_PUBLISHER_VOTE_VOTES; //plural form votes/vote
+$average = number_format($currentRating / $count, 2);
+$tense = 1 === $count ? _MD_PUBLISHER_VOTE_VOTE : _MD_PUBLISHER_VOTE_VOTES; //plural form votes/vote
 
 // $newBack is what gets 'drawn' on your page after a successful 'AJAX/Javascript' vote
 $newBack = [];
 
-$newBack[] .= '<div class="publisher_unit-rating" style="width:' . $units * $ratingUnitWidth . 'px;">';
-$newBack[] .= '<div class="publisher_current-rating" style="width:' . (0 !== $count ?number_format((float)$currentRating / $count, 2) * $ratingUnitWidth : 0) . 'px;">' . _MD_PUBLISHER_VOTE_RATING . '</div>';
-$newBack[] .= '<div class="publisher_r1-unit">1</div>';
-$newBack[] .= '<div class="publisher_r2-unit">2</div>';
-$newBack[] .= '<div class="publisher_r3-unit">3</div>';
-$newBack[] .= '<div class="publisher_r4-unit">4</div>';
-$newBack[] .= '<div class="publisher_r5-unit">5</div>';
-$newBack[] .= '<div class="publisher_r6-unit">6</div>';
-$newBack[] .= '<div class="publisher_r7-unit">7</div>';
-$newBack[] .= '<div class="publisher_r8-unit">8</div>';
-$newBack[] .= '<div class="publisher_r9-unit">9</div>';
-$newBack[] .= '<div class="publisher_r10-unit">10</div>';
-$newBack[] .= '</div>';
-$newBack[] .= '<div class="publisher_voted">' . _MD_PUBLISHER_VOTE_RATING . ' <strong>' . (0 !== $count ?number_format((float)$currentRating / $count, 2) : 0) . '</strong>/' . $units . ' (' . $count . ' ' . $tense . ')</div>';
-$newBack[] .= '<div class="publisher_thanks">' . _MD_PUBLISHER_VOTE_THANKS . '</div>';
+$newBack[] = '<div class="publisher_unit-rating" style="width:' . $units * $ratingUnitWidth . 'px;">';
+$newBack[] = '<div class="publisher_current-rating" style="width:' . $average * $ratingUnitWidth . 'px;">' . _MD_PUBLISHER_VOTE_RATING . '</div>';
+for ($unit = 1; $unit <= $units; ++$unit) {
+    $newBack[] = '<div class="publisher_r' . $unit . '-unit">' . $unit . '</div>';
+}
+$newBack[] = '</div>';
+$newBack[] = '<div class="publisher_voted">' . _MD_PUBLISHER_VOTE_RATING . ' <strong>' . $average . '</strong>/' . $units . ' (' . $count . ' ' . $tense . ')</div>';
+$newBack[] = '<div class="publisher_thanks">' . _MD_PUBLISHER_VOTE_THANKS . '</div>';
 
 $allnewback = implode("\n", $newBack);
 

@@ -91,14 +91,109 @@ class Utility extends Common\SysUtility
         return PUBLISHER_URL . '/thumb.php?src=' . rawurlencode($image) . ($width > 0 ? '&amp;w=' . $width : '');
     }
 
-    public static function requireFormToken(): void
+    public static function verifyFormToken(): bool
     {
         $token = $_POST['XOOPS_TOKEN_REQUEST'] ?? null;
-        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !is_string($token) || $token === ''
-            || !$GLOBALS['xoopsSecurity']->check(true, $token)) {
+
+        return Request::getMethod() === 'POST' && is_string($token) && $token !== ''
+            && $GLOBALS['xoopsSecurity']->check(true, $token);
+    }
+
+    public static function requireFormToken(): void
+    {
+        if (!self::verifyFormToken()) {
             \redirect_header('index.php', 3, \_NOPERM);
             exit;
         }
+    }
+
+    public static function importSourceId(string $dirname): int
+    {
+        $source = \xoops_getHandler('module')->getByDirname($dirname);
+        if (!$source || !$source->mid()) {
+            throw new \RuntimeException(\_CO_PUBLISHER_ERROR);
+        }
+
+        return (int) $source->mid();
+    }
+
+    public static function importComments(int $sourceId, array $articleIds): void
+    {
+        if (!$articleIds) {
+            return;
+        }
+        $handler = \xoops_getHandler('comment');
+        $publisherId = Helper::getInstance()->getModule()->mid();
+        foreach ($handler->getObjects(new \Criteria('com_modid', $sourceId)) as $comment) {
+            $oldId = (int) $comment->getVar('com_itemid');
+            if (!isset($articleIds[$oldId])) {
+                continue;
+            }
+            $comment->setVar('com_itemid', $articleIds[$oldId]);
+            $comment->setVar('com_modid', $publisherId);
+            $comment->setNew();
+            $message = $handler->insert($comment) ? \_AM_PUBLISHER_IMPORTED_COMMENT : \_AM_PUBLISHER_IMPORTED_COMMENT_ERROR;
+            echo '&nbsp;&nbsp;' . sprintf($message, $comment->getVar('com_title')) . '<br>';
+        }
+    }
+
+    /** Register story images once per confirmed import, outside the category loop. */
+    public static function importStoryImages(string $source): int
+    {
+        [$directory, $table] = match ($source) {
+            'ams' => ['AMS', 'ams_article'],
+            'xnews' => ['xnews', 'nw_stories'],
+        };
+        $imageCategoryId = self::importImageCategoryId();
+        $src = $GLOBALS['xoops']->path('uploads/' . $directory . '/topics/');
+        if (is_dir($src)) {
+            self::recurseCopy($src, $GLOBALS['xoops']->path('uploads'));
+        }
+        $images = $GLOBALS['xoopsDB']->prefix('image');
+        $stories = $GLOBALS['xoopsDB']->prefix($table);
+        $sql = "INSERT INTO $images (image_name, image_nicename, image_mimetype, image_display, image_weight, imgcat_id)
+            SELECT DISTINCT s.picture, RIGHT(s.picture, 13), CONCAT('image/', RIGHT(s.picture, 3)), 1, 0, $imageCategoryId
+            FROM $stories s
+            WHERE s.picture <> '' AND NOT EXISTS (
+                SELECT 1 FROM $images i WHERE i.image_name = s.picture AND i.imgcat_id = $imageCategoryId
+            )";
+        if (!$GLOBALS['xoopsDB']->exec($sql)) {
+            throw new \RuntimeException(\_CO_PUBLISHER_ERROR);
+        }
+
+        return $imageCategoryId;
+    }
+
+    private static function importImageCategoryId(): int
+    {
+        $categories = \xoops_getHandler('imagecategory');
+        $existing = $categories->getObjects(new \Criteria('imgcat_name', PUBLISHER_DIRNAME));
+        if ($existing) {
+            return (int) $existing[0]->getVar('imgcat_id');
+        }
+
+        $category = $categories->create();
+        $category->setVar('imgcat_name', PUBLISHER_DIRNAME);
+        $category->setVar('imgcat_maxsize', $GLOBALS['xoopsModuleConfig']['maximum_filesize']);
+        $category->setVar('imgcat_maxwidth', $GLOBALS['xoopsModuleConfig']['maximum_image_width']);
+        $category->setVar('imgcat_maxheight', $GLOBALS['xoopsModuleConfig']['maximum_image_height']);
+        $category->setVar('imgcat_display', 1);
+        $category->setVar('imgcat_weight', 0);
+        $category->setVar('imgcat_storetype', 'file');
+        $category->setVar('imgcat_type', 'C');
+        if (!$categories->insert($category)) {
+            throw new \RuntimeException(\_CO_PUBLISHER_ERROR);
+        }
+
+        $id = (int) $category->getVar('imgcat_id');
+        $permissions = \xoops_getHandler('groupperm');
+        foreach (['imgcat_read', 'imgcat_write'] as $permission) {
+            if (!$permissions->addRight($permission, $id, XOOPS_GROUP_ADMIN)) {
+                throw new \RuntimeException(\_CO_PUBLISHER_ERROR);
+            }
+        }
+
+        return $id;
     }
 
     /**
@@ -1422,7 +1517,8 @@ class Utility extends Common\SysUtility
         $rater .= '<div class="publisher_current-rating" style="width:' . $ratingWidth . 'px;">' . \_MD_PUBLISHER_VOTE_RATING . ' ' . $rating2 . '/' . $units . '</div>';
 
         if (!$voted) {
-            $rater .= '<form method="post" action="' . PUBLISHER_URL . '/rate.php">';
+            $rater .= '<form method="post" data-rating-url="' . PUBLISHER_URL . '/include/ajax_rating.php"'
+                . ' action="' . PUBLISHER_URL . '/rate.php">';
             $rater .= $GLOBALS['xoopsSecurity']->getTokenHTML();
             $rater .= '<input type="hidden" name="itemid" value="' . (int) $itemId . '">';
             for ($ncount = 1; $ncount <= $units; ++$ncount) {

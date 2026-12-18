@@ -28,7 +28,7 @@ use XoopsModules\Publisher\{
 require __DIR__ . '/header.php';
 $op     = Request::getCmd('op', 'list', 'POST');
 $source = Request::getInt('source', 0, 'POST');
-$itemId = Request::getInt('itemid', 0, 'POST');
+$itemId = Request::getInt('itemid', Request::getInt('id', 0, 'POST'), 'POST');
 
 $voteHandler    = $helper->getHandler('Vote');
 $articleHandler = $helper->getHandler('Item');

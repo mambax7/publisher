@@ -1,5 +1,11 @@
 <h1>Publisher changelog</h1>
 
+<h2>Unreleased</h2>
+
+- Use verified forms for ratings, article image uploads, legacy imports and schema changes.
+- Keep the article form valid across repeated uploads. Prepare AMS and xNews images when the import is submitted.
+- Import permissions and matching comments from the source module. Restore categorized FmContent and WF-Section and XF-Section article imports.
+
 <h2>2.0.0 RC3 [2026-12-18]</h2>
 
 - Require webmaster access for upload restores and roll back new uploads on failed imports.

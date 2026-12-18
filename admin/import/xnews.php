@@ -61,71 +61,7 @@ if ('start' === $op) {
         } else {
             echo '<span style="color: #567; margin: 3px 0 12px 0; font-size: small; display: block; ">' . sprintf(_AM_PUBLISHER_IMPORT_MODULE_FOUND, $importFromModuleName, $totalArticles, $totalCat) . '</span>';
 
-            $form = new \XoopsThemeForm(_AM_PUBLISHER_IMPORT_SETTINGS, 'import_form', PUBLISHER_ADMIN_URL . "/import/$scriptname");
-
-            //---------- mb ------------------
-            // add 'publisher' category to 'imagecategory' table
-
-            //            if (!$GLOBALS['xoopsSecurity']->check()) {
-            //                redirect_header('admin.php?fct=images', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
-            //            }
-
-            $imageCategoryHandler = xoops_getHandler('imagecategory');
-            $imagecategory        = $imageCategoryHandler->create();
-            //            $imagecategory->setVar('imgcat_name', $imgcat_name);
-            $imagecategory->setVar('imgcat_name', PUBLISHER_DIRNAME); //$imgcat_name);
-            $imagecategory->setVar('imgcat_maxsize', $GLOBALS['xoopsModuleConfig']['maximum_filesize']); //$imgcat_maxsize);
-            $imagecategory->setVar('imgcat_maxwidth', $GLOBALS['xoopsModuleConfig']['maximum_image_width']); //$imgcat_maxwidth);
-            $imagecategory->setVar('imgcat_maxheight', $GLOBALS['xoopsModuleConfig']['maximum_image_height']); //$imgcat_maxheight);
-            //            $imgcat_display = empty($imgcat_display) ? 0 : 1;
-            $imagecategory->setVar('imgcat_display', 1); //$imgcat_display);
-            $imagecategory->setVar('imgcat_weight', 0); //$imgcat_weight);
-            $imagecategory->setVar('imgcat_storetype', 'file'); //$imgcat_storetype);
-            $imagecategory->setVar('imgcat_type', 'C');
-
-            try {
-                $imageCategoryHandler->insert($imagecategory);
-            } catch (\Throwable $e) {
-                echo "Caught exception: : couldn't insert Image Category " . $e->getMessage() . 'n';
-            }
-
-            $newid                    = $imagecategory->getVar('imgcat_id');
-            $imagecategorypermHandler = xoops_getHandler('groupperm');
-            if (!isset($readgroup)) {
-                $readgroup = [];
-            }
-            if (!in_array(XOOPS_GROUP_ADMIN, $readgroup, true)) {
-                $readgroup[] = XOOPS_GROUP_ADMIN;
-            }
-            foreach ($readgroup as $rgroup) {
-                $imagecategoryperm = $imagecategorypermHandler->create();
-                $imagecategoryperm->setVar('gperm_groupid', $rgroup);
-                $imagecategoryperm->setVar('gperm_itemid', $newid);
-                $imagecategoryperm->setVar('gperm_name', 'imgcat_read');
-                $imagecategoryperm->setVar('gperm_modid', 1);
-                $imagecategorypermHandler->insert($imagecategoryperm);
-                unset($imagecategoryperm);
-            }
-            //            unset($rgroup);
-
-            if (!isset($writegroup)) {
-                $writegroup = [];
-            }
-            if (!in_array(XOOPS_GROUP_ADMIN, $writegroup, true)) {
-                $writegroup[] = XOOPS_GROUP_ADMIN;
-            }
-            foreach ($writegroup as $wgroup) {
-                $imagecategoryperm = $imagecategorypermHandler->create();
-                $imagecategoryperm->setVar('gperm_groupid', $wgroup);
-                $imagecategoryperm->setVar('gperm_itemid', $newid);
-                $imagecategoryperm->setVar('gperm_name', 'imgcat_write');
-                $imagecategoryperm->setVar('gperm_modid', 1);
-                $imagecategorypermHandler->insert($imagecategoryperm);
-                unset($imagecategoryperm);
-            }
-            //            unset($wgroup);
-
-            //---------- mb ------------------
+            $form = new \XoopsThemeForm(_AM_PUBLISHER_IMPORT_SETTINGS, 'import_form', PUBLISHER_ADMIN_URL . "/import/$scriptname", 'post', true);
 
             // Categories to be imported
             $sql = 'SELECT cat.topic_id, cat.topic_pid, cat.topic_title, COUNT(art.storyid) FROM ' . $GLOBALS['xoopsDB']->prefix('nw_topics') . ' AS cat INNER JOIN ' . $GLOBALS['xoopsDB']->prefix('nw_stories') . ' AS art ON cat.topic_id=art.topicid GROUP BY art.topicid';
@@ -171,12 +107,12 @@ if ('start' === $op) {
 }
 
 if ('go' === $op) {
+    Utility::requireFormToken();
     Utility::cpHeader();
     //publisher_adminMenu(-1, _AM_PUBLISHER_IMPORT);
     // require_once  \dirname(__DIR__, 2) . '/include/common.php';
     Utility::openCollapsableBar('xnewsimportgo', 'xnewsimportgoicon', sprintf(_AM_PUBLISHER_IMPORT_FROM, $importFromModuleName), _AM_PUBLISHER_IMPORT_RESULT);
-    $moduleId = $helper->getModule()
-                       ->getVar('mid');
+    $moduleId = Utility::importSourceId(DIRNAME);
 
     /** @var \XoopsGroupPermHandler $grouppermHandler */
     $grouppermHandler = xoops_getHandler('groupperm');
@@ -192,34 +128,7 @@ if ('go' === $op) {
 
     $newCatArray     = [];
     $newArticleArray = [];
-    /** @var XoopsImagecategoryHandler $imageCategoryHandler */
-    $imageCategoryHandler = xoops_getHandler('imagecategory');
-    //    $criteria = new \CriteriaCombo;
-
-    //     get the total number of subcats for this category
-    //     $criteria = new \CriteriaCompo();
-    //     $criteria->add(new \Criteria('imagecategory', $catObj->getVar('cid'), '='));
-    //     $childCount = (int)($mylinksCatHandler->getCount($criteria));
-
-    $criteria        = new \Criteria('imgcat_name', PUBLISHER_DIRNAME);
-    $imageCategoryId = $imageCategoryHandler->getObjects($criteria);
-
-    //    $criteria = new \CriteriaCompo();
-    //    $criteria->add(new \Criteria('imagecategory', PUBLISHER_DIRNAME, '='));
-
-    //    $newid = $imageCategoryId->getVar('imgcat_id');
-    $newid = $imageCategoryId[0]->vars['imgcat_id']['value'];
-    //    $newid = $imageCategoryId[0]->vars['imgcat_id'];
-
-    //    $select_form = new \XoopsFormSelect('', $name_current, array(), 1);
-    //    $select_form->addOption('', _SELECT);
-    //    $select_form->addOptionArray($writerHandler->getList($criteria));
-
-    //    $sql = 'SELECT * FROM ' . $GLOBALS['xoopsDB']->prefix('imagecategory') . ' WHERE imgcat_name=' . PUBLISHER_DIRNAME;
-    //            $resultImageCategory = $GLOBALS['xoopsDB']->query($sql);
-    //
-    //
-    //    $newid = $resultImageCategory->getVar('imgcat_id');
+    $imageCategoryId = Utility::importStoryImages(DIRNAME);
 
     $oldToNew = [];
     while (false !== ($arrCat = (($GLOBALS['xoopsDB']->isResultSet($resultCat) && ($resultCat instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($resultCat) : false))) {
@@ -242,27 +151,6 @@ if ('go' === $op) {
         if (('blank.gif' !== $arrCat['topic_imgurl']) && ('' !== $arrCat['topic_imgurl'])) {
             if (copy($GLOBALS['xoops']->path('uploads/xnews/topics/' . $arrCat['topic_imgurl']), $GLOBALS['xoops']->path('uploads/' . PUBLISHER_DIRNAME . '/images/category/' . $arrCat['topic_imgurl']))) {
                 $categoryObj->setVar('image', $arrCat['topic_imgurl']);
-
-                //======== there is no need to add the category images to Image Manager, because they are handled directly from /images/category/ folder
-
-                /*
-
-                  $imageHandler = xoops_getHandler('image');
-                  $image = $imageHandler->create();
-                  $image->setVar('image_name', $arrCat['topic_imgurl']);//'images/' . $uploader->getSavedFileName());
-                  $image->setVar('image_nicename', mb_substr($arrCat['topic_imgurl'],-13)); //$imageNiceName);
-                  $image->setVar('image_mimetype', 'image/'. mb_substr($arrCat['topic_imgurl'],-3));//$uploader->getMediaType());
-  //                $image->setVar('image_created', time());
-  //                $image_display = empty($image_display) ? 0 : 1;
-                  $image->setVar('image_display', 1); //$image_display);
-                  $image->setVar('image_weight', 0);//$image_weight);
-                  $image->setVar('imgcat_id', $newid );//$imgcatId);
-                  if (!$imageHandler->insert($image)) {
-                      $err[] = sprintf(_FAILSAVEIMG, $image->getVar('image_nicename'));
-                  }
-
-                  */
-                //============================
             }
         }
 
@@ -271,27 +159,6 @@ if ('go' === $op) {
             echo sprintf(_AM_PUBLISHER_IMPORT_CATEGORY_ERROR, $arrCat['topic_title']) . '<br>';
             continue;
         }
-
-        //copy all images to Image Manager
-        $src = $GLOBALS['xoops']->path('uploads/xnews/topics/');
-        $dst = $GLOBALS['xoops']->path('uploads');
-        Utility::recurseCopy($src, $dst);
-
-        //populate the Image Manager with images from xNews articles (by Bleekk)
-
-        $sql = 'INSERT INTO ' . $GLOBALS['xoopsDB']->prefix('image') . "(`image_name`, `image_nicename`, `image_mimetype`, `image_display`, `image_weight`, `imgcat_id`)
-       SELECT
-       s.picture,
-       RIGHT(s.picture,13) AS nicename,
-       CONCAT('image/', RIGHT(s.picture,3)) AS `mimetype`,
-       1 AS image_display,
-       0 AS image_weight,
-       c.imgcat_id
-       FROM " . $GLOBALS['xoopsDB']->prefix('nw_stories') . ' s, ' . $GLOBALS['xoopsDB']->prefix('imagecategory') . " c
-       WHERE s.picture <> ''
-       AND c.imgcat_name = '" . PUBLISHER_DIRNAME . "'";
-
-        $resultPictures = $GLOBALS['xoopsDB']->exec($sql);
 
         $newCat['newid'] = $categoryObj->categoryid();
         ++$cnt_imported_cat;
@@ -323,18 +190,16 @@ if ('go' === $op) {
             $itemObj->setVar('dobr', !$arrArticle['dobr']);
             $itemObj->setVar('item_tag', $arrArticle['tags']);
             $itemObj->setVar('notifypub', $arrArticle['notifypub']);
-            //-------- image
-
-            /** @var \XoopsImageHandler $imgHandler */
-            $imgHandler = xoops_getHandler('image');
-
-            $criteria   = new \Criteria('image_name', $arrArticle['picture']);
-            $imageId    = $imgHandler->getObjects($criteria);
-            $newImageId = $imageId[0]->vars['image_id']['value'];
-            $itemObj->setVar('image', $newImageId);
-            $itemObj->setVar('images', $newImageId);
-
-            //--------------
+            if (!empty($arrArticle['picture'])) {
+                $criteria = new \CriteriaCompo(new \Criteria('image_name', $arrArticle['picture']));
+                $criteria->add(new \Criteria('imgcat_id', $imageCategoryId));
+                $matches = xoops_getHandler('image')->getObjects($criteria);
+                if ($matches) {
+                    $imageId = (int) $matches[0]->getVar('image_id');
+                    $itemObj->setVar('image', $imageId);
+                    $itemObj->setVar('images', $imageId);
+                }
+            }
 
             $itemObj->setVar('rating', $arrArticle['rating']);
             $itemObj->setVar('votes', $arrArticle['votes']);
@@ -426,29 +291,8 @@ if ('go' === $op) {
     }
     unset($oldid);
 
-    // Looping through the comments to link them to the new articles and module
     echo _AM_PUBLISHER_IMPORT_COMMENTS . '<br>';
-
-    $publisher_module_id = $helper->getModule()
-                                  ->mid();
-
-    /** @var XoopsCommentHandler $commentHandler */
-    $commentHandler = xoops_getHandler('comment');
-    $criteria       = new \CriteriaCompo();
-    $criteria->add(new \Criteria('com_modid', $moduleId));
-    $comments = $commentHandler->getObjects($criteria);
-    /** @var XoopsComment $comment */
-    foreach ($comments as $comment) {
-        $comment->setVar('com_itemid', $newArticleArray[(int)$comment->getVar('com_itemid')]);
-        $comment->setVar('com_modid', $publisher_module_id);
-        $comment->setNew();
-        if ($commentHandler->insert($comment)) {
-            echo '&nbsp;&nbsp;' . sprintf(_AM_PUBLISHER_IMPORTED_COMMENT, $comment->getVar('com_title')) . '<br>';
-        } else {
-            echo '&nbsp;&nbsp;' . sprintf(_AM_PUBLISHER_IMPORTED_COMMENT_ERROR, $comment->getVar('com_title')) . '<br>';
-        }
-    }
-    //    unset($comment);
+    Utility::importComments($moduleId, $newArticleArray);
 
     echo '<br><br>Done.<br>';
     echo sprintf(_AM_PUBLISHER_IMPORTED_CATEGORIES, $cnt_imported_cat) . '<br>';

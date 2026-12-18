@@ -23,21 +23,30 @@ use Xmf\Module\Admin;
 use Xmf\Request;
 
 use XoopsModules\Publisher\{
-    Common\Configurator,
     Common\Migrate,
-    Helper
+    Utility
 };
 
 /** @var Admin $adminObject */
-/** @var Configurator $configurator */
 /** @var Migrate $migrator */
 require_once __DIR__ . '/admin_header.php';
+$op = Request::getCmd('op', 'show', 'POST');
+foreach (['show', 'migrate', 'schema'] as $button) {
+    if (Request::hasVar($button, 'POST')) {
+        $op = $button;
+        break;
+    }
+}
+if (in_array($op, ['migrate', 'confirmwrite'], true)) {
+    Utility::requireFormToken();
+}
+
 xoops_cp_header();
-
 $adminObject->displayNavigation(basename(__FILE__));
-
+$token = $GLOBALS['xoopsSecurity']->getTokenHTML();
 echo <<<EOF
-    <form method="post" class="form-inline">
+    <form method="post" action="migrate.php" class="form-inline">
+    {$token}
     <div class="form-group">
     <input name="show" class="btn btn-default" type="submit" value="Show SQL">
     </div>
@@ -50,20 +59,7 @@ echo <<<EOF
     </form>
 EOF;
 
-//XoopsLoad::load('migrate', 'newbb');
-
-$configurator = new Configurator();
-
 $migrator = new Migrate();
-
-$op        = Request::getCmd('op', 'show');
-$opShow    = Request::getCmd('show', '', 'POST');
-$opMigrate = Request::getCmd('migrate', '', 'POST');
-$opSchema  = Request::getCmd('schema', '', 'POST');
-$op        = !empty($opShow) ? 'show' : $op;
-$op        = !empty($opMigrate) ? 'migrate' : $op;
-$op        = !empty($opSchema) ? 'schema' : $op;
-
 $message = '';
 
 switch ($op) {
@@ -79,18 +75,17 @@ switch ($op) {
         }
         break;
     case 'migrate':
-        $migrator->synchronizeSchema();
-        $message = constant('_CO_' . $moduleDirNameUpper . '_' . 'MIGRATE_OK');
+        $message = $migrator->synchronizeSchema()
+            ? constant('_CO_' . $moduleDirNameUpper . '_MIGRATE_OK')
+            : _CO_PUBLISHER_ERROR;
         break;
     case 'schema':
         xoops_confirm(['op' => 'confirmwrite'], 'migrate.php', constant('_CO_' . $moduleDirNameUpper . '_' . 'MIGRATE_WARNING'), constant('_CO_' . $moduleDirNameUpper . '_' . 'CONFIRM'));
         break;
     case 'confirmwrite':
-        if ($GLOBALS['xoopsSecurity']->check()) {
-            $migrator->saveCurrentSchema();
-
-            $message = constant('_CO_' . $moduleDirNameUpper . '_' . 'MIGRATE_SCHEMA_OK');
-        }
+        $message = $migrator->saveCurrentSchema()
+            ? constant('_CO_' . $moduleDirNameUpper . '_MIGRATE_SCHEMA_OK')
+            : _CO_PUBLISHER_ERROR;
         break;
 }
 

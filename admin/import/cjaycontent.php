@@ -70,11 +70,9 @@ if ('start' === $op) {
     if (0 == $totalArticles) {
         echo '<span style="color: #567; margin: 3px 0 12px 0; font-size: small; display: block; ">' . sprintf(_AM_PUBLISHER_IMPORT_MODULE_FOUND_NO_ITEMS, $importFromModuleName, $totalArticles) . '</span>';
     } else {
-        echo '<span style="color: #567; margin: 3px 0 12px 0; font-size: small; display: block; ">' . sprintf(_AM_PUBLISHER_IMPORT_MODULE_FOUND, $importFromModuleName, $totalArticles, $totalCat) . '</span>';
+        echo '<span style="color: #567; margin: 3px 0 12px 0; font-size: small; display: block; ">' . sprintf(_AM_PUBLISHER_IMPORT_MODULE_FOUND, $importFromModuleName, $totalArticles, 0) . '</span>';
 
-        $form = new \XoopsThemeForm(_AM_PUBLISHER_IMPORT_SETTINGS, 'import_form', PUBLISHER_ADMIN_URL . "/import/$scriptname");
-
-        ob_end_clean();
+        $form = new \XoopsThemeForm(_AM_PUBLISHER_IMPORT_SETTINGS, 'import_form', PUBLISHER_ADMIN_URL . "/import/$scriptname", 'post', true);
 
         $form->addElement(new \XoopsFormHidden('op', 'go'));
         $form->addElement(new \XoopsFormButton('', 'import', _AM_PUBLISHER_IMPORT, 'submit'));
@@ -90,20 +88,16 @@ if ('start' === $op) {
 }
 
 if ('go' === $op) {
+    Utility::requireFormToken();
     Utility::cpHeader();
     //publisher_adminMenu(-1, _AM_PUBLISHER_IMPORT);
     // require_once \dirname(__DIR__, 2) . '/include/common.php';
     Utility::openCollapsableBar('cjaycontentimportgo', 'cjaycontentimportgoicon', sprintf(_AM_PUBLISHER_IMPORT_FROM, $importFromModuleName), _AM_PUBLISHER_IMPORT_RESULT);
-    $moduleId = $helper->getModule()
-                       ->getVar('mid');
-    /** @var \XoopsGroupPermHandler $grouppermHandler */
-    $grouppermHandler = xoops_getHandler('groupperm');
+    $moduleId = Utility::importSourceId(DIRNAME);
 
     $cnt_imported_articles = 0;
 
     $newArticleArray = [];
-
-    $oldToNew = [];
 
     $sql            = 'SELECT * FROM ' . $GLOBALS['xoopsDB']->prefix('cjaycontent');
     $resultArticles = $GLOBALS['xoopsDB']->query($sql);
@@ -112,7 +106,6 @@ if ('go' === $op) {
         /** @var Item $itemObj */
         $itemObj = $helper->getHandler('Item')
                           ->create();
-        $itemObj->setVar('itemid', $arrArticle['id']);
         //      $itemObj->setVar('categoryid', $categoryObj->categoryid());
         $itemObj->setVar('title', $arrArticle['title']);
         $itemObj->setVar('uid', $arrArticle['submitter']);
@@ -160,28 +153,8 @@ if ('go' === $op) {
 
     echo '<br>';
 
-    // Looping through the comments to link them to the new articles and module
     echo _AM_PUBLISHER_IMPORT_COMMENTS . '<br>';
-
-    $publisher_module_id = $helper->getModule()
-                                  ->mid();
-    /** @var \XoopsCommentHandler $commentHandler */
-    $commentHandler = xoops_getHandler('comment');
-    $criteria       = new \CriteriaCompo();
-    $criteria->add(new \Criteria('com_modid', $moduleId));
-    /** @var \XoopsComment $comment */
-    $comments = $commentHandler->getObjects($criteria);
-    foreach ($comments as $comment) {
-        $comment->setVar('com_itemid', $newArticleArray[(int)$comment->getVar('com_itemid')]);
-        $comment->setVar('com_modid', $publisher_module_id);
-        $comment->setNew();
-        if ($commentHandler->insert($comment)) {
-            echo '&nbsp;&nbsp;' . sprintf(_AM_PUBLISHER_IMPORTED_COMMENT, $comment->getVar('com_title')) . '<br>';
-        } else {
-            echo '&nbsp;&nbsp;' . sprintf(_AM_PUBLISHER_IMPORTED_COMMENT_ERROR, $comment->getVar('com_title')) . '<br>';
-        }
-    }
-    //    unset($comment);
+    Utility::importComments($moduleId, $newArticleArray);
 
     echo '<br><br>Done.<br>';
 
