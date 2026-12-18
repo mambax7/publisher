@@ -1,0 +1,12 @@
+# Club export and clear regression
+
+On an isolated installation, load the English or Arabic club set. Change the
+red rowboat's display name in Image Manager and record its creation time.
+
+1. Use Export with images. Repeat the test with a labeled selector export.
+2. Check that the saved image table contains the edited name and original
+   time. Check the guide in uploads against the SHA-256 in the saved manifest.
+3. Clear the sample. Confirm the ZIP is gone from the live upload folder.
+4. Restore the export from the selector. Check all 15 articles, the edited
+   name and time on article 3, and download the ZIP from article 4.
+5. Clear and export the empty tables. Expect an empty upload list.

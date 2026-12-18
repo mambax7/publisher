@@ -77,6 +77,29 @@ if ($import || ($op === 'load' && $confirmed)) {
     return;
 }
 
+// Only club snapshots need Image Manager rows in addition to the module tables.
+$clubExport = $op === 'datasets' && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['task'] ?? '') === 'export'
+    && TableLoad::extractRows('publisher_meta', new Criteria('metakey', ClubSample::PHOTOS, 'IN'));
+if ($clubExport || ($op === 'save' && $_SERVER['REQUEST_METHOD'] === 'POST')) {
+    try {
+        if ($clubExport) {
+            (new SampleSetForm('publisher', $GLOBALS['xoopsSecurity']))->authorize($_POST);
+        } elseif (!$GLOBALS['xoopsSecurity']->check()) {
+            throw new RuntimeException(_NOPERM);
+        }
+        $label = $_POST['label'] ?? '';
+        if (!is_string($label) || mb_strlen($label) > 100 || preg_match('/[\x00-\x1F]/', $label)) {
+            throw new RuntimeException('Invalid export label.');
+        }
+        $store = new SampleDataStore($GLOBALS['xoopsDB'], $mid, $module->getInfo('tables'));
+        $store->withModuleLock(static fn () => saveSampleData($module, $label));
+        redirect_header($helper->url('admin/index.php'), 1, _CO_PUBLISHER_SAVE_SAMPLEDATA_SUCCESS);
+    } catch (Throwable $error) {
+        redirect_header($helper->url('admin/index.php'), 3, htmlspecialchars($error->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+    }
+    return;
+}
+
 switch ($op) {
     case 'generate':
     case 'datasets':
@@ -92,19 +115,9 @@ switch ($op) {
         xoops_cp_footer();
         break;
     case 'save':
-        if ('POST' === $_SERVER['REQUEST_METHOD'] && $GLOBALS['xoopsSecurity']->check()) {
-            try {
-                $store = new SampleDataStore($GLOBALS['xoopsDB'], $mid, $module->getInfo('tables'));
-                $store->withModuleLock(static fn () => saveSampleData($module, ''));
-                redirect_header($helper->url('admin/index.php'), 1, _CO_PUBLISHER_SAVE_SAMPLEDATA_SUCCESS);
-            } catch (Throwable $error) {
-                redirect_header($helper->url('admin/index.php'), 3, htmlspecialchars($error->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
-            }
-        } else {
-            xoops_cp_header();
-            xoops_confirm(['op' => 'save'], 'index.php', constant('_CO_' . $moduleDirNameUpper . '_SAVE_SAMPLEDATA'));
-            xoops_cp_footer();
-        }
+        xoops_cp_header();
+        xoops_confirm(['op' => 'save'], 'index.php', constant('_CO_' . $moduleDirNameUpper . '_SAVE_SAMPLEDATA'));
+        xoops_cp_footer();
         break;
     case 'clear':
         if ($confirmed) {
@@ -165,6 +178,11 @@ function saveSampleData(XoopsModule $module, string $label): void
                 throw new RuntimeException('Cannot export the Publisher permissions.');
             }
             saveSampleImages($stage . '/');
+            foreach (\Xoops\ModuleTools\Internal\SampleSets::fixtureFiles($stage) as $file) {
+                if (filesize($file) > 2097152) {
+                    throw new RuntimeException('The Publisher export exceeds the sample import size limit.');
+                }
+            }
             $hash = $catalog->stageManifest($stage, $label, (string) $module->getVar('version'), $module->getInfo('testdata_uploads') ?: []);
         } finally {
             if (!$db->exec('UNLOCK TABLES')) {

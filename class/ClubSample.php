@@ -96,7 +96,11 @@ final class ClubSample
             }
             // A snapshot can be saved under a different site language.
             $language = (array_column($meta, 'metavalue', 'metakey')['club_language'] ?? '') === 'arabic' ? 'arabic' : 'english';
-            self::mapPhotos($root . '/' . $language, $meta, $items, $created);
+            $saved = !$shipped && isset($files['image'], $files['imagecategory']);
+            if (!$shipped && !$saved && (isset($files['image']) || isset($files['imagecategory']))) {
+                throw new RuntimeException('Incomplete Publisher image snapshot.');
+            }
+            self::mapPhotos($saved ? $source : $root . '/' . $language, $meta, $items, $created, $shipped ? $today : null);
             self::write($directory, 'publisher_items', $items);
             self::write($directory, 'publisher_meta', $meta);
             foreach ($files as $file) {
@@ -164,23 +168,31 @@ final class ClubSample
     }
 
     /** Image Manager IDs are site-specific. Publisher metadata travels with labeled exports. */
-    private static function mapPhotos(string $root, array &$meta, array &$items, array &$created): void
+    private static function mapPhotos(string $root, array &$meta, array &$items, array &$created, ?DateTimeImmutable $today): void
     {
         $category = Yaml::readWrapped($root . '/imagecategory.yml')[0];
-        if ($category['imgcat_name'] !== self::CATEGORY) {
+        if ($category['imgcat_name'] !== self::CATEGORY || $category['imgcat_storetype'] !== 'file') {
             throw new RuntimeException('Invalid club image category.');
         }
         $categoryId = self::imageRecord('imagecategory', 'imgcat', $category, $created);
         $images = array_column(Yaml::readWrapped($root . '/image.yml'), null, 'image_name');
-        $dates = array_column($items, 'datesub', 'itemid');
+        $dates = array_column($items, 'datesub', 'image');
         $map = [];
         foreach ($meta as $i => $row) {
             if (!in_array($row['metakey'], self::PHOTOS, true)) {
                 continue;
             }
-            $image = $images['publisher/' . $row['metakey']];
+            $image = $images['publisher/' . $row['metakey']] ?? null;
+            if (!$image || $image['image_mimetype'] !== 'image/jpeg' || (int) $image['imgcat_id'] !== (int) $category['imgcat_id']) {
+                throw new RuntimeException('Invalid club image snapshot.');
+            }
             $image['imgcat_id'] = $categoryId;
-            $image['image_created'] = (int) ($dates[$image['image_id']] ?? time());
+            if ($today !== null) {
+                $image['image_created'] = self::timestamp($image['image_created'], $today);
+            } elseif (!is_numeric($image['image_created'])) {
+                // Older table-only snapshots have no Image Manager dates.
+                $image['image_created'] = (int) ($dates[$row['metavalue']] ?? time());
+            }
             $id = self::imageRecord('image', 'image', $image, $created);
             $map[(int) $row['metavalue']] = $id;
             $meta[$i]['metavalue'] = (string) $id;
