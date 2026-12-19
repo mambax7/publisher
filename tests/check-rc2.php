@@ -58,7 +58,7 @@ if ($map->locales() != ['english' => 'en_US', 'arabic' => 'ar_EG']) {
     throw new RuntimeException('Expected English and Arabic locales.');
 }
 $manifest = json_decode(file_get_contents($root . '/testdata/arabic/manifest.json'), true, flags: JSON_THROW_ON_ERROR);
-if ($manifest['label'] !== 'نادي الميناء للتصوير' || $manifest['module_version'] !== '2.0.0 RC3') {
+if ($manifest['label'] !== 'نادي الميناء للتصوير' || $manifest['module_version'] !== '2.0.0 Final') {
     throw new RuntimeException('Incorrect Arabic sample label or version.');
 }
 foreach (['english', 'arabic'] as $language) {
@@ -87,7 +87,7 @@ foreach (['english', 'arabic'] as $language) {
     }
     if ($rows != $manifest['rows'] || array_sum($rows) !== ($language === 'english' ? 231 : 232)
         || $rows['publisher_files'] !== 1
-        || $checksums != $manifest['checksums'] || $manifest['module_version'] !== '2.0.0 RC3') {
+        || $checksums != $manifest['checksums'] || $manifest['module_version'] !== '2.0.0 Final') {
         throw new RuntimeException('Sample counts differ for ' . $language);
     }
 }
@@ -171,6 +171,16 @@ define('XOOPS_ROOT_PATH', $root);
 define('XOOPS_UPLOAD_PATH', sys_get_temp_dir() . '/publisher-' . bin2hex(random_bytes(8)));
 $xoopsUser = new XoopsUser();
 require $root . '/include/onupdate.php';
+foreach ([null, '', '104', '105', '1.04', '1.05'] as $version) {
+    if (!publisher_needs_105_update($version)) {
+        throw new RuntimeException('Skipped a required 1.05 update.');
+    }
+}
+foreach (['106', '107', '200', '1.06', '2.0.0-RC3', '2.0.0'] as $version) {
+    if (publisher_needs_105_update($version)) {
+        throw new RuntimeException('Repeated a legacy update for ' . $version);
+    }
+}
 $xoopsDB = new class {
     public object $conn;
     public int $affected_rows = 0;

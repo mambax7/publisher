@@ -1,6 +1,13 @@
 <h1>Publisher changelog</h1>
 
-<h2>Unreleased</h2>
+<h2>2.0.0 Final [2026-12-23]</h2>
+
+- Recognize older three-digit version numbers when applying the 1.05 update.
+- Verify article and file changes and use the selected operation and stored file values consistently.
+- Use local uploaded images for thumbnails and serve the default image directly.
+- Use the listed MIME sort options and shipped templates.
+- Follow the direction of individual article blocks and keep a single news slide visible.
+- Report Image Manager records that need attention after an interrupted sample import.
 
 - Use verified forms for ratings, article image uploads, legacy imports and schema changes.
 - Keep the article form valid across repeated uploads. Prepare AMS and xNews images when the import is submitted.

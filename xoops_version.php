@@ -34,8 +34,9 @@ $xoops_url = parse_url(XOOPS_URL);
 
 $modversion = [
     'version'             => '2.0.0',
-    'module_status'       => 'RC3',
-    'release_date'        => '2026/12/18',
+    'module_status'       => 'Final',
+    'module_github_repository' => 'mambax7/publisher',
+    'release_date'        => '2026/12/23',
     'name'                => _MI_PUBLISHER_MD_NAME,
     'description'         => _MI_PUBLISHER_MD_DESC,
     'author'              => 'Trabis (www.xoops.org)',

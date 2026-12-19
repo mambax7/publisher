@@ -26,6 +26,17 @@ if ((!defined('XOOPS_ROOT_PATH')) || !($GLOBALS['xoopsUser'] instanceof \XoopsUs
     exit('Restricted access' . PHP_EOL);
 }
 
+/** Older installations stored hundredths as three digits, for example 105 for 1.05. */
+function publisher_needs_105_update(?string $previousVersion): bool
+{
+    $version = $previousVersion ?? '';
+    if (preg_match('/^[0-9]{3}\z/', $version)) {
+        $version = $version[0] . '.' . substr($version, 1);
+    }
+
+    return version_compare($version, '1.05', '<=');
+}
+
 function publisher_repair_sample_file(\XoopsModule $module): bool
 {
     $filename = '7_XoopsHappyBirthday2015a.jpg';
@@ -100,7 +111,7 @@ function xoops_module_update_publisher(\XoopsModule $module, ?string $previousVe
     $sql = 'DELETE FROM ' . $GLOBALS['xoopsDB']->prefix('newblocks') . " WHERE `dirname` = '" . $module->getVar('dirname', 'n') . "' AND `template` LIKE '%.html%'";
     $GLOBALS['xoopsDB']->exec($sql);
 
-    if (version_compare($previousVersion, '1.05', '<=')) {
+    if (publisher_needs_105_update($previousVersion)) {
         //change TEXT fields to NULL
         $sql = '    ALTER TABLE ' . $GLOBALS['xoopsDB']->prefix($module->getVar('dirname', 'n') . '_categories') . ' MODIFY `description` TEXT NULL';
         $GLOBALS['xoopsDB']->exec($sql);
