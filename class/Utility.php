@@ -931,6 +931,19 @@ class Utility extends Common\SysUtility
         return \is_file($path) && \realpath($path) === $path ? $path : null;
     }
 
+    /** @return string[] */
+    public static function getPageWrapChoices(): array
+    {
+        $dir = static::getPageWrapDirectory();
+        if (null === $dir) {
+            return [];
+        }
+
+        $files = \XoopsLists::getFileListByExtension($dir, ['htm', 'html', 'xhtml', 'tpl']);
+
+        return \array_values(\array_filter($files, static fn (string $file): bool => null !== static::getPageWrapFile($file)));
+    }
+
     /**
      * @param string $item
      * @param bool   $hasPath

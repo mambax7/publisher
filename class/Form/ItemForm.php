@@ -270,10 +270,12 @@ class ItemForm extends ThemeTabForm
 
         // Available pages to wrap
         if ($this->isGranted(Constants::PUBLISHER_AVAILABLE_PAGE_WRAP)) {
-            $wrapPages              = \XoopsLists::getHtmlListAsArray(Utility::getUploadDir(true, 'content'));
             $availableWrapPagesText = [];
-            foreach ($wrapPages as $page) {
-                $availableWrapPagesText[] = "<span onclick='publisherPageWrap(\"body\", \"[pagewrap=$page] \");' onmouseover='style.cursor=\"pointer\"'>$page</span>";
+            foreach (Utility::getPageWrapChoices() as $page) {
+                $tag = \json_encode("[pagewrap={$page}] ", \JSON_INVALID_UTF8_SUBSTITUTE);
+                $action = \htmlspecialchars('publisherPageWrap("body", ' . $tag . ');', \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8');
+                $label = \htmlspecialchars($page, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8');
+                $availableWrapPagesText[] = "<span onclick=\"{$action}\" onmouseover='style.cursor=\"pointer\"'>{$label}</span>";
             }
             $availableWrapPages = new \XoopsFormLabel(\_CO_PUBLISHER_AVAILABLE_PAGE_WRAP, \implode(', ', $availableWrapPagesText));
             $availableWrapPages->setDescription(\_CO_PUBLISHER_AVAILABLE_PAGE_WRAP_DSC);
