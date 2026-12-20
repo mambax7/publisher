@@ -526,9 +526,9 @@ function publisher_editItem($showmenu = false, $itemId = 0, $clone = false): voi
 
     Utility::openCollapsableBar('pagewraptable', 'pagewrapicon', _AM_PUBLISHER_PAGEWRAP, _AM_PUBLISHER_PAGEWRAPDSC);
 
-    $dir = Utility::getUploadDir(true, 'content');
+    $dir = Utility::getPageWrapDirectory();
 
-    if (!is_writable($dir)) {
+    if (null === $dir || !is_writable($dir)) {
         echo "<span style='color:#ff0000;'><h4>" . _AM_PUBLISHER_PERMERROR . '</h4></span>';
     }
 
@@ -546,13 +546,11 @@ function publisher_editItem($showmenu = false, $itemId = 0, $clone = false): voi
     $form = new \XoopsThemeForm(_CO_PUBLISHER_DELETEFILE, 'form_name', 'pw_delete_file.php');
 
     $pWrapSelect = new \XoopsFormSelect(Utility::getUploadDir(true, 'content'), 'address');
-    $folder      = dir($dir);
-    while (false !== ($file = $folder->read())) {
-        if ('.' !== $file && '..' !== $file) {
+    foreach (null === $dir ? [] : (scandir($dir) ?: []) as $file) {
+        if (null !== Utility::getPageWrapFile($file)) {
             $pWrapSelect->addOption($file, $file);
         }
     }
-    $folder->close();
     $form->addElement($pWrapSelect);
 
     $delfile = 'delfile';

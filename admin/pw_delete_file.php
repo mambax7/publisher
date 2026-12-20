@@ -17,7 +17,6 @@
  * @author          The SmartFactory <www.smartfactory.ca>
  */
 
-use Xmf\Assert;
 use Xmf\Request;
 use XoopsModules\Publisher\{
     Utility
@@ -25,29 +24,23 @@ use XoopsModules\Publisher\{
 
 require_once __DIR__ . '/admin_header.php';
 
+$filename = Request::getVar('address', null, 'POST', 'none', Request::MASK_ALLOW_RAW | Request::MASK_NO_TRIM);
+
 if ('delfileok' === Request::getString('op', '', 'POST')) {
     if (!$GLOBALS['xoopsSecurity']->check()) {
         redirect_header(XOOPS_URL . '/modules/publisher/admin/item.php', 3, _AM_PUBLISHER_FILE_DELETE_ERROR);
     }
 
-    $dir        = Utility::getUploadDir(true, 'content');
-    $check_path = realpath($dir);
-
-    $filename  = Request::getString('address', '', 'POST');
-    $path_file = realpath($dir . '/' . $filename);
-
-    try {
-        Assert::startsWith($path_file, $check_path, _AM_PUBLISHER_FILE_DELETE_ERROR);
-    } catch (\InvalidArgumentException $e) {
-        // handle the exception
-        redirect_header(XOOPS_URL . '/modules/publisher/admin/item.php', 2, $e->getMessage());
-    }
-    if (file_exists($dir . '/' . $filename)) {
-        unlink($dir . '/' . $filename);
+    $path = Utility::getPageWrapFile($filename);
+    if (null === $path || !@unlink($path)) {
+        redirect_header(XOOPS_URL . '/modules/publisher/admin/item.php', 2, _AM_PUBLISHER_FILE_DELETE_ERROR);
     }
     redirect_header(Request::getString('backto', '', 'POST'), 2, _AM_PUBLISHER_FDELETED);
 } else {
+    if (null !== $filename && null === Utility::getPageWrapFile($filename)) {
+        redirect_header(XOOPS_URL . '/modules/publisher/admin/item.php', 2, _AM_PUBLISHER_FILE_DELETE_ERROR);
+    }
     xoops_cp_header();
-    xoops_confirm(['backto' => Request::getString('backto', '', 'POST'), 'address' => Request::getString('address', '', 'POST'), 'op' => 'delfileok'], 'pw_delete_file.php', _AM_PUBLISHER_RUSUREDELF, _YES);
+    xoops_confirm(['backto' => Request::getString('backto', '', 'POST'), 'address' => $filename ?? '', 'op' => 'delfileok'], 'pw_delete_file.php', _AM_PUBLISHER_RUSUREDELF, _YES);
     xoops_cp_footer();
 }

@@ -52,23 +52,49 @@ function publisher_pagewrap_upload(&$errors)
     $maxImageWidth  = $helper->getConfig('maximum_image_width');
     $maxImageHeight = $helper->getConfig('maximum_image_height');
 
-    if (!is_dir(Utility::getUploadDir(true, 'content'))) {
-        if (!mkdir($concurrentDirectory = Utility::getUploadDir(true, 'content'), 0757) && !is_dir($concurrentDirectory)) {
-            throw new \RuntimeException(sprintf('Directory "%s" was not created', $concurrentDirectory));
-        }
-    }
-    $allowedMimeTypes = ['text/html', 'text/plain', 'application/xhtml+xml'];
-    $uploader         = new \XoopsMediaUploader(Utility::getUploadDir(true, 'content') . '/', $allowedMimeTypes, $maxFileSize, $maxImageWidth, $maxImageHeight);
-    if ($uploader->fetchMedia($postField)) {
-        $uploader->setTargetFileName($uploader->getMediaName());
-        if ($uploader->upload()) {
-            return true;
-        }
-        $errors = array_merge($errors, $uploader->getErrors(false));
+    $upload = Request::getVar($postField, [], 'FILES', 'none', Request::MASK_ALLOW_RAW | Request::MASK_NO_TRIM);
+    if (!Utility::isPageWrapFilename($upload['name'] ?? null)
+        || !Utility::isPageWrapFilename($upload['full_path'] ?? $upload['name'])) {
+        $errors[] = _AM_PUBLISHER_FILEUPLOAD_ERROR;
 
         return false;
     }
-    $errors = array_merge($errors, $uploader->getErrors(false));
 
-    return false;
+    $dir = Utility::getPageWrapDirectory(true);
+    if (null === $dir || !@mkdir($stage = $dir . DIRECTORY_SEPARATOR . '.upload-' . bin2hex(random_bytes(16)), 0700)) {
+        $errors[] = _AM_PUBLISHER_PERMERROR;
+
+        return false;
+    }
+
+    // Let the Core uploader normalize the name before checking the final destination.
+    $allowedMimeTypes = ['text/html', 'text/plain', 'application/xhtml+xml'];
+    $uploader = new \XoopsMediaUploader($stage, $allowedMimeTypes, $maxFileSize, $maxImageWidth, $maxImageHeight);
+    try {
+        if (!$uploader->fetchMedia($postField)) {
+            $errors = $uploader->getErrors(false);
+
+            return false;
+        }
+        $uploader->setTargetFileName($uploader->getMediaName());
+        if (!$uploader->upload()) {
+            $errors = $uploader->getErrors(false);
+
+            return false;
+        }
+
+        $staged = $uploader->getSavedDestination();
+        $destination = Utility::getPageWrapFile($uploader->getSavedFileName(), true);
+        if (null !== $destination && @rename($staged, $destination)) {
+            return true;
+        }
+        $errors[] = _AM_PUBLISHER_PERMERROR;
+
+        return false;
+    } finally {
+        if (isset($staged) && is_file($staged)) {
+            unlink($staged);
+        }
+        rmdir($stage);
+    }
 }

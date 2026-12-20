@@ -880,6 +880,57 @@ class Utility extends Common\SysUtility
         return PUBLISHER_UPLOAD_URL . '/' . $item;
     }
 
+    public static function getPageWrapDirectory(bool $create = false): ?string
+    {
+        \clearstatcache(true);
+        $uploads = \realpath(XOOPS_UPLOAD_PATH);
+        if (false === $uploads) {
+            return null;
+        }
+
+        $publisher = $uploads . \DIRECTORY_SEPARATOR . \basename(PUBLISHER_UPLOAD_PATH);
+        if (!\is_dir($publisher) || \is_link($publisher) || \realpath(PUBLISHER_UPLOAD_PATH) !== $publisher) {
+            return null;
+        }
+
+        $content = $publisher . \DIRECTORY_SEPARATOR . 'content';
+        if (\is_link($content)) {
+            return null;
+        }
+        if ($create && !\file_exists($content)) {
+            @\mkdir($content, 0757);
+        }
+
+        return \is_dir($content) && \realpath($content) === $content ? $content : null;
+    }
+
+    public static function isPageWrapFilename(mixed $filename): bool
+    {
+        return \is_string($filename)
+            && '' !== $filename
+            && \rtrim($filename, ' .') === $filename
+            && false === \strpbrk($filename, "/\\:%<>|?*\"")
+            && 0 === \preg_match('/[\x00-\x1F\x7F]/', $filename)
+            && 0 === \preg_match('/^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:[ .]|$)/i', $filename);
+    }
+
+    public static function getPageWrapFile(mixed $filename, bool $allowMissing = false): ?string
+    {
+        if (!static::isPageWrapFilename($filename) || null === ($dir = static::getPageWrapDirectory())) {
+            return null;
+        }
+
+        $path = $dir . \DIRECTORY_SEPARATOR . $filename;
+        if (\is_link($path)) {
+            return null;
+        }
+        if ($allowMissing && !\file_exists($path)) {
+            return $path;
+        }
+
+        return \is_file($path) && \realpath($path) === $path ? $path : null;
+    }
+
     /**
      * @param string $item
      * @param bool   $hasPath

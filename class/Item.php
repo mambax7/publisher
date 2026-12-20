@@ -217,8 +217,8 @@ class Item extends \XoopsObject
     public function wrapPage($fileName)
     {
         $content = '';
-        $page    = Utility::getUploadDir(true, 'content') . $fileName;
-        if (\is_file($page)) {
+        $page    = Utility::getPageWrapFile($fileName);
+        if (null !== $page) {
             // this page uses smarty template
             \ob_start();
             require $page;
