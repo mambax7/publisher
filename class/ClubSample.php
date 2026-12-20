@@ -172,6 +172,9 @@ final class ClubSample
     {
         $missing = [];
         $skip = static function (string $path, bool $dir) use ($destination, $assets, &$missing): bool {
+            if (!$dir && basename($path) === 'index.php') {
+                return true;
+            }
             if ($assets !== null && ($dir || !in_array($path, $assets, true))) {
                 return true;
             }
