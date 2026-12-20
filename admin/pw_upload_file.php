@@ -24,15 +24,18 @@ use XoopsModules\Publisher\{
 };
 
 require_once __DIR__ . '/admin_header.php';
+Utility::requireFormToken();
 
 $errors = [];
+$itemId = Request::getInt('itemid', 0, 'POST');
+$return = $itemId > 0 ? 'item.php?op=mod&itemid=' . $itemId : 'item.php';
 
 if (publisher_pagewrap_upload($errors)) {
-    redirect_header(Request::getString('backto', '', 'POST'), 2, _AM_PUBLISHER_FILEUPLOAD_SUCCESS);
+    redirect_header($return, 2, _AM_PUBLISHER_FILEUPLOAD_SUCCESS);
 } else {
     $errorstxt = implode('<br>', $errors);
     $message   = sprintf(_CO_PUBLISHER_MESSAGE_FILE_ERROR, $errorstxt);
-    redirect_header(Request::getString('backto', '', 'POST'), 5, $message);
+    redirect_header($return, 5, $message);
 }
 
 /**

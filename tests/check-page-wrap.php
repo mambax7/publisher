@@ -29,6 +29,10 @@ $outside = PUBLISHER_UPLOAD_PATH . DIRECTORY_SEPARATOR . 'outside.html';
 $directory = $content . DIRECTORY_SEPARATOR . 'archive.html';
 $link = $content . DIRECTORY_SEPARATOR . 'linked.html';
 $variants = ['draft.HTM', 'layout.tpl', 'note.txt', 'preview.xhtml'];
+$importDir = $fixture . DIRECTORY_SEPARATOR . 'legacy';
+$importName = 'imported.html';
+$importSource = $importDir . DIRECTORY_SEPARATOR . $importName;
+$importTarget = $content . DIRECTORY_SEPARATOR . $importName;
 
 try {
     expect(Utility::getPageWrapDirectory() === null, 'Missing content directory');
@@ -70,18 +74,24 @@ try {
         echo "File symlinks unavailable in this environment.\n";
     }
 
+    mkdir($importDir, 0700);
+    file_put_contents($importSource, 'legacy fixture');
+    expect(Utility::importPageWrap($importDir, $importName), 'Valid legacy page copied');
+    expect(file_get_contents($importTarget) === 'legacy fixture', 'Legacy file contents preserved');
+    expect(!Utility::importPageWrap($importDir, $outside), 'Legacy copy requires a valid filename');
+
     expect(file_get_contents($outside) === 'unchanged fixture', 'Outside file changed');
     echo "Publisher page-wrap file checks passed.\n";
 } finally {
     if (is_link($link)) {
         unlink($link);
     }
-    foreach ([$inside, $outside, ...array_map(static fn (string $file): string => $content . DIRECTORY_SEPARATOR . $file, $variants)] as $file) {
+    foreach ([$inside, $outside, $importSource, $importTarget, ...array_map(static fn (string $file): string => $content . DIRECTORY_SEPARATOR . $file, $variants)] as $file) {
         if (is_file($file)) {
             unlink($file);
         }
     }
-    foreach ([$directory, $content, PUBLISHER_UPLOAD_PATH, $fixture] as $dir) {
+    foreach ([$directory, $content, PUBLISHER_UPLOAD_PATH, $importDir, $fixture] as $dir) {
         if (is_dir($dir)) {
             rmdir($dir);
         }

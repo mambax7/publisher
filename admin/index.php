@@ -24,6 +24,7 @@ use Xoops\ModuleTools\Common\TestdataButtons;
 use Xmf\Request;
 use XoopsModules\Publisher\{
     Common\Configurator,
+    Common\TestdataButtons as LocalTestdataButtons,
     Helper,
     Utility
 };
@@ -31,11 +32,22 @@ use XoopsModules\Publisher\{
 require_once __DIR__ . '/admin_header.php';
 
 $helper = Helper::getInstance();
-$op = Request::getString('op', '0', 'GET');
-if ('hide_buttons' === $op) {
-    TestdataButtons::hideButtons($helper);
-} elseif ('show_buttons' === $op) {
-    TestdataButtons::showButtons($helper);
+$op = Request::getCmd('op', Request::getCmd('op', '', 'GET'), 'POST');
+if (in_array($op, ['hide_buttons', 'show_buttons'], true)) {
+    if ('POST' !== Request::getMethod()) {
+        xoops_cp_header();
+        $label = $op === 'hide_buttons' ? _CO_PUBLISHER_HIDE_SAMPLEDATA_BUTTONS : _CO_PUBLISHER_SHOW_SAMPLEDATA_BUTTONS;
+        xoops_confirm(['op' => $op], 'index.php', $label);
+        require __DIR__ . '/admin_footer.php';
+        return;
+    }
+    Utility::requireFormToken();
+    if ('hide_buttons' === $op) {
+        LocalTestdataButtons::hideButtons();
+    } else {
+        LocalTestdataButtons::showButtons();
+    }
+    return;
 }
 xoops_cp_header();
 /** @var Admin $adminObject */

@@ -25,22 +25,21 @@ use XoopsModules\Publisher\{
 require_once __DIR__ . '/admin_header.php';
 
 $filename = Request::getVar('address', null, 'POST', 'none', Request::MASK_ALLOW_RAW | Request::MASK_NO_TRIM);
+$itemId = Request::getInt('itemid', 0, 'POST');
 
 if ('delfileok' === Request::getString('op', '', 'POST')) {
-    if (!$GLOBALS['xoopsSecurity']->check()) {
-        redirect_header(XOOPS_URL . '/modules/publisher/admin/item.php', 3, _AM_PUBLISHER_FILE_DELETE_ERROR);
-    }
+    Utility::requireFormToken();
 
     $path = Utility::getPageWrapFile($filename);
     if (null === $path || !@unlink($path)) {
         redirect_header(XOOPS_URL . '/modules/publisher/admin/item.php', 2, _AM_PUBLISHER_FILE_DELETE_ERROR);
     }
-    redirect_header(Request::getString('backto', '', 'POST'), 2, _AM_PUBLISHER_FDELETED);
+    redirect_header($itemId > 0 ? 'item.php?op=mod&itemid=' . $itemId : 'item.php', 2, _AM_PUBLISHER_FDELETED);
 } else {
     if (null !== $filename && null === Utility::getPageWrapFile($filename)) {
         redirect_header(XOOPS_URL . '/modules/publisher/admin/item.php', 2, _AM_PUBLISHER_FILE_DELETE_ERROR);
     }
     xoops_cp_header();
-    xoops_confirm(['backto' => Request::getString('backto', '', 'POST'), 'address' => $filename ?? '', 'op' => 'delfileok'], 'pw_delete_file.php', _AM_PUBLISHER_RUSUREDELF, _YES);
+    xoops_confirm(['itemid' => $itemId, 'address' => $filename ?? '', 'op' => 'delfileok'], 'pw_delete_file.php', _AM_PUBLISHER_RUSUREDELF, _YES);
     xoops_cp_footer();
 }

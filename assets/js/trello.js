@@ -1,14 +1,22 @@
 $( function() {
-    let url = 'trellostatus.php';
-    $('ul[id^="sort"]').sortable({
+    const board = $('.task-board');
+    const lists = board.find('ul[id^="sort"]');
+    lists.sortable({
         connectWith: ".sortable",
         receive: function (e, ui) {
-            let status_id = $(ui.item).parent(".sortable").data("status-id");
-            let item_id = $(ui.item).data("item-id");
+            const statusId = $(this).data('status-id');
+            const itemId = ui.item.data('item-id');
+            lists.sortable('disable');
             $.ajax({
-                url: url+'?statusId='+status_id+'&itemId='+item_id,
-                success: function(response){
-                }
+                url: 'trellostatus.php',
+                method: 'POST',
+                dataType: 'json',
+                data: { statusId, itemId, XOOPS_TOKEN_REQUEST: board.attr('data-token') }
+            }).done(function (response) {
+                board.attr('data-token', response.token);
+                lists.sortable('enable');
+            }).fail(function () {
+                window.location.reload();
             });
         }
     }).disableSelection();

@@ -68,8 +68,8 @@ class TrelloDBController
     {
         $paramValueReference   = [];
         $paramValueReference[] = &$paramType;
-        foreach ($paramValueArray as $i => $iValue) {
-            $paramValueReference[] = &$iValue;
+        foreach (array_keys($paramValueArray) as $index) {
+            $paramValueReference[] = &$paramValueArray[$index];
         }
         \call_user_func_array(
             [
@@ -98,11 +98,11 @@ class TrelloDBController
      * @param string $paramType
      * @param array  $paramValueArray
      */
-    public function update($query, $paramType, $paramValueArray): void
+    public function update($query, $paramType, $paramValueArray): bool
     {
         /** @var mysqli_stmt $sql */
         $sql = $this->db->conn->prepare($query);
         $this->bindQueryParams($sql, $paramType, $paramValueArray);
-        $sql->execute();
+        return $sql->execute();
     }
 }

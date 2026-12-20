@@ -33,5 +33,6 @@ $xoopsTpl->assign('statusResult', $statusResult);
 $xoopsTpl->assign('statusArray', $statusArray);
 $xoopsTpl->assign('publisher_url', $helper->url());
 $xoopsTpl->assign('mod_url', $helper->url());
+$xoopsTpl->assign('trelloToken', $GLOBALS['xoopsSecurity']->createToken());
 
 require_once __DIR__ . '/admin_footer.php';

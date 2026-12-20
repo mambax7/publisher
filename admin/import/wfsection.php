@@ -195,14 +195,9 @@ if ('go' === $op) {
             $itemObj->groupsRead = array_filter(array_map('intval', explode(' ', (string) $arrArticle['groupid'])));
 
             // HTML Wrap
-            if ($arrArticle['htmlpage']) {
-                $pagewrap_filename = $GLOBALS['xoops']->path('modules/wfsection/html/' . $arrArticle['htmlpage']);
-                if (file_exists($pagewrap_filename)) {
-                    if (copy($pagewrap_filename, PUBLISHER_UPLOAD_PATH . '/content/' . $arrArticle['htmlpage'])) {
-                        $itemObj->setVar('body', '[pagewrap=' . $arrArticle['htmlpage'] . ']');
-                        echo sprintf('&nbsp;&nbsp;&nbsp;&nbsp;' . _AM_PUBLISHER_IMPORT_ARTICLE_WRAP, $arrArticle['htmlpage']) . '<br>';
-                    }
-                }
+            if ($arrArticle['htmlpage'] && Utility::importPageWrap($GLOBALS['xoops']->path('modules/wfsection/html'), $arrArticle['htmlpage'])) {
+                $itemObj->setVar('body', '[pagewrap=' . $arrArticle['htmlpage'] . ']');
+                echo sprintf('&nbsp;&nbsp;&nbsp;&nbsp;' . _AM_PUBLISHER_IMPORT_ARTICLE_WRAP, htmlspecialchars($arrArticle['htmlpage'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')) . '<br>';
             }
 
             if (!$itemObj->store()) {

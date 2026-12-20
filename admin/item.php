@@ -28,11 +28,6 @@ use XoopsModules\Publisher\{
 
 require_once __DIR__ . '/admin_header.php';
 
-// all post requests should have a valid token
-if ('POST' === Request::getMethod() && !$GLOBALS['xoopsSecurity']->check()) {
-    redirect_header('item.php', 2, _CO_PUBLISHER_BAD_TOKEN);
-}
-
 $helper = Helper::getInstance();
 
 $itemId = Request::getInt('itemid', Request::getInt('itemid', 0, 'POST'), 'GET');
@@ -42,6 +37,9 @@ $op     = ($itemId > 0 || Request::getString('editor', '', 'POST')) ? 'mod' : ''
 $op = Request::getString('op', Request::getString('op', $op, 'POST'), 'GET');
 
 $op = Request::getString('additem', '', 'POST') ? 'additem' : (Request::getString('del', '', 'POST') ? 'del' : $op);
+if ('POST' === Request::getMethod() || 'additem' === $op) {
+    Utility::requireFormToken();
+}
 
 // Where shall we start ?
 $submittedstartitem = Request::getInt('submittedstartitem', Request::getInt('submittedstartitem', 0, 'GET'), 'POST');
@@ -77,6 +75,7 @@ switch ($op) {
         break;
     case 'additem':
         $redirectMsg = $errorMsg = '';
+        $notifToDo = [];
         // Creating the item object
         /** @var Item $itemObj */
         if (0 != $itemId) {
@@ -410,7 +409,6 @@ require_once __DIR__ . '/admin_footer.php';
 function publisher_editItem($showmenu = false, $itemId = 0, $clone = false): void
 {
     $helper = Helper::getInstance();
-    global $publisherCurrentPage;
 
     xoops_load('XoopsFormLoader');
 
@@ -534,11 +532,12 @@ function publisher_editItem($showmenu = false, $itemId = 0, $clone = false): voi
 
     // Upload File
     echo "<form name='form_name2' id='form_name2' action='pw_upload_file.php' method='post' enctype='multipart/form-data'>";
+    echo $GLOBALS['xoopsSecurity']->getTokenHTML();
     echo "<table cellspacing='1' width='100%' class='outer'>";
     echo "<tr><th colspan='2'>" . _AM_PUBLISHER_UPLOAD_FILE . '</th></tr>';
     echo "<tr valign='top' align='left'><td class='head'>" . _AM_PUBLISHER_SEARCH_PW . "</td><td class='even'><input type='file' name='fileupload' id='fileupload' size='30'></td></tr>";
     echo "<tr valign='top' align='left'><td class='head'><input type='hidden' name='MAX_FILE_SIZE' id='op' value='500000'></td><td class='even'><input type='submit' name='submit' value='" . _AM_PUBLISHER_UPLOAD . "'></td></tr>";
-    echo "<input type='hidden' name='backto' value='$publisherCurrentPage'>";
+    echo "<input type='hidden' name='itemid' value='" . (int) $itemId . "'>";
     echo '</table>';
     echo '</form>';
 
@@ -558,7 +557,7 @@ function publisher_editItem($showmenu = false, $itemId = 0, $clone = false): voi
     $submit = new \XoopsFormButton('', 'submit', _AM_PUBLISHER_BUTTON_DELETE, 'submit');
     $form->addElement($submit);
 
-    $form->addElement(new \XoopsFormHidden('backto', $publisherCurrentPage));
+    $form->addElement(new \XoopsFormHidden('itemid', $itemId));
     $form->display();
 
     Utility::closeCollapsableBar('pagewraptable', 'pagewrapicon');

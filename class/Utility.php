@@ -944,6 +944,20 @@ class Utility extends Common\SysUtility
         return \array_values(\array_filter($files, static fn (string $file): bool => null !== static::getPageWrapFile($file)));
     }
 
+    public static function importPageWrap(string $sourceDirectory, string $filename): bool
+    {
+        $destination = static::getPageWrapFile($filename, true);
+        $sourceRoot = \realpath($sourceDirectory);
+        if (null === $destination || false === $sourceRoot || !\is_dir($sourceRoot)) {
+            return false;
+        }
+
+        $source = $sourceRoot . \DIRECTORY_SEPARATOR . $filename;
+
+        return !\is_link($source) && \is_file($source) && \realpath($source) === $source
+            && \copy($source, $destination);
+    }
+
     /**
      * @param string $item
      * @param bool   $hasPath
