@@ -9,13 +9,13 @@ publisher_categories:
             attributes: " int(11)  NOT NULL  DEFAULT '0' "
         -
             name: name
-            attributes: " varchar(100)  NOT NULL  DEFAULT '''''' "
+            attributes: " varchar(100)  NOT NULL  DEFAULT '' "
         -
             name: description
-            attributes: " text  DEFAULT 'NULL' "
+            attributes: " text "
         -
             name: image
-            attributes: " varchar(255)  NOT NULL  DEFAULT '''''' "
+            attributes: " varchar(255)  NOT NULL  DEFAULT '' "
         -
             name: total
             attributes: " int(11)  NOT NULL  DEFAULT '0' "
@@ -27,22 +27,22 @@ publisher_categories:
             attributes: " int(11)  NOT NULL  DEFAULT '1033141070' "
         -
             name: template
-            attributes: " varchar(255)  NOT NULL  DEFAULT '''''' "
+            attributes: " varchar(255)  NOT NULL  DEFAULT '' "
         -
             name: template_item
-            attributes: " varchar(150)  NOT NULL  DEFAULT '''''' "
+            attributes: " varchar(150)  NOT NULL  DEFAULT '' "
         -
             name: header
-            attributes: " text  DEFAULT 'NULL' "
+            attributes: " text "
         -
             name: meta_keywords
-            attributes: " text  DEFAULT 'NULL' "
+            attributes: " text "
         -
             name: meta_description
-            attributes: " text  DEFAULT 'NULL' "
+            attributes: " text "
         -
             name: short_url
-            attributes: " varchar(255)  NOT NULL  DEFAULT '''''' "
+            attributes: " varchar(255)  NOT NULL  DEFAULT '' "
         -
             name: moderator
             attributes: " int(6)  NOT NULL  DEFAULT '0' "
@@ -64,13 +64,13 @@ publisher_items:
             attributes: " int(11)  NOT NULL  DEFAULT '0' "
         -
             name: title
-            attributes: " varchar(255)  NOT NULL  DEFAULT '''''' "
+            attributes: " varchar(255)  NOT NULL  DEFAULT '' "
         -
             name: subtitle
-            attributes: " varchar(255)  NOT NULL  DEFAULT '''''' "
+            attributes: " varchar(255)  NOT NULL  DEFAULT '' "
         -
             name: summary
-            attributes: " text  DEFAULT 'NULL' "
+            attributes: " text "
         -
             name: body
             attributes: ' longtext  NOT NULL '
@@ -79,7 +79,7 @@ publisher_items:
             attributes: " int(6)  DEFAULT '0' "
         -
             name: author_alias
-            attributes: " varchar(255)  NOT NULL  DEFAULT '''''' "
+            attributes: " varchar(255)  NOT NULL  DEFAULT '' "
         -
             name: datesub
             attributes: " int(11)  NOT NULL  DEFAULT '0' "
@@ -94,7 +94,7 @@ publisher_items:
             attributes: " int(11)  NOT NULL  DEFAULT '0' "
         -
             name: images
-            attributes: " varchar(255)  NOT NULL  DEFAULT '''''' "
+            attributes: " varchar(255)  NOT NULL  DEFAULT '' "
         -
             name: counter
             attributes: " int(8) unsigned  NOT NULL  DEFAULT '0' "
@@ -133,22 +133,22 @@ publisher_items:
             attributes: " tinyint(1)  NOT NULL  DEFAULT '0' "
         -
             name: meta_keywords
-            attributes: " text  DEFAULT 'NULL' "
+            attributes: " text "
         -
             name: meta_description
-            attributes: " text  DEFAULT 'NULL' "
+            attributes: " text "
         -
             name: short_url
-            attributes: " varchar(255)  DEFAULT 'NULL' "
+            attributes: " varchar(255) "
         -
             name: item_tag
-            attributes: " text  DEFAULT 'NULL' "
+            attributes: " text "
         -
             name: votetype
             attributes: " tinyint(1)  NOT NULL  DEFAULT '0' "
         -
             name: votevalue
-            attributes: " text  DEFAULT 'NULL' "
+            attributes: " text "
     keys:
         categoryid:
             columns: categoryid
@@ -170,16 +170,16 @@ publisher_files:
             attributes: " int(11)  NOT NULL  DEFAULT '0' "
         -
             name: name
-            attributes: " varchar(255)  NOT NULL  DEFAULT '''''' "
+            attributes: " varchar(255)  NOT NULL  DEFAULT '' "
         -
             name: description
-            attributes: " text  DEFAULT 'NULL' "
+            attributes: " text "
         -
             name: filename
-            attributes: " varchar(255)  NOT NULL  DEFAULT '''''' "
+            attributes: " varchar(255)  NOT NULL  DEFAULT '' "
         -
             name: mimetype
-            attributes: " varchar(64)  NOT NULL  DEFAULT '''''' "
+            attributes: " varchar(64)  NOT NULL  DEFAULT '' "
         -
             name: uid
             attributes: " int(6)  DEFAULT '0' "
@@ -204,10 +204,10 @@ publisher_meta:
     columns:
         -
             name: metakey
-            attributes: " varchar(50)  NOT NULL  DEFAULT '''''' "
+            attributes: " varchar(50)  NOT NULL  DEFAULT '' "
         -
             name: metavalue
-            attributes: " varchar(255)  NOT NULL  DEFAULT '''''' "
+            attributes: " varchar(255)  NOT NULL  DEFAULT '' "
     keys:
         PRIMARY:
             columns: metakey
@@ -220,13 +220,13 @@ publisher_mimetypes:
             attributes: ' int(11)  NOT NULL auto_increment'
         -
             name: mime_ext
-            attributes: " varchar(60)  NOT NULL  DEFAULT '''''' "
+            attributes: " varchar(60)  NOT NULL  DEFAULT '' "
         -
             name: mime_types
-            attributes: " text  DEFAULT 'NULL' "
+            attributes: " text "
         -
             name: mime_name
-            attributes: " varchar(255)  NOT NULL  DEFAULT '''''' "
+            attributes: " varchar(255)  NOT NULL  DEFAULT '' "
         -
             name: mime_admin
             attributes: " int(1)  NOT NULL  DEFAULT '1' "
@@ -257,7 +257,7 @@ publisher_rating:
             attributes: ' int(11)  NOT NULL '
         -
             name: ip
-            attributes: " varchar(45)  NOT NULL  DEFAULT '''''' "
+            attributes: " varchar(45)  NOT NULL  DEFAULT '' "
         -
             name: source
             attributes: " tinyint(2)  NOT NULL  DEFAULT '0' "
