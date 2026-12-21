@@ -327,6 +327,9 @@ class Blocksadmin
         $sql = \sprintf('DELETE FROM %s WHERE block_id = %u', $this->db->prefix('block_module_link'), $bid);
         $this->db->exec($sql) or \trigger_error($GLOBALS['xoopsDB']->error());
 
+        $sql = \sprintf("DELETE FROM `%s` WHERE gperm_itemid = %u AND gperm_modid = 1 AND gperm_name = 'block_read'", $this->db->prefix('group_permission'), $bid);
+        $this->db->exec($sql) or \trigger_error($this->db->error());
+
         $this->helper->redirect('admin/blocksadmin.php?op=list', 1, _AM_DBUPDATED);
     }
 
@@ -537,7 +540,7 @@ class Blocksadmin
                 }
             }
         }
-        $sql = \sprintf('DELETE FROM `%s` WHERE gperm_itemid = %u', $this->db->prefix('group_permission'), $bid);
+        $sql = \sprintf("DELETE FROM `%s` WHERE gperm_itemid = %u AND gperm_modid = 1 AND gperm_name = 'block_read'", $this->db->prefix('group_permission'), $bid);
         $this->db->exec($sql);
         if (!empty($groups)) {
             foreach ($groups as $grp) {
@@ -590,7 +593,7 @@ class Blocksadmin
                     }
                 }
             }
-            $sql = \sprintf('DELETE FROM `%s` WHERE gperm_itemid = %u', $this->db->prefix('group_permission'), $bid[$i]);
+            $sql = \sprintf("DELETE FROM `%s` WHERE gperm_itemid = %u AND gperm_modid = 1 AND gperm_name = 'block_read'", $this->db->prefix('group_permission'), $bid[$i]);
             $this->db->exec($sql);
             if (!empty($groups[$i])) {
                 foreach ($groups[$i] as $grp) {
