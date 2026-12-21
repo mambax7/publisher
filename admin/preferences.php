@@ -203,8 +203,8 @@ if ('showmod' === $op) {
 }
 
 if ('save' === $op) {
-    if (!$GLOBALS['xoopsSecurity']->check()) {
-        redirect_header($module->getInfo('adminindex'), 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+    if (!Utility::verifyFormToken()) {
+        redirect_header($module->getInfo('adminindex'), 3, _NOPERM);
     }
     $count = count($confIds);
     /** @var \XoopsConfigHandler $configHandler */
