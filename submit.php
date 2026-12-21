@@ -146,9 +146,10 @@ if ('clone' === $op) {
 }
 
 $tokenError = false;
-if ($op === 'post' || ($op === 'del' && Request::getInt('confirm', 0, 'POST'))) {
+$isPost = Request::getMethod() === 'POST';
+if (($op === 'del' && Request::getInt('confirm', 0, 'POST')) || ($op === 'post' && !$isPost)) {
     Utility::requireFormToken();
-} elseif (Request::getMethod() === 'POST' && !$GLOBALS['xoopsSecurity']->check()) {
+} elseif ($isPost && !($op === 'post' ? Utility::verifyFormToken() : $GLOBALS['xoopsSecurity']->check())) {
     $op = 'preview';
     $tokenError = true;
 }
@@ -217,17 +218,19 @@ switch ($op) {
         $xoTheme->addScript(PUBLISHER_URL . '/assets/js/publisher.js');
         require_once PUBLISHER_ROOT_PATH . '/footer.php';
 
-        $categoryObj = $helper->getHandler('Category')
-                              ->get(Request::getInt('categoryid', 0, 'POST'));
+        $categoryId = Request::getInt('categoryid', 0, 'POST');
+        $categoryObj = $categoryId > 0 ? $helper->getHandler('Category')->get($categoryId) : null;
 
-        $item                 = $itemObj->toArraySimple();
-        $item['summary']      = $itemObj->body();
-        $item['categoryPath'] = $categoryObj->getCategoryPath(true);
-        $item['who_when']     = $itemObj->getWhoAndWhen();
-        $item['comments']     = -1;
-        $xoopsTpl->assign('item', $item);
+        if ($categoryObj) {
+            $item                 = $itemObj->toArraySimple();
+            $item['summary']      = $itemObj->body();
+            $item['categoryPath'] = $categoryObj->getCategoryPath(true);
+            $item['who_when']     = $itemObj->getWhoAndWhen();
+            $item['comments']     = -1;
+            $xoopsTpl->assign('item', $item);
+            $xoopsTpl->assign('op', 'preview');
+        }
 
-        $xoopsTpl->assign('op', 'preview');
         $xoopsTpl->assign('module_home', Utility::moduleHome());
 
         if ($itemId) {

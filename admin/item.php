@@ -37,7 +37,14 @@ $op     = ($itemId > 0 || Request::getString('editor', '', 'POST')) ? 'mod' : ''
 $op = Request::getString('op', Request::getString('op', $op, 'POST'), 'GET');
 
 $op = Request::getString('additem', '', 'POST') ? 'additem' : (Request::getString('del', '', 'POST') ? 'del' : $op);
-if ('POST' === Request::getMethod() || 'additem' === $op) {
+$isPost = 'POST' === Request::getMethod();
+$tokenError = false;
+if ($isPost && 'additem' === $op) {
+    if (!Utility::verifyFormToken()) {
+        $op = 'mod';
+        $tokenError = true;
+    }
+} elseif ($isPost || 'additem' === $op) {
     Utility::requireFormToken();
 }
 
@@ -71,7 +78,7 @@ switch ($op) {
         }
 
         Utility::cpHeader();
-        publisher_editItem(true, $itemId);
+        publisher_editItem(true, $itemId, false, $tokenError);
         break;
     case 'additem':
         $redirectMsg = $errorMsg = '';
@@ -405,8 +412,9 @@ require_once __DIR__ . '/admin_footer.php';
  * @param bool $showmenu
  * @param int  $itemId
  * @param bool $clone
+ * @param bool $tokenError
  */
-function publisher_editItem($showmenu = false, $itemId = 0, $clone = false): void
+function publisher_editItem($showmenu = false, $itemId = 0, $clone = false, $tokenError = false): void
 {
     $helper = Helper::getInstance();
 
@@ -513,6 +521,13 @@ function publisher_editItem($showmenu = false, $itemId = 0, $clone = false): voi
         $categoryObj->setVar('categoryid', Request::getInt('categoryid', 0, 'GET'));
 
         Utility::openCollapsableBar('createitemtable', 'createitemicon', _AM_PUBLISHER_ITEM_CREATING, _AM_PUBLISHER_ITEM_CREATING_DSC);
+    }
+
+    if ($tokenError) {
+        if (0 !== $itemId) {
+            $itemObj->setVarsFromRequest();
+        }
+        $formTpl->assign('langIntroText', _CO_PUBLISHER_BAD_TOKEN);
     }
 
     $sform = $itemObj->getForm(_AM_PUBLISHER_ITEMS);
