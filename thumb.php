@@ -26,6 +26,16 @@ use XoopsModules\Publisher\Utility;
 
 require_once __DIR__ . '/header.php';
 
+if (isset($GLOBALS['xoopsLogger']) && $GLOBALS['xoopsLogger'] instanceof \XoopsLogger) {
+    $GLOBALS['xoopsLogger']->activated = false;
+}
+if (class_exists(\XoopsModules\Debugbar\DebugbarLogger::class, false)) {
+    $debugbar = \XoopsModules\Debugbar\DebugbarLogger::getInstance();
+    if ($debugbar->isEnabled()) {
+        $debugbar->disable();
+    }
+}
+
 define('VERSION', '2.8.14');                                                                        // Version of this script
 //Load a config file if it exists. Otherwise, use the values below
 if (file_exists(__DIR__ . '/timthumb-config.php')) {

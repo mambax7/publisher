@@ -2,6 +2,7 @@
 
 <h2>2.0.0 Final [2026-12-21]</h2>
 
+- Keep debug output out of board updates, thumbnail images, and PDF downloads.
 - Keep article edits and attachment details when a form token expires.
 - Recognize older three-digit version numbers when applying the 1.05 update.
 - Verify article and file changes and use the selected operation and stored file values consistently.

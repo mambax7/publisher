@@ -8,6 +8,16 @@ use XoopsModules\Publisher\Utility;
 require_once __DIR__ . '/admin_header.php';
 Utility::requireFormToken();
 
+if (isset($GLOBALS['xoopsLogger']) && $GLOBALS['xoopsLogger'] instanceof \XoopsLogger) {
+    $GLOBALS['xoopsLogger']->activated = false;
+}
+if (class_exists(\XoopsModules\Debugbar\DebugbarLogger::class, false)) {
+    $debugbar = \XoopsModules\Debugbar\DebugbarLogger::getInstance();
+    if ($debugbar->isEnabled()) {
+        $debugbar->disable();
+    }
+}
+
 $xoopsDb = \XoopsDatabaseFactory::getDatabaseConnection();
 
 $trelloManagement = new TrelloManagement($xoopsDb);
