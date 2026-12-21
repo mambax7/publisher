@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="<{$xoops_url}>/modules/system/css/ui/base/ui.all.css" type="text/css">
 <link rel="stylesheet" type="text/css" href="<{$mod_url|default:false}>/assets/css/trello.css">
 
-<div class="task-board">
+<div class="task-board" data-token="<{$trelloToken|escape:'html'}>">
     <{foreach item=v from=$statusArray|default:null key=k}>
         <div class="status-card">
             <div class="card-header">

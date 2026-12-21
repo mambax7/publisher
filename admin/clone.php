@@ -29,8 +29,8 @@ Utility::cpHeader();
 Utility::openCollapsableBar('clone', 'cloneicon', _AM_PUBLISHER_CLONE, _AM_PUBLISHER_CLONE_DSC);
 
 if ('submit' === Request::getString('op', '', 'POST')) {
-    if (!$GLOBALS['xoopsSecurity']->check()) {
-        redirect_header('clone.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+    if (!Utility::verifyFormToken()) {
+        redirect_header('clone.php', 3, _NOPERM);
     }
 
     //    $clone = $_POST['clone'];

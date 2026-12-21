@@ -34,8 +34,9 @@ $xoops_url = parse_url(XOOPS_URL);
 
 $modversion = [
     'version'             => '2.0.0',
-    'module_status'       => 'RC3',
-    'release_date'        => '2026/12/18',
+    'module_status'       => 'Final',
+    'module_github_repository' => 'mambax7/publisher',
+    'release_date'        => '2026/12/21',
     'name'                => _MI_PUBLISHER_MD_NAME,
     'description'         => _MI_PUBLISHER_MD_DESC,
     'author'              => 'Trabis (www.xoops.org)',
@@ -282,23 +283,10 @@ $modversion['templates'] = [
 
     //admin
     ['file' => 'publisher_trello.tpl', 'description' => '_MI_PUBLISHER_TRELLO_DSC', 'type' => 'admin'],
-    ['file' => 'publisher_admin_field.tpl', 'description' => 'PUBLISHER_FIELD_DSC', 'type' => 'admin'],
-    ['file' => 'publisher_admin_fields.tpl', 'description' => 'PUBLISHER_FIELD_DSC', 'type' => 'admin'],
-
-    ['file' => 'publisher_admin_about.tpl', 'description' => 'PUBLISHER_FIELD_DSC', 'type' => 'admin'],
-
-
 
     //custom
     ['file' => 'publisher_category_custom.tpl', 'description' => ''],
     ['file' => 'publisher_category_item_custom.tpl', 'description' => ''],
-
-    //partial
-    ['file' => 'partial_pagertop.tpl', 'description' => '', 'type' => 'partial'],
-    ['file' => 'partial_pagerbottom.tpl', 'description' => '', 'type' => 'partial'],
-    //    ['file' => 'partial_pagertop.tpl', 'description' => '', 'type' => 'admin'],
-    //    ['file' => 'partial_pagerbottom.tpl', 'description' => '', 'type' => 'admin'],
-
 ];
 
 // Config categories

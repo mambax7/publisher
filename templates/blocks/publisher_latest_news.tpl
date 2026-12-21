@@ -11,7 +11,7 @@
                             <a href="<{$item.itemurl}>"><img src="<{$item.item_image}>" title="<{$item.alt}>" alt="<{$item.alt}>" style="max-width: 100%; height: auto; margin<{$block.margin}>: 10px; padding: 2px; border:<{$block.border}>px solid #<{$block.bordercolor}>"></a>
                             <br>
                         <{else}>
-                            <a href="<{$item.itemurl}>"><img src="<{$block.publisher_url}>thumb.php?src=<{$block.publisher_url}>/assets/images/default_image.jpg&w=<{$block.imgheight}>" title="<{$item.alt}>" alt="<{$item.alt}>" width="<{$block.imgwidth}>" height="<{$block.imgheight}>" style="margin<{$block.margin}>: 10px; padding: 2px; border:<{$block.border}>px solid #<{$block.bordercolor}>"></a>
+                            <a href="<{$item.itemurl}>"><img src="<{$block.publisher_url}>/assets/images/default_image.jpg" title="<{$item.alt}>" alt="<{$item.alt}>" width="<{$block.imgwidth}>" height="<{$block.imgheight}>" style="margin<{$block.margin}>: 10px; padding: 2px; border:<{$block.border}>px solid #<{$block.bordercolor}>"></a>
                         <{/if}>
                     <{/if}>
 
@@ -95,9 +95,9 @@
                                          style="max-width: 100%; height: auto; margin<{$block.margin}>: 10px; padding: 2px; border:<{$block.border}>px solid #<{$block.bordercolor}>">
                                 </a>
                             <{else}>
-<{*                                <a href="<{$item.itemurl}>"><img src="<{$block.publisher_url}>thumb.php?src=<{$block.publisher_url}>/assets/images/default_image.jpg&w=<{$block.imgheight}>" title="<{$item.alt}>" alt="<{$item.alt}>" width="<{$block.imgwidth}>" height="<{$block.imgheight}>" style="margin<{$block.margin}>: 10px; padding: 2px; border:<{$block.border}>px solid #<{$block.bordercolor}>"></a>*}>
+<{*                                <a href="<{$item.itemurl}>"><img src="<{$block.publisher_url}>/assets/images/default_image.jpg" title="<{$item.alt}>" alt="<{$item.alt}>" width="<{$block.imgwidth}>" height="<{$block.imgheight}>" style="margin<{$block.margin}>: 10px; padding: 2px; border:<{$block.border}>px solid #<{$block.bordercolor}>"></a>*}>
                                 <a href="<{$item.itemurl}>">
-                                    <img src="<{$block.publisher_url}>thumb.php?src=<{$block.publisher_url}>/assets/images/default_image.jpg&w=<{$block.imgheight}>"
+                                    <img src="<{$block.publisher_url}>/assets/images/default_image.jpg"
                                          title="<{$item.alt}>" alt="<{$item.alt}>"
                                          style="max-width: 100%; height: auto; margin<{$block.margin}>: 10px; padding: 2px; border:<{$block.border}>px solid #<{$block.bordercolor}>">
                                 </a>
@@ -181,6 +181,10 @@
             //Display the caption
             $('#pub_slideshow1-caption').css({opacity: 0.7, bottom: 0});
 
+            if ($('ul.pub_slideshow1 > li:not(.caption)').length < 2) {
+                return;
+            }
+
             //Call the gallery function to run the slideshow
             var timer = setInterval('gallery()', speed);
 
@@ -251,6 +255,7 @@
     <script type="text/javascript">
         jQuery(document).ready(function () {
             jQuery('#lofslidecontent45').lofJSidernews({
+                auto: jQuery('#lofslidecontent45 .lof-main-wapper > li').length > 1,
                 interval: 4000,
                 direction: 'opacity',
                 duration: 1000,

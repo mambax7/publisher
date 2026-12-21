@@ -89,16 +89,9 @@ function publisher_items_recent_show($options)
             $newItems['hits']         = '&nbsp;' . $iValue->counter() . ' ' . _READS;
             $newItems['summary']      = $iValue->getBlockSummary(300, true); //show complete summary  but truncate to 300 if only body available
 
-            $mainImage = $iValue->getMainImage(); // check to see if GD function exist
-            if (empty($mainImage['image_path'])) {
-                $mainImage['image_path'] = PUBLISHER_URL . '/assets/images/default_image.jpg';
-            }
-            if (function_exists('imagecreatetruecolor')) {
-                $newItems['item_image'] = PUBLISHER_URL . '/thumb.php?src=' . $mainImage['image_path'];
-                $newItems['image_path'] = $mainImage['image_path'];
-            } else {
-                $newItems['item_image'] = $mainImage['image_path'];
-            }
+            $mainImage = $iValue->getMainImage();
+            $newItems['item_image'] = Utility::thumbnailUrl($mainImage['image_path']);
+            $newItems['image_path'] = $mainImage['image_path'];
             $newItems['cancomment'] = $iValue->cancomment();
             $comments               = $iValue->comments();
             if ($comments > 0) {

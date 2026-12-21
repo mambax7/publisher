@@ -46,8 +46,8 @@ switch ($op) {
         $confirm     = Request::getString('confirm', '', 'POST');
         $name        = Request::getString('name', '', 'POST');
         if ($confirm && $categoryObj) {
-            if (!$GLOBALS['xoopsSecurity']->check()) {
-                redirect_header('category.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+            if (!Utility::verifyFormToken()) {
+                redirect_header('category.php', 3, _NOPERM);
             }
             if (!$categoryHandler->delete($categoryObj)) {
                 redirect_header('category.php', 1, _AM_PUBLISHER_DELETE_CAT_ERROR);
@@ -69,8 +69,8 @@ switch ($op) {
         Utility::editCategory(true, $categoryid, $numberSubcats);
         break;
     case 'addcategory':
-        if (!$GLOBALS['xoopsSecurity']->check()) {
-            redirect_header('category.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+        if (!Utility::verifyFormToken()) {
+            redirect_header('category.php', 3, _NOPERM);
         }
         global $modify;
 

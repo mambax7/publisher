@@ -117,7 +117,19 @@ final class ClubSample
         } catch (\Throwable $failure) {
             // Image Manager assigns IDs before ModuleTools can validate the staged rows.
             if ($created) {
-                self::removeUnused($created, true);
+                try {
+                    $failed = self::removeUnused($created, true);
+                } catch (\Throwable) {
+                    // Verification stopped early. Include all candidates for manual review.
+                    $failed = array_keys($created);
+                }
+                if ($failed) {
+                    throw new RuntimeException(
+                        $failure->getMessage() . ' Check these Image Manager records after rollback: ' . implode(', ', $failed),
+                        0,
+                        $failure
+                    );
+                }
             }
             throw $failure;
         } finally {
@@ -160,6 +172,9 @@ final class ClubSample
     {
         $missing = [];
         $skip = static function (string $path, bool $dir) use ($destination, $assets, &$missing): bool {
+            if (!$dir && basename($path) === 'index.php') {
+                return true;
+            }
             if ($assets !== null && ($dir || !in_array($path, $assets, true))) {
                 return true;
             }
@@ -266,7 +281,7 @@ final class ClubSample
         $name = $prefix . '_name';
         $sql = 'SELECT * FROM ' . $db->prefix($table) . " WHERE $name = " . $db->quote($row[$name]);
         $result = $db->query($sql);
-        if (!$result) {
+        if (!$db->isResultSet($result)) {
             throw new RuntimeException('Could not check the Image Manager records.');
         }
         if ($existing = $db->fetchArray($result)) {
@@ -302,7 +317,7 @@ final class ClubSample
         $items = $db->prefix('publisher_items');
         $files = $db->prefix('publisher_files');
         $result = $db->query("SELECT 1 FROM $items UNION ALL SELECT 1 FROM $files LIMIT 1");
-        if (!$result || $db->fetchArray($result)) {
+        if (!$db->isResultSet($result) || $db->fetchArray($result)) {
             throw new RuntimeException('Could not confirm empty Publisher tables. Retry the clear.');
         }
         $failed = self::removeUnused(self::ownedRecords());
@@ -319,7 +334,7 @@ final class ClubSample
         $db = $GLOBALS['xoopsDB'];
         $destination = XOOPS_UPLOAD_PATH . '/publisher';
         if (PathContainment::isLink($destination)) {
-            return ['Publisher uploads'];
+            return $rollback ? array_keys($created) : ['Publisher uploads'];
         }
         $images = $db->prefix('image');
         $categories = $db->prefix('imagecategory');
@@ -335,17 +350,23 @@ final class ClubSample
             $original = dirname(__DIR__) . '/testdata/uploads/' . $name;
             if (PathContainment::isLink($path) || (file_exists($path) && (!is_file($path)
                 || !is_string($hash = @hash_file('sha256', $original)) || @hash_file('sha256', $path) !== $hash))) {
+                if ($rollback) {
+                    $failed[] = $name;
+                }
                 continue;
             }
             $image = $db->quote('publisher/' . $name);
             $used = $db->query("SELECT 1 FROM $files WHERE filename = " . $db->quote($name) .
                 " UNION ALL SELECT 1 FROM $images i JOIN $items p ON p.image = i.image_id
                 OR FIND_IN_SET(i.image_id, REPLACE(p.images, '|', ',')) WHERE i.image_name = $image LIMIT 1");
-            if (!$used) {
+            if (!$db->isResultSet($used)) {
                 $failed[] = $name;
                 continue;
             }
             if ($db->fetchArray($used)) {
+                if ($rollback) {
+                    $failed[] = $name;
+                }
                 continue;
             }
             $onlyCreated = ' AND i.image_id = ' . (int) ($created[$name] ?? 0);
@@ -355,10 +376,13 @@ final class ClubSample
                 continue;
             }
             if ($rollback) {
+                if ($db->getAffectedRows() !== 1) {
+                    $failed[] = $name;
+                }
                 continue;
             }
             $used = $db->query("SELECT 1 FROM $images WHERE image_name = $image LIMIT 1");
-            if (!$used || (!$db->fetchArray($used) && is_file($path) && !@unlink($path) && file_exists($path))) {
+            if (!$db->isResultSet($used) || (!$db->fetchArray($used) && is_file($path) && !@unlink($path) && file_exists($path))) {
                 $failed[] = $name;
             }
         }
@@ -367,7 +391,7 @@ final class ClubSample
         }
         $onlyCreated = ' AND c.imgcat_id = ' . (int) $created[self::CATEGORY];
         if (!$db->exec("DELETE c FROM $categories c LEFT JOIN $images i ON i.imgcat_id = c.imgcat_id
-            WHERE BINARY c.imgcat_name = $category AND i.image_id IS NULL$onlyCreated")) {
+            WHERE BINARY c.imgcat_name = $category AND i.image_id IS NULL$onlyCreated") || ($rollback && $db->getAffectedRows() !== 1)) {
             $failed[] = self::CATEGORY;
         }
         return $failed;

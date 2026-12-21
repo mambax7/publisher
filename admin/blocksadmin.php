@@ -17,7 +17,8 @@ use Xmf\Module\Admin;
 use Xmf\Request;
 use XoopsModules\Publisher\{
     Common\Blocksadmin,
-    Helper
+    Helper,
+    Utility
 };
 
 /** @var Admin $adminObject */
@@ -44,7 +45,17 @@ if (!is_object($GLOBALS['xoopsUser']) || !is_object($xoopsModule)
 if ($GLOBALS['xoopsUser']->isAdmin($xoopsModule->mid())) {
     require_once XOOPS_ROOT_PATH . '/class/xoopsblock.php';
 
-    $op = Request::getCmd('op', 'list');
+    $op = Request::getCmd('op', Request::getCmd('op', 'list', 'GET'), 'POST');
+    $confirmedDelete = 'delete' === $op && 1 === Request::getInt('ok', 0, 'POST');
+    $write = $confirmedDelete || in_array($op, ['edit_ok', 'clone_ok'], true);
+    if ($write) {
+        Utility::requireFormToken();
+    }
+    // orderBlock checks and consumes the token.
+    if ('order' === $op && ('POST' !== Request::getMethod() || Request::getString('XOOPS_TOKEN_REQUEST', '', 'POST') === '')) {
+        redirect_header('blocksadmin.php', 3, _NOPERM);
+        return;
+    }
     if (!empty($_POST)) {
         $ok             = Request::getInt('ok', 0, 'POST');
         $confirm_submit = Request::getCmd('confirm_submit', '', 'POST');
@@ -73,18 +84,14 @@ if ($GLOBALS['xoopsUser']->isAdmin($xoopsModule->mid())) {
     }
 
     if (\in_array($op, ['edit', 'edit_ok', 'delete', 'delete_ok', 'clone', 'clone_ok'])) {
-        $bid = Request::getInt('bid', 0);
-        $ok  = Request::getInt('ok', 0);
+        $bid = Request::getInt('bid', 0, $write ? 'POST' : 'GET');
 
         if ('clone' === $op) {
             $blocksadmin->cloneBlock($bid);
         }
 
         if ('delete' === $op) {
-            if (1 === $ok) {
-                //            if (!$GLOBALS['xoopsSecurity']->check()) {
-                //                redirect_header($helper->url('admin/blocksadmin.php'), 3, implode(',', $GLOBALS['xoopsSecurity']->getErrors()));
-                //            }
+            if ($confirmedDelete) {
                 $blocksadmin->deleteBlock($bid);
             } else {
                 //            xoops_cp_header();

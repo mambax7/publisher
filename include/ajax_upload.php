@@ -28,16 +28,17 @@ require \dirname(__DIR__, 3) . '/mainfile.php';
 require_once __DIR__ . '/common.php';
 
 $GLOBALS['xoopsLogger']->activated = false;
-$helper                            = Helper::getInstance();
+header('Cache-Control: no-store');
+// AjaxUpload reads the iframe body as HTML, then parses the JSON.
+header('Content-Type: text/html; charset=UTF-8');
+if (!Utility::verifyFormToken()) {
+    echo json_encode(['error', Utility::convertCharset(_NOPERM)], JSON_HEX_TAG | JSON_HEX_AMP);
+    return;
+}
+$helper = Helper::getInstance();
 $helper->loadLanguage('common');
 
-if (is_object($GLOBALS['xoopsUser'])) {
-    $group = $GLOBALS['xoopsUser']->getGroups();
-} else {
-    $group = [XOOPS_GROUP_ANONYMOUS];
-}
-
-$filename      = basename((string) $_FILES['publisher_upload_file']['name']);
+$filename = basename((string) ($_FILES['publisher_upload_file']['name'] ?? ''));
 $imageNiceName = Request::getString('image_nicename', '', 'POST');
 if ('' === $imageNiceName || _CO_PUBLISHER_IMAGE_NICENAME == $imageNiceName) {
     $imageNiceName = $filename;
@@ -113,9 +114,8 @@ if (false === $error) {
     }
 }
 
-$arr = ['success', $image->getVar('image_name'), Utility::convertCharset($image->getVar('image_nicename'))];
-if (false !== $error) {
-    $arr = ['error', Utility::convertCharset($error)];
-}
-
-echo json_encode($arr);
+$result = false === $error
+    ? ['success', $image->getVar('image_name'), Utility::convertCharset($image->getVar('image_nicename'))]
+    : ['error', Utility::convertCharset($error)];
+$result[] = $GLOBALS['xoopsSecurity']->createToken();
+echo json_encode($result, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE);

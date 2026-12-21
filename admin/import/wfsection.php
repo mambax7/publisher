@@ -65,7 +65,7 @@ if ('start' === $op) {
         } else {
             echo '<span style="color: #567; margin: 3px 0 12px 0; font-size: small; display: block; ">' . sprintf(_AM_PUBLISHER_IMPORT_MODULE_FOUND, $importFromModuleName, $totalArticles, $totalCat) . '</span>';
 
-            $form = new \XoopsThemeForm(_AM_PUBLISHER_IMPORT_SETTINGS, 'import_form', PUBLISHER_ADMIN_URL . "/import/$scriptname");
+            $form = new \XoopsThemeForm(_AM_PUBLISHER_IMPORT_SETTINGS, 'import_form', PUBLISHER_ADMIN_URL . "/import/$scriptname", 'post', true);
 
             // Categories to be imported
             $sql             = 'SELECT cat.id, cat.pid, cat.title, COUNT(art.articleid) FROM ' . $GLOBALS['xoopsDB']->prefix(CATEGORY) . ' AS cat INNER JOIN ' . $GLOBALS['xoopsDB']->prefix('wfs_article') . ' AS art ON cat.id=art.categoryid GROUP BY art.categoryid';
@@ -109,6 +109,8 @@ if ('start' === $op) {
 }
 
 if ('go' === $op) {
+    Utility::requireFormToken();
+    $moduleId = Utility::importSourceId(DIRNAME);
     Utility::cpHeader();
     //publisher_adminMenu(-1, _AM_PUBLISHER_IMPORT);
     Utility::openCollapsableBar('wfsectionimportgo', 'wfsectionimportgoicon', sprintf(_AM_PUBLISHER_IMPORT_FROM, $importFromModuleName), _AM_PUBLISHER_IMPORT_RESULT);
@@ -128,6 +130,7 @@ if ('go' === $op) {
     $resultCat = $GLOBALS['xoopsDB']->query($sql);
 
     $newCatArray = [];
+    $newArticleArray = [];
     while (false !== ($arrCat = (($GLOBALS['xoopsDB']->isResultSet($resultCat) && ($resultCat instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($resultCat) : false))) {
         /** @var Category $categoryObj */
         $categoryObj = $helper->getHandler('Category')
@@ -143,8 +146,8 @@ if ('go' === $op) {
         //$categoryObj->setVar ('weight', $arrCat['orders']);
         $categoryObj->setVar('weight', $arrCat[$orders]);
         //added to support 2.0.7
-        $categoryObj->setGroupsRead(explode(' ', trim((string) $arrCat['groupid'])));
-        $categoryObj->setGroupsSubmit(explode(' ', trim((string) $arrCat['editaccess'])));
+        $readGroups = array_filter(array_map('intval', explode(' ', (string) $arrCat['groupid'])));
+        $submitGroups = array_filter(array_map('intval', explode(' ', (string) $arrCat['editaccess'])));
         $categoryObj->setVar('name', $arrCat['title']);
         $categoryObj->setVar('description', $arrCat['description']);
 
@@ -162,8 +165,8 @@ if ('go' === $op) {
 
         $newCat['newid'] = $categoryObj->categoryid();
         // Saving category permissions
-        Utility::saveCategoryPermissions($categoryObj->getGroupsRead(), $categoryObj->categoryid(), 'category_read');
-        Utility::saveCategoryPermissions($categoryObj->getGroupsSubmit(), $categoryObj->categoryid(), 'item_submit');
+        Utility::saveCategoryPermissions($readGroups, $categoryObj->categoryid(), 'category_read');
+        Utility::saveCategoryPermissions($submitGroups, $categoryObj->categoryid(), 'item_submit');
 
         ++$cnt_imported_cat;
 
@@ -189,17 +192,12 @@ if ('go' === $op) {
             $itemObj->setVar('dobr', $arrArticle['nobreaks']);
             $itemObj->setVar('weight', $arrArticle['weight']);
             $itemObj->setVar('status', Constants::PUBLISHER_STATUS_PUBLISHED);
-            $itemObj->setGroupsRead(explode(' ', trim((string) $arrArticle['groupid'])));
+            $itemObj->groupsRead = array_filter(array_map('intval', explode(' ', (string) $arrArticle['groupid'])));
 
             // HTML Wrap
-            if ($arrArticle['htmlpage']) {
-                $pagewrap_filename = $GLOBALS['xoops']->path('modules/wfsection/html/' . $arrArticle['htmlpage']);
-                if (file_exists($pagewrap_filename)) {
-                    if (copy($pagewrap_filename, PUBLISHER_UPLOAD_PATH . '/content/' . $arrArticle['htmlpage'])) {
-                        $itemObj->setVar('body', '[pagewrap=' . $arrArticle['htmlpage'] . ']');
-                        echo sprintf('&nbsp;&nbsp;&nbsp;&nbsp;' . _AM_PUBLISHER_IMPORT_ARTICLE_WRAP, $arrArticle['htmlpage']) . '<br>';
-                    }
-                }
+            if ($arrArticle['htmlpage'] && Utility::importPageWrap($GLOBALS['xoops']->path('modules/wfsection/html'), $arrArticle['htmlpage'])) {
+                $itemObj->setVar('body', '[pagewrap=' . $arrArticle['htmlpage'] . ']');
+                echo sprintf('&nbsp;&nbsp;&nbsp;&nbsp;' . _AM_PUBLISHER_IMPORT_ARTICLE_WRAP, htmlspecialchars($arrArticle['htmlpage'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')) . '<br>';
             }
 
             if (!$itemObj->store()) {
@@ -259,30 +257,8 @@ if ('go' === $op) {
     }
     unset($oldid);
 
-    // Looping through the comments to link them to the new articles and module
     echo _AM_PUBLISHER_IMPORT_COMMENTS . '<br>';
-    $moduleId = $helper->getModule()
-                       ->getVar('mid');
-
-    $publisher_module_id = $helper->getModule()
-                                  ->mid();
-    /** @var \XoopsCommentHandler $commentHandler */
-    $commentHandler = xoops_getHandler('comment');
-    $criteria       = new \CriteriaCompo();
-    $criteria->add(new \Criteria('com_modid', $moduleId));
-    /** @var \XoopsComment $comment */
-    $comments = $commentHandler->getObjects($criteria);
-    foreach ($comments as $comment) {
-        $comment->setVar('com_itemid', $newArticleArray[(int)$comment->getVar('com_itemid')]);
-        $comment->setVar('com_modid', $publisher_module_id);
-        $comment->setNew();
-        if ($commentHandler->insert($comment)) {
-            echo '&nbsp;&nbsp;' . sprintf(_AM_PUBLISHER_IMPORTED_COMMENT, $comment->getVar('com_title')) . '<br>';
-        } else {
-            echo '&nbsp;&nbsp;' . sprintf(_AM_PUBLISHER_IMPORTED_COMMENT_ERROR, $comment->getVar('com_title')) . '<br>';
-        }
-    }
-    //    unset($comment);
+    Utility::importComments($moduleId, $newArticleArray);
 
     echo '<br><br>Done.<br>';
     echo sprintf(_AM_PUBLISHER_IMPORTED_CATEGORIES, $cnt_imported_cat) . '<br>';

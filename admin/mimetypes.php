@@ -19,6 +19,7 @@
 
 use Xmf\Request;
 use XoopsModules\Publisher\MimetypesUtility;
+use XoopsModules\Publisher\Utility;
 
 require_once __DIR__ . '/admin_header.php';
 xoops_load('XoopsPagenav');
@@ -43,11 +44,27 @@ $aSearchBy = [
 
 $error = [];
 
-$op = Request::getString('op', 'default', 'GET');
+$op = Request::getString('op', Request::getString('op', 'default', 'GET'), 'POST');
 
-// all post requests should have a valid token
-if ('POST' === Request::getMethod() && !$GLOBALS['xoopsSecurity']->check()) {
-    redirect_header(PUBLISHER_ADMIN_URL . '/mimetypes.php?op=manage', 3, _CO_PUBLISHER_BAD_TOKEN);
+$post = 'POST' === Request::getMethod();
+$confirm = [
+    'delete' => _AM_PUBLISHER_DELETE,
+    'clearAddSession' => _AM_PUBLISHER_TEXT_SESSION_RESET,
+    'clearEditSession' => _AM_PUBLISHER_TEXT_SESSION_RESET,
+];
+if (!$post && isset($confirm[$op])) {
+    Utility::cpHeader();
+    xoops_confirm([
+        'op' => $op,
+        'id' => Request::getInt('id', 0, 'GET'),
+        'limit' => Request::getInt('limit', 15, 'GET'),
+        'start' => Request::getInt('start', 0, 'GET'),
+    ], 'mimetypes.php', $confirm[$op]);
+    require_once __DIR__ . '/admin_footer.php';
+    return;
+}
+if ($post || 'confirmUpdateMimeValue' === $op) {
+    Utility::requireFormToken();
 }
 
 match ($op) {

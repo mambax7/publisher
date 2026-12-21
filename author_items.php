@@ -81,15 +81,7 @@ if ($count > 0) {
         }
         //mb start
         $mainImage = $item->getMainImage();
-        if (empty($mainImage['image_path'])) {
-            $mainImage['image_path'] = PUBLISHER_URL . '/assets/images/default_image.jpg';
-        }
-        // check to see if GD function exist
-        if (!empty($mainImage['image_path']) && !function_exists('imagecreatetruecolor')) {
-            $image = $mainImage['image_path'];
-        } else {
-            $image = PUBLISHER_URL . '/thumb.php?src=' . $mainImage['image_path'] . '&amp;w=100';
-        }
+        $image = \XoopsModules\Publisher\Utility::thumbnailUrl($mainImage['image_path'], 100);
         //mb end
         $comments = $item->comments();
         if ($comments > 0) {

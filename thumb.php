@@ -22,8 +22,19 @@
 */
 
 use Xmf\Request;
+use XoopsModules\Publisher\Utility;
 
 require_once __DIR__ . '/header.php';
+
+if (isset($GLOBALS['xoopsLogger']) && $GLOBALS['xoopsLogger'] instanceof \XoopsLogger) {
+    $GLOBALS['xoopsLogger']->activated = false;
+}
+if (class_exists(\XoopsModules\Debugbar\DebugbarLogger::class, false)) {
+    $debugbar = \XoopsModules\Debugbar\DebugbarLogger::getInstance();
+    if ($debugbar->isEnabled()) {
+        $debugbar->disable();
+    }
+}
 
 define('VERSION', '2.8.14');                                                                        // Version of this script
 //Load a config file if it exists. Otherwise, use the values below
@@ -41,17 +52,11 @@ if (!defined('MEMORY_LIMIT')) {
 }                            // Set PHP memory limit
 if (!defined('BLOCK_EXTERNAL_LEECHERS')) {
     define('BLOCK_EXTERNAL_LEECHERS', false);
-}                // If the image or webshot is being loaded on an external site, display a red "No Hotlinking" gif.
+}                // If the image is being loaded on an external site, display a red "No Hotlinking" gif.
 if (!defined('DISPLAY_ERROR_MESSAGES')) {
     define('DISPLAY_ERROR_MESSAGES', true);
 }                // Display error messages. Set to false to turn off errors (good for production websites)
 //Image fetching and caching
-if (!defined('ALLOW_EXTERNAL')) {
-    define('ALLOW_EXTERNAL', true);
-}                        // Allow image fetching from external websites. Will check against ALLOWED_SITES if ALLOW_ALL_EXTERNAL_SITES is false
-if (!defined('ALLOW_ALL_EXTERNAL_SITES')) {
-    define('ALLOW_ALL_EXTERNAL_SITES', false);
-}                // Less secure.
 if (!defined('FILE_CACHE_ENABLED')) {
     define('FILE_CACHE_ENABLED', true);
 }                    // Should we store resized/modified images on disk to speed things up?
@@ -73,13 +78,7 @@ if (!defined('FILE_CACHE_DIRECTORY')) {
 } // Directory where images are cached. Left blank it will use the system temporary directory (which is better for security)
 if (!defined('MAX_FILE_SIZE')) {
     define('MAX_FILE_SIZE', 10485760);
-}                        // 10 Megs is 10485760. This is the max internal or external file size that we'll process.
-if (!defined('CURL_TIMEOUT')) {
-    define('CURL_TIMEOUT', 20);
-}                            // Timeout duration for Curl. This only applies if you have Curl installed and aren't using PHP's default URL fetching mechanism.
-if (!defined('WAIT_BETWEEN_FETCH_ERRORS')) {
-    define('WAIT_BETWEEN_FETCH_ERRORS', 3600);
-}                // Time to wait between errors fetching remote file
+}                        // 10 Megs is 10485760. This is the max file size that we'll process.
 
 //Browser caching
 if (!defined('BROWSER_CACHE_MAX_AGE')) {
@@ -96,12 +95,6 @@ if (!defined('MAX_WIDTH')) {
 if (!defined('MAX_HEIGHT')) {
     define('MAX_HEIGHT', 1500);
 }                            // Maximum image height
-if (!defined('NOT_FOUND_IMAGE')) {
-    define('NOT_FOUND_IMAGE', '');
-}                            // Image to serve if any 404 occurs
-if (!defined('ERROR_IMAGE')) {
-    define('ERROR_IMAGE', '');
-}                                // Image to serve if an error occurs instead of showing error message
 if (!defined('PNG_IS_TRANSPARENT')) {
     define('PNG_IS_TRANSPARENT', false);
 }                    // Define if a png image should have a transparent background color. Use False value if you want to display a custom coloured canvas_colour
@@ -127,11 +120,6 @@ if (!defined('DEFAULT_HEIGHT')) {
     define('DEFAULT_HEIGHT', 100);
 }                            // Default thumbnail height. Allows overrid in timthumb-config.php
 
-/**
- * Additional Parameters:
- * LOCAL_FILE_BASE_DIRECTORY = Override the DOCUMENT_ROOT. This is best used in timthumb-config.php
- */
-
 //Image compression is enabled if either of these point to valid paths
 
 //These are now disabled by default because the file sizes of PNGs (and GIFs) are much smaller than we used to generate.
@@ -149,104 +137,6 @@ if (!defined('PNGCRUSH_PATH')) {
     define('PNGCRUSH_PATH', '/usr/bin/pngcrush');
 } //This will only run if OPTIPNG_PATH is not set or is not valid
 
-/*
-    -------====Website Screenshots configuration - BETA====-------
-
-    If you just want image thumbnails and don't want website screenshots, you can safely leave this as is.
-
-    If you would like to get website screenshots set up, you will need root access to your own server.
-
-    Enable ALLOW_ALL_EXTERNAL_SITES so you can fetch any external web page. This is more secure now that we're using a non-web folder for cache.
-    Enable BLOCK_EXTERNAL_LEECHERS so that your site doesn't generate thumbnails for the whole Internet.
-
-    Instructions to get website screenshots enabled on Ubuntu Linux:
-
-    1. Install Xvfb with the following command: sudo apt-get install subversion libqt4-webkit libqt4-dev g++ xvfb
-    2. Go to a directory where you can download some code
-    3. Check-out the latest version of CutyCapt with the following command: svn co https://cutycapt.svn.sourceforge.net/svnroot/cutycapt
-    4. Compile CutyCapt by doing: cd cutycapt/CutyCapt
-    5. qmake
-    6. make
-    7. cp CutyCapt /usr/local/bin/
-    8. Test it by running: xvfb-run --server-args="-screen 0, 1024x768x24" CutyCapt --url="https://markmaunder.com/" --out=test.png
-    9. If you get a file called test.png with something in it, it probably worked. Now test the script by accessing it as follows:
-    10. https://yoursite.com/path/to/timthumb.php?src=https://markmaunder.com/&webshot=1
-
-    Notes on performance:
-    The first time a webshot loads, it will take a few seconds.
-    From then on it uses the regular timthumb caching mechanism with the configurable options above
-    and loading will be very fast.
-
-    --ADVANCED USERS ONLY--
-    If you'd like a slight speedup (about 25%) and you know Linux, you can run the following command which will keep Xvfb running in the background.
-    nohup Xvfb :100 -ac -nolisten tcp -screen 0, 1024x768x24 > /dev/null 2>&1 &
-    Then set WEBSHOT_XVFB_RUNNING = true below. This will save your server having to fire off a new Xvfb server and shut it down every time a new shot is generated.
-    You will need to take responsibility for keeping Xvfb running in case it crashes. (It seems pretty stable)
-    You will also need to take responsibility for server security if you're running Xvfb as root.
-
-
-*/
-if (!defined('WEBSHOT_ENABLED')) {
-    define('WEBSHOT_ENABLED', false);
-} //Beta feature. Adding webshot=1 to your query string will cause the script to return a browser screenshot rather than try to fetch an image.
-if (!defined('WEBSHOT_CUTYCAPT')) {
-    define('WEBSHOT_CUTYCAPT', '/usr/local/bin/CutyCapt');
-} //The path to CutyCapt.
-if (!defined('WEBSHOT_XVFB')) {
-    define('WEBSHOT_XVFB', '/usr/bin/xvfb-run');
-}        //The path to the Xvfb server
-if (!defined('WEBSHOT_SCREEN_X')) {
-    define('WEBSHOT_SCREEN_X', '1024');
-}            //1024 works ok
-if (!defined('WEBSHOT_SCREEN_Y')) {
-    define('WEBSHOT_SCREEN_Y', '768');
-}            //768 works ok
-if (!defined('WEBSHOT_COLOR_DEPTH')) {
-    define('WEBSHOT_COLOR_DEPTH', '24');
-}            //I haven't tested anything besides 24
-if (!defined('WEBSHOT_IMAGE_FORMAT')) {
-    define('WEBSHOT_IMAGE_FORMAT', 'png');
-}            //png is about 2.5 times the size of jpg but is a LOT better quality
-if (!defined('WEBSHOT_TIMEOUT')) {
-    define('WEBSHOT_TIMEOUT', '20');
-}            //Seconds to wait for a webshot
-if (!defined('WEBSHOT_USER_AGENT')) {
-    define('WEBSHOT_USER_AGENT', 'Mozilla/5.0 (Windows; U; Windows NT 5.1; en-GB; rv:1.9.2.18) Gecko/20110614 Firefox/3.6.18');
-} //I hate to do this, but a non-browser robot user agent might not show what humans see. So we pretend to be Firefox
-if (!defined('WEBSHOT_JAVASCRIPT_ON')) {
-    define('WEBSHOT_JAVASCRIPT_ON', true);
-}            //Setting to false might give you a slight speedup and block ads. But it could cause other issues.
-if (!defined('WEBSHOT_JAVA_ON')) {
-    define('WEBSHOT_JAVA_ON', false);
-}            //Have only tested this as fase
-if (!defined('WEBSHOT_PLUGINS_ON')) {
-    define('WEBSHOT_PLUGINS_ON', true);
-}            //Enable flash and other plugins
-if (!defined('WEBSHOT_PROXY')) {
-    define('WEBSHOT_PROXY', '');
-}                //In case you're behind a proxy server.
-if (!defined('WEBSHOT_XVFB_RUNNING')) {
-    define('WEBSHOT_XVFB_RUNNING', false);
-}            //ADVANCED: Enable this if you've got Xvfb running in the background.
-
-// If ALLOW_EXTERNAL is true and ALLOW_ALL_EXTERNAL_SITES is false, then external images will only be fetched from these domains and their subdomains.
-if (!isset($allowedSites)) {
-    $allowedSites = [
-        'flickr.com',
-        'staticflickr.com',
-        'picasa.com',
-        'img.youtube.com',
-        'upload.wikimedia.org',
-        'photobucket.com',
-        'imgur.com',
-        'imageshack.us',
-        'tinypic.com',
-    ];
-}
-// -------------------------------------------------------------
-// -------------- STOP EDITING CONFIGURATION HERE --------------
-// -------------------------------------------------------------
-
 Timthumb::start();
 
 /**
@@ -254,18 +144,10 @@ Timthumb::start();
  */
 class Timthumb
 {
-    protected        $src                      = '';
-    protected        $is404                    = false;
-    protected        $docRoot                  = '';
-    protected        $lastURLError             = false;
     protected        $localImage               = '';
     protected        $localImageMTime          = 0.0;
-    protected        $url                      = false;
-    protected        $myHost                   = '';
-    protected        $isURL                    = false;
     protected        $cachefile                = '';
     protected        $errors                   = [];
-    protected        $toDeletes                = [];
     protected        $cacheDirectory           = '';
     protected        $startTime                = 0.0;
     protected        $lastBenchTime            = 0.0;
@@ -273,14 +155,11 @@ class Timthumb
     protected        $salt                     = '';
     protected        $fileCacheVersion         = 1; //Generally if timthumb.php is modifed (upgraded) then the salt changes and all cache files are recreated. This is a backup mechanism to force regen.
     protected        $filePrependSecurityBlock = "<?php exit('Execution denied!'); //"; //Designed to have three letter mime type, space, question mark and greater than symbol appended. 6 bytes total.
-    protected static $curlDataWritten          = 0;
-    protected static $curlFH                   = false;
 
     public static function start()
     {
         $tim = new self();
         $tim->handleErrors();
-        $tim->securityChecks();
         if ($tim->tryBrowserCache()) {
             exit(0);
         }
@@ -289,18 +168,21 @@ class Timthumb
             exit(0);
         }
         $tim->handleErrors();
-        $tim->run();
+        $tim->serveInternalImage();
         $tim->handleErrors();
         exit(0);
     }
 
     public function __construct()
     {
-        global $allowedSites;
+        $this->localImage = Utility::thumbnailSource($this->param('src'));
+        if ($this->localImage === null) {
+            http_response_code(404);
+            exit;
+        }
         $this->startTime = microtime(true);
         date_default_timezone_set('UTC');
         $this->debug(1, 'Starting new request from ' . $this->getIP() . ' to ' . Request::getString('REQUEST_URI', '', 'SERVER'));
-        $this->calcDocRoot();
         //On windows systems I'm assuming fileinode returns an empty string or a number that doesn't change. Check this.
         $this->salt = @filemtime(__FILE__) . '-' . @fileinode(__FILE__);
         $this->debug(3, 'Salt is: ' . $this->salt);
@@ -312,7 +194,7 @@ class Timthumb
                 if (!is_dir(FILE_CACHE_DIRECTORY)) {
                     $this->error('Could not create the file cache directory.');
 
-                    return false;
+                    return;
                 }
             }
             $this->cacheDirectory = FILE_CACHE_DIRECTORY;
@@ -325,140 +207,29 @@ class Timthumb
         //Clean the cache before we do anything because we don't want the first visitor after FILE_CACHE_TIME_BETWEEN_CLEANS expires to get a stale image.
         $this->cleanCache();
 
-        $this->myHost = preg_replace('/^www\./i', '', \Xmf\Request::getString('HTTP_HOST', '', 'SERVER'));
-        $this->src    = $this->param('src');
-        $this->url    = parse_url($this->src);
-        $this->src    = preg_replace('/https?:\/\/(?:www\.)?' . $this->myHost . '/i', '', $this->src);
-
-        if (mb_strlen((string) $this->src) <= 3) {
-            $this->error('No image specified');
-
-            return false;
-        }
-        if (BLOCK_EXTERNAL_LEECHERS && array_key_exists('HTTP_REFERER', $_SERVER) && (!preg_match('/^https?:\/\/(?:www\.)?' . $this->myHost . '(?:$|\/)/i', \Xmf\Request::getString('HTTP_REFERER', '', 'SERVER')))) {
+        $siteHost = parse_url(XOOPS_URL, PHP_URL_HOST);
+        if (BLOCK_EXTERNAL_LEECHERS && isset($_SERVER['HTTP_REFERER'])
+            && parse_url($_SERVER['HTTP_REFERER'], PHP_URL_HOST) !== $siteHost) {
             // base64 encoded red image that says 'no hotlinkers'
             // nothing to worry about! :)
             $imgData = base64_decode("R0lGODlhUAAMAIAAAP8AAP///yH5BAAHAP8ALAAAAABQAAwAAAJpjI+py+0Po5y0OgAMjjv01YUZ\nOGplhWXfNa6JCLnWkXplrcBmW+spbwvaVr/cDyg7IoFC2KbYVC2NQ5MQ4ZNao9Ynzjl9ScNYpneb\nDULB3RP6JuPuaGfuuV4fumf8PuvqFyhYtjdoeFgAADs=", true);
             header('Content-Type: image/gif');
-            header('Content-Length: ' . mb_strlen($imgData));
+            header('Content-Length: ' . strlen($imgData));
             header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
             header('Pragma: no-cache');
             header('Expires: ' . gmdate('D, d M Y H:i:s', time()));
             echo $imgData;
-
-            return false;
+            exit;
         }
-        if (preg_match('/^https?:\/\/[^\/]+/i', (string) $this->src)) {
-            $this->debug(2, 'Is a request for an external URL: ' . $this->src);
-            $this->isURL = true;
-        } else {
-            $this->debug(2, 'Is a request for an internal file: ' . $this->src);
-        }
-        if ($this->isURL && (!ALLOW_EXTERNAL)) {
-            $this->error('You are not allowed to fetch images from an external website.');
-
-            return false;
-        }
-        if ($this->isURL) {
-            if (ALLOW_ALL_EXTERNAL_SITES) {
-                $this->debug(2, 'Fetching from all external sites is enabled.');
-            } else {
-                $this->debug(2, 'Fetching only from selected external sites is enabled.');
-                $allowed = false;
-                foreach ($allowedSites as $site) {
-                    if ((mb_strtolower($this->url['host']) === \mb_strtolower((string) $site)) || (mb_strtolower(mb_substr($this->url['host'], -mb_strlen((string) $site) - 1)) === \mb_strtolower(".$site"))) {
-                        $this->debug(3, "URL hostname {$this->url['host']} matches $site so allowing.");
-                        $allowed = true;
-                    }
-                }
-                if (!$allowed) {
-                    return $this->error('You may not fetch images from that site. To enable this site in timthumb, you can either add it to $allowedSites and set ALLOW_EXTERNAL=true. Or you can set ALLOW_ALL_EXTERNAL_SITES=true, depending on your security needs.');
-                }
-            }
-        }
-
-        $cachePrefix = ($this->isURL ? '_ext_' : '_int_');
-        if ($this->isURL) {
-            $arr = explode('&', (string) $_SERVER['QUERY_STRING']);
-            asort($arr);
-            $this->cachefile = $this->cacheDirectory . '/' . FILE_CACHE_PREFIX . $cachePrefix . md5($this->salt . implode('', $arr) . $this->fileCacheVersion) . FILE_CACHE_SUFFIX;
-        } else {
-            $this->localImage = $this->getLocalImagePath($this->src);
-            if (!$this->localImage) {
-                $this->debug(1, "Could not find the local image: {$this->localImage}");
-                $this->error('Could not find the internal image you specified.');
-                $this->set404();
-
-                return false;
-            }
-            $this->debug(1, "Local image path is {$this->localImage}");
-            $this->localImageMTime = @filemtime($this->localImage);
-            //We include the mtime of the local file in case in changes on disk.
-            $this->cachefile = $this->cacheDirectory . '/' . FILE_CACHE_PREFIX . $cachePrefix . md5($this->salt . $this->localImageMTime . $_SERVER['QUERY_STRING'] . $this->fileCacheVersion) . FILE_CACHE_SUFFIX;
-        }
+        $this->localImageMTime = filemtime($this->localImage);
+        $key = [$this->salt, $this->localImage, $this->localImageMTime, $_SERVER['QUERY_STRING'], $this->fileCacheVersion];
+        $this->cachefile = $this->cacheDirectory . '/' . FILE_CACHE_PREFIX . '_int_' . md5(serialize($key)) . FILE_CACHE_SUFFIX;
         $this->debug(2, 'Cache file is: ' . $this->cachefile);
-
-        return true;
     }
 
-    public function __destruct()
-    {
-        foreach ($this->toDeletes as $del) {
-            $this->debug(2, "Deleting temp file $del");
-            @unlink($del);
-        }
-    }
-
-    /**
-     * @return bool
-     */
-    public function run()
-    {
-        if ($this->isURL) {
-            if (!ALLOW_EXTERNAL) {
-                $this->debug(1, 'Got a request for an external image but ALLOW_EXTERNAL is disabled so returning error msg.');
-                $this->error('You are not allowed to fetch images from an external website.');
-
-                return false;
-            }
-            $this->debug(3, 'Got request for external image. Starting serveExternalImage.');
-            if ($this->param('webshot')) {
-                if (WEBSHOT_ENABLED) {
-                    $this->debug(3, 'webshot param is set, so we\'re going to take a webshot.');
-                    $this->serveWebshot();
-                } else {
-                    $this->error('You added the webshot parameter but webshots are disabled on this server. You need to set WEBSHOT_ENABLED === true to enable webshots.');
-                }
-            } else {
-                $this->debug(3, 'webshot is NOT set so we\'re going to try to fetch a regular image.');
-                $this->serveExternalImage();
-            }
-        } else {
-            $this->debug(3, 'Got request for internal image. Starting serveInternalImage()');
-            $this->serveInternalImage();
-        }
-
-        return true;
-    }
-
-    /**
-     * @return bool
-     */
     protected function handleErrors()
     {
         if ($this->haveErrors()) {
-            if (NOT_FOUND_IMAGE && $this->is404()) {
-                if ($this->serveImg(NOT_FOUND_IMAGE)) {
-                    exit(0);
-                }
-                $this->error('Additionally, the 404 image that is configured could not be found or there was an error serving it.');
-            }
-            if (ERROR_IMAGE) {
-                if ($this->serveImg(ERROR_IMAGE)) {
-                    exit(0);
-                }
-                $this->error('Additionally, the error image that is configured could not be found or there was an error serving it.');
-            }
             $this->serveErrors();
             exit(0);
         }
@@ -528,26 +299,6 @@ class Timthumb
         $this->debug(3, 'Trying server cache');
         if (\is_file($this->cachefile)) {
             $this->debug(3, "Cachefile {$this->cachefile} exists");
-            if ($this->isURL) {
-                $this->debug(3, 'This is an external request, so checking if the cachefile is empty which means the request failed previously.');
-                if (filesize($this->cachefile) < 1) {
-                    $this->debug(3, 'Found an empty cachefile indicating a failed earlier request. Checking how old it is.');
-                    //Fetching error occurred previously
-                    if (time() - @filemtime($this->cachefile) > WAIT_BETWEEN_FETCH_ERRORS) {
-                        $this->debug(3, 'File is older than ' . WAIT_BETWEEN_FETCH_ERRORS . ' seconds. Deleting and returning false so app can try and load file.');
-                        @unlink($this->cachefile);
-
-                        return false; //to indicate we didn't serve from cache and app should try and load
-                    }
-                    $this->debug(3, 'Empty cachefile is still fresh so returning message saying we had an error fetching this image from remote host.');
-                    $this->set404();
-                    $this->error('An error occurred fetching image.');
-
-                    return false;
-                }
-            } else {
-                $this->debug(3, "Trying to serve cachefile {$this->cachefile}");
-            }
             if ($this->serveCacheFile()) {
                 $this->debug(3, "Succesfully served cachefile {$this->cachefile}");
 
@@ -978,255 +729,6 @@ class Timthumb
         return true;
     }
 
-    protected function calcDocRoot()
-    {
-        $docRoot = @$_SERVER['DOCUMENT_ROOT'];
-        if (defined('LOCAL_FILE_BASE_DIRECTORY')) {
-            $docRoot = LOCAL_FILE_BASE_DIRECTORY;
-        }
-        if (!isset($docRoot)) {
-            $this->debug(3, 'DOCUMENT_ROOT is not set. This is probably windows. Starting search 1.');
-            if (\Xmf\Request::hasVar('SCRIPT_FILENAME', 'SERVER')) {
-                $docRoot = str_replace('\\', '/', mb_substr((string) $_SERVER['SCRIPT_FILENAME'], 0, 0 - mb_strlen((string) $_SERVER['SCRIPT_NAME'])));
-                $this->debug(3, "Generated docRoot using SCRIPT_FILENAME and SCRIPT_NAME as: $docRoot");
-            }
-        }
-        if (!isset($docRoot)) {
-            $this->debug(3, 'DOCUMENT_ROOT still is not set. Starting search 2.');
-            if (\Xmf\Request::hasVar('PATH_TRANSLATED', 'SERVER')) {
-                $docRoot = str_replace('\\', '/', mb_substr(str_replace('\\\\', '\\', $_SERVER['PATH_TRANSLATED']), 0, 0 - mb_strlen((string) $_SERVER['SCRIPT_NAME'])));
-                $this->debug(3, "Generated docRoot using PATH_TRANSLATED and SCRIPT_NAME as: $docRoot");
-            }
-        }
-        if ($docRoot && '/' !== $_SERVER['DOCUMENT_ROOT']) {
-            $docRoot = preg_replace('/\/$/', '', (string) $docRoot);
-        }
-        $this->debug(3, 'Doc root is: ' . $docRoot);
-        $this->docRoot = $docRoot;
-    }
-
-    /**
-     * @param $src
-     *
-     * @return bool|string
-     */
-    protected function getLocalImagePath($src)
-    {
-        $src = ltrim((string) $src, '/'); //strip off the leading '/'
-        if (!$this->docRoot) {
-            $this->debug(3, 'We have no document root set, so as a last resort, lets check if the image is in the current dir and serve that.');
-            //We don't support serving images outside the current dir if we don't have a doc root for security reasons.
-            $file = preg_replace('/^.*?([^\/\\\\]+)$/', '$1', $src); //strip off any path info and just leave the filename.
-            if (\is_file($file)) {
-                return $this->realpath($file);
-            }
-
-            return $this->error("Could not find your website document root and the file specified doesn't exist in timthumbs directory. We don't support serving files outside timthumb's directory without a document root for security reasons.");
-        }
-        if (!is_dir($this->docRoot)) {
-            $this->error("Server path does not exist. Ensure variable \$_SERVER['DOCUMENT_ROOT'] is set correctly");
-        }
-
-        //Do not go past this point without docRoot set
-
-        //Try src under docRoot
-        if (file_exists($this->docRoot . '/' . $src)) {
-            $this->debug(3, 'Found file as ' . $this->docRoot . '/' . $src);
-            $real = $this->realpath($this->docRoot . '/' . $src);
-            if (0 === mb_stripos($real, (string) $this->docRoot)) {
-                return $real;
-            }
-            $this->debug(1, 'Security block: The file specified occurs outside the document root.');
-            //allow search to continue
-        }
-        //Check absolute paths and then verify the real path is under doc root
-        $absolute = $this->realpath('/' . $src);
-        if ($absolute && file_exists($absolute)) {
-            //realpath does file_exists check, so can probably skip the exists check here
-            $this->debug(3, "Found absolute path: $absolute");
-            if (!$this->docRoot) {
-                $this->sanityFail('docRoot not set when checking absolute path.');
-            }
-            if (0 === mb_stripos($absolute, (string) $this->docRoot)) {
-                return $absolute;
-            }
-            $this->debug(1, 'Security block: The file specified occurs outside the document root.');
-            //and continue search
-        }
-
-        $base = $this->docRoot;
-
-        // account for Windows directory structure
-        if (false !== mb_strpos((string) $_SERVER['SCRIPT_FILENAME'], ':')) {
-            $subDirectories = explode('\\', str_replace($this->docRoot, '', $_SERVER['SCRIPT_FILENAME']));
-        } else {
-            $subDirectories = explode('/', str_replace($this->docRoot, '', $_SERVER['SCRIPT_FILENAME']));
-        }
-
-        foreach ($subDirectories as $sub) {
-            $base .= $sub . '/';
-            $this->debug(3, 'Trying file as: ' . $base . $src);
-            if (file_exists($base . $src)) {
-                $this->debug(3, 'Found file as: ' . $base . $src);
-                $real = $this->realpath($base . $src);
-                if (0 === mb_stripos($real, $this->realpath($this->docRoot))) {
-                    return $real;
-                }
-                $this->debug(1, 'Security block: The file specified occurs outside the document root.');
-                //And continue search
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * @param $path
-     *
-     * @return string
-     */
-    protected function realpath($path)
-    {
-        //try to remove any relative paths
-        $removeRelatives = '/\w+\/\.\.\//';
-        while (preg_match($removeRelatives, (string) $path)) {
-            $path = preg_replace($removeRelatives, '', (string) $path);
-        }
-        //if any remain use PHP realpath to strip them out, otherwise return $path
-        //if using realpath, any symlinks will also be resolved
-        return preg_match('#^\.\./|/\.\./#', (string) $path) ? realpath($path) : $path;
-    }
-
-    /**
-     * @param $name
-     */
-    protected function toDelete($name)
-    {
-        $this->debug(3, "Scheduling file $name to delete on destruct.");
-        $this->toDeletes[] = $name;
-    }
-
-    /**
-     * @return bool
-     */
-    protected function serveWebshot()
-    {
-        $this->debug(3, 'Starting serveWebshot');
-        $instr = 'Please follow the instructions at https://code.google.com/p/timthumb/ to set your server up for taking website screenshots.';
-        if (!is_file(WEBSHOT_CUTYCAPT)) {
-            return $this->error("CutyCapt is not installed. $instr");
-        }
-        if (!is_file(WEBSHOT_XVFB)) {
-            return $this->error("Xvfb is not installed. $instr");
-        }
-        $cuty      = WEBSHOT_CUTYCAPT;
-        $xv        = WEBSHOT_XVFB;
-        $screenX   = WEBSHOT_SCREEN_X;
-        $screenY   = WEBSHOT_SCREEN_Y;
-        $colDepth  = WEBSHOT_COLOR_DEPTH;
-        $format    = WEBSHOT_IMAGE_FORMAT;
-        $timeout   = WEBSHOT_TIMEOUT * 1000;
-        $ua        = WEBSHOT_USER_AGENT;
-        $jsOn      = WEBSHOT_JAVASCRIPT_ON ? 'on' : 'off';
-        $javaOn    = WEBSHOT_JAVA_ON ? 'on' : 'off';
-        $pluginsOn = WEBSHOT_PLUGINS_ON ? 'on' : 'off';
-        $proxy     = WEBSHOT_PROXY ? ' --http-proxy=' . WEBSHOT_PROXY : '';
-        $tempfile  = tempnam($this->cacheDirectory, 'timthumb_webshot');
-        $url       = $this->src;
-        if (!preg_match('/^https?:\/\/[a-zA-Z0-9\.\-]+/i', (string) $url)) {
-            return $this->error('Invalid URL supplied.');
-        }
-        $url = preg_replace('/[^A-Za-z0-9\-\.\_:\/\?\&\+\;\=]+/', '', (string) $url); //RFC 3986 plus ()$ chars to prevent exploit below. Plus the following are also removed: @*!~#[]',
-        // 2014 update by Mark Maunder: This exploit: https://cxsecurity.com/issue/WLB-2014060134
-        // uses the $(command) shell execution syntax to execute arbitrary shell commands as the web server user.
-        // So we're now filtering out the characters: '$', '(' and ')' in the above regex to avoid this.
-        // We are also filtering out chars rarely used in URLs but legal accoring to the URL RFC which might be exploitable. These include: @*!~#[]',
-        // We're doing this because we're passing this URL to the shell and need to make very sure it's not going to execute arbitrary commands.
-        if (WEBSHOT_XVFB_RUNNING) {
-            putenv('DISPLAY=:100.0');
-            $command = "$cuty $proxy --max-wait=$timeout --user-agent=\"$ua\" --javascript=$jsOn --java=$javaOn --plugins=$pluginsOn --js-can-open-windows=off --url=\"$url\" --out-format=$format --out=$tempfile";
-        } else {
-            $command = "$xv --server-args=\"-screen 0, {$screenX}x{$screenY}x{$colDepth}\" $cuty $proxy --max-wait=$timeout --user-agent=\"$ua\" --javascript=$jsOn --java=$javaOn --plugins=$pluginsOn --js-can-open-windows=off --url=\"$url\" --out-format=$format --out=$tempfile";
-        }
-        $this->debug(3, "Executing command: $command");
-        $out = shell_exec('$command');
-        $this->debug(3, "Received output: $out");
-        if (!is_file($tempfile)) {
-            $this->set404();
-
-            return $this->error('The command to create a thumbnail failed.');
-        }
-        $this->cropTop = true;
-        if ($this->processImageAndWriteToCache($tempfile)) {
-            $this->debug(3, 'Image processed successfully. Serving from cache');
-
-            return $this->serveCacheFile();
-        }
-
-        return false;
-    }
-
-    /**
-     * @return bool
-     */
-    protected function serveExternalImage()
-    {
-        if (!preg_match('/^https?:\/\/[a-zA-Z0-9\-\.]+/i', (string) $this->src)) {
-            $this->error('Invalid URL supplied.');
-
-            return false;
-        }
-        $tempfile = tempnam($this->cacheDirectory, 'timthumb');
-        $this->debug(3, "Fetching external image into temporary file $tempfile");
-        $this->toDelete($tempfile);
-        #fetch file here
-        if (!$this->getURL($this->src, $tempfile)) {
-            @unlink($this->cachefile);
-            touch($this->cachefile);
-            $this->debug(3, 'Error fetching URL: ' . $this->lastURLError);
-            $this->error('Error reading the URL you specified from remote host.' . $this->lastURLError);
-
-            return false;
-        }
-
-        $mimeType = $this->getMimeType($tempfile);
-        if (!preg_match('/^image\/(?:jpg|jpeg|gif|png)$/i', $mimeType)) {
-            $this->debug(3, "Remote file has invalid mime type: $mimeType");
-            @unlink($this->cachefile);
-            touch($this->cachefile);
-            $this->error("The remote file is not a valid image. Mimetype = '" . $mimeType . "'" . $tempfile);
-
-            return false;
-        }
-        if ($this->processImageAndWriteToCache($tempfile)) {
-            $this->debug(3, 'Image processed successfully. Serving from cache');
-
-            return $this->serveCacheFile();
-        }
-
-        return false;
-    }
-
-    /**
-     * @param $h
-     * @param $d
-     *
-     * @return int
-     */
-    public static function curlWrite($h, $d)
-    {
-        fwrite(self::$curlFH, (string) $d);
-        self::$curlDataWritten += \mb_strlen((string) $d);
-        if (self::$curlDataWritten > MAX_FILE_SIZE) {
-            return 0;
-        }
-
-        return mb_strlen((string) $d);
-    }
-
-    /**
-     * @return bool
-     */
     protected function serveCacheFile()
     {
         $this->debug(3, "Serving {$this->cachefile}");
@@ -1300,10 +802,6 @@ class Timthumb
         }
 
         return true;
-    }
-
-    protected function securityChecks()
-    {
     }
 
     /**
@@ -1452,120 +950,5 @@ class Timthumb
             'G', 'g' => (int)$sizeString * 1073741824,
             default => $sizeString,
         };
-    }
-
-    /**
-     * @param $url
-     * @param $tempfile
-     *
-     * @return bool
-     */
-    protected function getURL($url, $tempfile)
-    {
-        $this->lastURLError = false;
-        $url                = preg_replace('/ /', '%20', (string) $url);
-        if (function_exists('curl_init')) {
-            $this->debug(3, 'Curl is installed so using it to fetch URL.');
-            self::$curlFH = fopen($tempfile, 'wb');
-            if (!self::$curlFH) {
-                $this->error("Could not open $tempfile for writing.");
-
-                return false;
-            }
-            self::$curlDataWritten = 0;
-            $this->debug(3, "Fetching url with curl: $url");
-            $curl = curl_init($url);
-            curl_setopt($curl, CURLOPT_TIMEOUT, CURL_TIMEOUT);
-            curl_setopt($curl, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 6.1) AppleWebKit/534.30 (KHTML, like Gecko) Chrome/12.0.742.122 Safari/534.30');
-            curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($curl, CURLOPT_HEADER, 0);
-            curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, true); //was false before
-            curl_setopt($curl, CURLOPT_WRITEFUNCTION, 'timthumb::curlWrite');
-            @curl_setopt($curl, CURLOPT_FOLLOWLOCATION, true);
-            @curl_setopt($curl, CURLOPT_MAXREDIRS, 10);
-
-            $curlResult = curl_exec($curl);
-            fclose(self::$curlFH);
-            $httpStatus = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-            if (404 == $httpStatus) {
-                $this->set404();
-            }
-            if (302 == $httpStatus) {
-                $this->error('External Image is Redirecting. Try alternate image url');
-
-                return false;
-            }
-            if ($curlResult) {
-                curl_close($curl);
-
-                return true;
-            }
-            $this->lastURLError = curl_error($curl);
-            curl_close($curl);
-
-            return false;
-        }
-        $img = @file_get_contents($url);
-        if (false === $img) {
-            $err                = error_get_last();
-            $this->lastURLError = $err;
-            if (is_array($err) && $err['message']) {
-                $this->lastURLError = $err['message'];
-            }
-            if (false !== mb_strpos($this->lastURLError, '404')) {
-                $this->set404();
-            }
-
-            return false;
-        }
-        if (!file_put_contents($tempfile, $img)) {
-            $this->error("Could not write to $tempfile.");
-
-            return false;
-        }
-
-        return true;
-    }
-
-    /**
-     * @param $file
-     *
-     * @return bool
-     */
-    protected function serveImg($file)
-    {
-        $s = getimagesize($file);
-        if (!($s && $s['mime'])) {
-            return false;
-        }
-        header('Content-Type: ' . $s['mime']);
-        header('Content-Length: ' . filesize($file));
-        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
-        header('Pragma: no-cache');
-        $bytes = @readfile($file);
-        if ($bytes > 0) {
-            return true;
-        }
-        $content = @file_get_contents($file);
-        if (false !== $content) {
-            echo $content;
-
-            return true;
-        }
-
-        return false;
-    }
-
-    protected function set404()
-    {
-        $this->is404 = true;
-    }
-
-    /**
-     * @return bool
-     */
-    protected function is404()
-    {
-        return $this->is404;
     }
 }

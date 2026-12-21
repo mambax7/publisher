@@ -53,28 +53,28 @@ if (!(Utility::userIsAdmin() || Utility::userIsModerator($itemObj) || (is_object
 switch ($op) {
     case 'default':
     case 'mod':
-        require_once XOOPS_ROOT_PATH . '/header.php';
-        require_once $GLOBALS['xoops']->path('class/xoopsformloader.php');
-
-        // FILES UPLOAD FORM
-        $uploadForm = $fileObj->getForm();
-        $uploadForm->display();
-        break;
     case 'modify':
-        $fileid = Request::getInt('fileid', 0, 'POST');
-
-        // Creating the file object
-        if (0 != $fileid) {
-            $fileObj = $helper->getHandler('File')
-                              ->get($fileid);
-        } else {
-            redirect_header('index.php', 1, _NOPERM);
+        $tokenError = false;
+        if ('modify' === $op) {
+            if (Request::getMethod() !== 'POST' || Request::getInt('fileid', 0, 'POST') !== $fileid) {
+                redirect_header('index.php', 1, _NOPERM);
+            }
+            $tokenError = !Utility::verifyFormToken();
+            $fileObj->setVar('name', Request::getString('name', '', 'POST'));
+            $fileObj->setVar('description', Request::getString('description', '', 'POST'));
+            $fileObj->setVar('status', Request::getInt('file_status', 0, 'POST'));
         }
 
-        // Putting the values in the file object
-        $fileObj->setVar('name', Request::getString('name'));
-        $fileObj->setVar('description', Request::getString('description'));
-        $fileObj->setVar('status', Request::getInt('file_status', 0, 'GET'));
+        if ('modify' !== $op || $tokenError) {
+            require_once XOOPS_ROOT_PATH . '/header.php';
+            require_once $GLOBALS['xoops']->path('class/xoopsformloader.php');
+
+            if ($tokenError) {
+                echo '<p role="alert">' . _CO_PUBLISHER_BAD_TOKEN . '</p>';
+            }
+            $fileObj->getForm()->display();
+            break;
+        }
 
         // attach file if any
 
@@ -112,6 +112,7 @@ switch ($op) {
         $confirm = Request::getInt('confirm', '', 'POST');
 
         if ($confirm) {
+            Utility::requireFormToken();
             if (!$helper->getHandler('File')
                         ->delete($fileObj)) {
                 redirect_header('item.php?itemid=' . $fileObj->itemid(), 2, _AM_PUBLISHER_FILE_DELETE_ERROR);

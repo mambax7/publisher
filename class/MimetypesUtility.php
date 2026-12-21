@@ -181,12 +181,12 @@ class MimetypesUtility
         $helper = Helper::getInstance();
         /** @var MimetypeHandler $mimetypeHandler */
         $mimetypeHandler = $helper->getHandler('Mimetype');
-        global $start, $limit;
-        $mimeId = 0;
-        if (0 == Request::getInt('id', 0, 'GET')) {
+        $start = Request::getInt('start', 0, 'POST');
+        $limit = Request::getInt('limit', 15, 'POST');
+        $mimeId = Request::getInt('id', 0, 'POST');
+        if ($mimeId < 1) {
             \redirect_header(PUBLISHER_ADMIN_URL . '/mimetypes.php', 3, \_AM_PUBLISHER_MESSAGE_NO_ID);
-        } else {
-            $mimeId = Request::getInt('id', 0, 'GET');
+            return;
         }
         $mimeType = $mimetypeHandler->get($mimeId); // Retrieve mimetype object
         if ($mimetypeHandler->delete($mimeType, true)) {
@@ -378,6 +378,8 @@ class MimetypesUtility
         $crit  = new \CriteriaCompo();
         $order = Request::getString('order', 'ASC', 'POST');
         $sort  = Request::getString('sort', 'mime_ext', 'POST');
+        $sort  = isset($aSortBy[$sort]) ? $sort : 'mime_ext';
+        $order = isset($aOrderBy[$order]) ? $order : 'ASC';
 
         $crit->setOrder($order);
         $crit->setStart($start);
@@ -404,11 +406,11 @@ class MimetypesUtility
         echo "<td align='right'>" . \_AM_PUBLISHER_TEXT_SEARCH_TEXT . '</td>';
         echo "<td align='left'><input type='text' name='search_text' id='search_text' value=''></td>";
         echo "<td><input type='submit' name='mime_search' id='mime_search' value='" . \_AM_PUBLISHER_BUTTON_SEARCH . "'></td>";
-        echo '</tr></table></form></td></tr>';
+        echo '</tr></table></form></td></tr></table>';
 
-        echo "<tr><td colspan='6'>";
         echo "<form action='" . PUBLISHER_ADMIN_URL . "/mimetypes.php?op=manage' style='margin:0; padding:0;' method='post'>";
         echo $GLOBALS['xoopsSecurity']->getTokenHTML();
+        echo "<table width='100%' cellspacing='1' class='outer'><tr><td colspan='6'>";
         echo "<table width='100%'>";
         echo "<tr><td align='right'>" . \_AM_PUBLISHER_TEXT_SORT_BY . "
     <select name='sort'>";
@@ -478,7 +480,7 @@ class MimetypesUtility
     <input type='submit' name='add_mime' id='add_mime' value='" . \_AM_PUBLISHER_MIME_CREATEF . "' class='formButton'>
     </td>
     </tr>";
-        echo '</table>';
+        echo '</table></form>';
         echo "<div id='staff_nav'>" . $nav->renderNav() . '</div><br>';
 
         Utility::closeCollapsableBar('mimemanagetable', 'mimemanageicon');
@@ -515,6 +517,8 @@ class MimetypesUtility
 
         $order = Request::getString('order', 'ASC');
         $sort  = Request::getString('sort', 'mime_name');
+        $sort  = isset($aSortBy[$sort]) ? $sort : 'mime_name';
+        $order = isset($aOrderBy[$order]) ? $order : 'ASC';
 
         Utility::cpHeader();
         //publisher_adminMenu(4, _AM_PUBLISHER_MIMETYPES . " > " . _AM_PUBLISHER_BUTTON_SEARCH);
@@ -554,11 +558,11 @@ class MimetypesUtility
             echo "<td align='right'>" . \_AM_PUBLISHER_TEXT_SEARCH_TEXT . '</td>';
             echo "<td align='left'><input type='text' name='search_text' id='search_text' value='" . \htmlentities($searchText, \ENT_QUOTES | ENT_HTML5) . "'></td>";
             echo "<td><input type='submit' name='mime_search' id='mime_search' value='" . \_AM_PUBLISHER_BUTTON_SEARCH . "'></td>";
-            echo '</tr></table></form></td></tr>';
+            echo '</tr></table></form></td></tr></table>';
 
-            echo "<tr><td colspan='6'>";
             echo "<form action='" . PUBLISHER_ADMIN_URL . "/mimetypes.php?op=search' style='margin:0; padding:0;' method='post'>";
             echo $GLOBALS['xoopsSecurity']->getTokenHTML();
+            echo "<table width='100%' cellspacing='1' class='outer'><tr><td colspan='6'>";
             echo "<table width='100%'>";
             echo "<tr><td align='right'>" . \_AM_PUBLISHER_TEXT_SORT_BY . "
         <select name='sort'>";
@@ -638,7 +642,7 @@ class MimetypesUtility
             <td>" . \_AM_PUBLISHER_TEXT_NO_RECORDS . '</td>
             </tr>';
             }
-            echo '</table>';
+            echo '</table></form>';
             echo "<div id='pagenav'>" . $nav->renderNav() . '</div>';
         } else {
             echo "<form action='mimetypes.php?op=search' method='post'>";
@@ -774,7 +778,7 @@ class MimetypesUtility
 
     public static function clearEditSession(): void
     {
-        $mimeid = Request::getInt('id', '', 'GET');
+        $mimeid = Request::getInt('id', 0, 'POST');
         self::clearEditSessionVars($mimeid);
         \header('Location: ' . Utility::makeUri(PUBLISHER_ADMIN_URL . '/mimetypes.php', ['op' => 'edit', 'id' => $mimeid], false));
     }

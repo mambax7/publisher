@@ -29,6 +29,173 @@ use Xmf\Request;
 class Utility extends Common\SysUtility
 {
     //--------------- Custom module methods -----------------------------
+
+    /** Annotate rendered HTML without reserializing user content or changing explicit directions. */
+    public static function articleDirection(string $html): string
+    {
+        // Consume whole tags, including quoted attributes. Skip comments and raw text.
+        $attributes = <<<'REGEX'
+            (?:[^<>"']++|"[^"]*+"|'[^']*+')*+>
+            REGEX;
+        $markup = '~<!--.*?(?:--!?>|\z)|<(script|style|textarea|title)(?=[\s/>])' . $attributes
+            . '.*?(?:</\1\s*>|\z)|<([a-z][^\s/<>]*+)' . $attributes . '~is';
+        return preg_replace_callback($markup, static function (array $tag): string {
+            $blocks = ['blockquote', 'p', 'div', 'li', 'dt', 'dd', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'td', 'th', 'figcaption', 'pre'];
+            if (!isset($tag[2]) || !in_array(strtolower($tag[2]), $blocks, true)) {
+                return $tag[0];
+            }
+            $direction = <<<'REGEX'
+                ~=\s*+(?:"[^"]*+"|'[^']*+'|[^\s>]*+)(*SKIP)(*F)|\sdir(?=[\s=/>])~i
+                REGEX;
+            if (preg_match($direction, $tag[0]) !== 0) {
+                return $tag[0];
+            }
+            return substr_replace($tag[0], ' dir="auto"', 1 + strlen($tag[2]), 0);
+        }, $html) ?? $html;
+    }
+
+    public static function thumbnailSource(string $source): ?string
+    {
+        $base = rtrim(XOOPS_UPLOAD_URL, '/') . '/';
+        $path = parse_url($base, PHP_URL_PATH);
+        if (str_starts_with($source, $base)) {
+            $relative = substr($source, strlen($base));
+        } elseif ($path && str_starts_with($source, $path)) {
+            $relative = substr($source, strlen($path));
+        } else {
+            return null;
+        }
+
+        if ($relative === '' || strpbrk($relative, "\0\\:?#") !== false
+            || in_array('..', explode('/', $relative), true)) {
+            return null;
+        }
+        $image = realpath(XOOPS_UPLOAD_PATH . '/' . $relative);
+        if (!$image || !\Xoops\Helpers\Utility\Filesystem::isWithin($image, XOOPS_UPLOAD_PATH) || !is_file($image)) {
+            return null;
+        }
+        $type = @getimagesize($image)[2] ?? null;
+
+        return in_array($type, [IMAGETYPE_GIF, IMAGETYPE_JPEG, IMAGETYPE_PNG], true) ? $image : null;
+    }
+
+    public static function thumbnailUrl(string $image, int $width = 0): string
+    {
+        if ($image === '') {
+            return PUBLISHER_URL . '/assets/images/default_image.jpg';
+        }
+        if (!function_exists('imagecreatetruecolor')) {
+            return $image;
+        }
+
+        return PUBLISHER_URL . '/thumb.php?src=' . rawurlencode($image) . ($width > 0 ? '&amp;w=' . $width : '');
+    }
+
+    public static function verifyFormToken(): bool
+    {
+        $token = $_POST['XOOPS_TOKEN_REQUEST'] ?? null;
+
+        return Request::getMethod() === 'POST' && is_string($token) && $token !== ''
+            && $GLOBALS['xoopsSecurity']->check(true, $token);
+    }
+
+    public static function requireFormToken(): void
+    {
+        if (!self::verifyFormToken()) {
+            \redirect_header('index.php', 3, \_NOPERM);
+            exit;
+        }
+    }
+
+    public static function importSourceId(string $dirname): int
+    {
+        $source = \xoops_getHandler('module')->getByDirname($dirname);
+        if (!$source || !$source->mid()) {
+            throw new \RuntimeException(\_CO_PUBLISHER_ERROR);
+        }
+
+        return (int) $source->mid();
+    }
+
+    public static function importComments(int $sourceId, array $articleIds): void
+    {
+        if (!$articleIds) {
+            return;
+        }
+        $handler = \xoops_getHandler('comment');
+        $publisherId = Helper::getInstance()->getModule()->mid();
+        foreach ($handler->getObjects(new \Criteria('com_modid', $sourceId)) as $comment) {
+            $oldId = (int) $comment->getVar('com_itemid');
+            if (!isset($articleIds[$oldId])) {
+                continue;
+            }
+            $comment->setVar('com_itemid', $articleIds[$oldId]);
+            $comment->setVar('com_modid', $publisherId);
+            $comment->setNew();
+            $message = $handler->insert($comment) ? \_AM_PUBLISHER_IMPORTED_COMMENT : \_AM_PUBLISHER_IMPORTED_COMMENT_ERROR;
+            echo '&nbsp;&nbsp;' . sprintf($message, $comment->getVar('com_title')) . '<br>';
+        }
+    }
+
+    /** Register story images once per confirmed import, outside the category loop. */
+    public static function importStoryImages(string $source): int
+    {
+        [$directory, $table] = match ($source) {
+            'ams' => ['AMS', 'ams_article'],
+            'xnews' => ['xnews', 'nw_stories'],
+        };
+        $imageCategoryId = self::importImageCategoryId();
+        $src = $GLOBALS['xoops']->path('uploads/' . $directory . '/topics/');
+        if (is_dir($src)) {
+            self::recurseCopy($src, $GLOBALS['xoops']->path('uploads'));
+        }
+        $images = $GLOBALS['xoopsDB']->prefix('image');
+        $stories = $GLOBALS['xoopsDB']->prefix($table);
+        $sql = "INSERT INTO $images (image_name, image_nicename, image_mimetype, image_display, image_weight, imgcat_id)
+            SELECT DISTINCT s.picture, RIGHT(s.picture, 13), CONCAT('image/', RIGHT(s.picture, 3)), 1, 0, $imageCategoryId
+            FROM $stories s
+            WHERE s.picture <> '' AND NOT EXISTS (
+                SELECT 1 FROM $images i WHERE i.image_name = s.picture AND i.imgcat_id = $imageCategoryId
+            )";
+        if (!$GLOBALS['xoopsDB']->exec($sql)) {
+            throw new \RuntimeException(\_CO_PUBLISHER_ERROR);
+        }
+
+        return $imageCategoryId;
+    }
+
+    private static function importImageCategoryId(): int
+    {
+        $categories = \xoops_getHandler('imagecategory');
+        $existing = $categories->getObjects(new \Criteria('imgcat_name', PUBLISHER_DIRNAME));
+        if ($existing) {
+            return (int) $existing[0]->getVar('imgcat_id');
+        }
+
+        $category = $categories->create();
+        $category->setVar('imgcat_name', PUBLISHER_DIRNAME);
+        $category->setVar('imgcat_maxsize', $GLOBALS['xoopsModuleConfig']['maximum_filesize']);
+        $category->setVar('imgcat_maxwidth', $GLOBALS['xoopsModuleConfig']['maximum_image_width']);
+        $category->setVar('imgcat_maxheight', $GLOBALS['xoopsModuleConfig']['maximum_image_height']);
+        $category->setVar('imgcat_display', 1);
+        $category->setVar('imgcat_weight', 0);
+        $category->setVar('imgcat_storetype', 'file');
+        $category->setVar('imgcat_type', 'C');
+        if (!$categories->insert($category)) {
+            throw new \RuntimeException(\_CO_PUBLISHER_ERROR);
+        }
+
+        $id = (int) $category->getVar('imgcat_id');
+        $permissions = \xoops_getHandler('groupperm');
+        foreach (['imgcat_read', 'imgcat_write'] as $permission) {
+            if (!$permissions->addRight($permission, $id, XOOPS_GROUP_ADMIN)) {
+                throw new \RuntimeException(\_CO_PUBLISHER_ERROR);
+            }
+        }
+
+        return $id;
+    }
+
     /**
      * Function responsible for checking if a directory exists, we can also write in and create an index.html file
      *
@@ -713,6 +880,84 @@ class Utility extends Common\SysUtility
         return PUBLISHER_UPLOAD_URL . '/' . $item;
     }
 
+    public static function getPageWrapDirectory(bool $create = false): ?string
+    {
+        \clearstatcache(true);
+        $uploads = \realpath(XOOPS_UPLOAD_PATH);
+        if (false === $uploads) {
+            return null;
+        }
+
+        $publisher = $uploads . \DIRECTORY_SEPARATOR . \basename(PUBLISHER_UPLOAD_PATH);
+        if (!\is_dir($publisher) || \is_link($publisher) || \realpath(PUBLISHER_UPLOAD_PATH) !== $publisher) {
+            return null;
+        }
+
+        $content = $publisher . \DIRECTORY_SEPARATOR . 'content';
+        if (\is_link($content)) {
+            return null;
+        }
+        if ($create && !\file_exists($content)) {
+            @\mkdir($content, 0757);
+        }
+
+        return \is_dir($content) && \realpath($content) === $content ? $content : null;
+    }
+
+    public static function isPageWrapFilename(mixed $filename): bool
+    {
+        return \is_string($filename)
+            && '' !== $filename
+            && \rtrim($filename, ' .') === $filename
+            && false === \strpbrk($filename, "/\\:%<>|?*\"")
+            && 0 === \preg_match('/[\x00-\x1F\x7F]/', $filename)
+            && 0 === \preg_match('/^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:[ .]|$)/i', $filename);
+    }
+
+    public static function getPageWrapFile(mixed $filename, bool $allowMissing = false): ?string
+    {
+        if (!static::isPageWrapFilename($filename) || null === ($dir = static::getPageWrapDirectory())) {
+            return null;
+        }
+
+        $path = $dir . \DIRECTORY_SEPARATOR . $filename;
+        if (\is_link($path)) {
+            return null;
+        }
+        if ($allowMissing && !\file_exists($path)) {
+            return $path;
+        }
+
+        return \is_file($path) && \realpath($path) === $path ? $path : null;
+    }
+
+    /** @return string[] */
+    public static function getPageWrapChoices(): array
+    {
+        $dir = static::getPageWrapDirectory();
+        if (null === $dir) {
+            return [];
+        }
+
+        $files = \XoopsLists::getFileListByExtension($dir, ['htm', 'html', 'xhtml', 'tpl']);
+
+        return \array_values(\array_filter($files, static fn (string $file): bool => null !== static::getPageWrapFile($file)));
+    }
+
+    public static function importPageWrap(string $sourceDirectory, string $filename): bool
+    {
+        $destination = static::getPageWrapFile($filename, true);
+        $sourceRoot = \realpath($sourceDirectory);
+        if (null === $destination || false === $sourceRoot || !\is_dir($sourceRoot)) {
+            return false;
+        }
+
+        $source = $sourceRoot . \DIRECTORY_SEPARATOR . $filename;
+
+        return !\is_link($source) && \is_file($source) && \realpath($source) === $source
+            && \copy($source, $destination);
+    }
+
     /**
      * @param string $item
      * @param bool   $hasPath
@@ -1349,15 +1594,18 @@ class Utility extends Common\SysUtility
         $rater .= '<div id="unit_ul' . $itemId . '" class="publisher_unit-rating" style="width:' . $ratingUnitWidth * $units . 'px;">';
         $rater .= '<div class="publisher_current-rating" style="width:' . $ratingWidth . 'px;">' . \_MD_PUBLISHER_VOTE_RATING . ' ' . $rating2 . '/' . $units . '</div>';
 
-        for ($ncount = 1; $ncount <= $units; ++$ncount) {
-            // loop from 1 to the number of units
-            if (!$voted) {
-                // if the user hasn't yet voted, draw the voting stars
-                $rater .= '<div><a href="' . PUBLISHER_URL . '/rate.php?itemid=' . $itemId . '&amp;rating=' . $ncount . '" title="' . $ncount . ' ' . \_MD_PUBLISHER_VOTE_OUTOF . ' ' . $units . '" class="publisher_r' . $ncount . '-unit rater" rel="nofollow">' . $ncount . '</a></div>';
+        if (!$voted) {
+            $rater .= '<form method="post" data-rating-url="' . PUBLISHER_URL . '/include/ajax_rating.php"'
+                . ' action="' . PUBLISHER_URL . '/rate.php">';
+            $rater .= $GLOBALS['xoopsSecurity']->getTokenHTML();
+            $rater .= '<input type="hidden" name="itemid" value="' . (int) $itemId . '">';
+            for ($ncount = 1; $ncount <= $units; ++$ncount) {
+                $rater .= '<div><button type="submit" name="rating" value="' . $ncount . '" title="' . $ncount . ' '
+                    . \_MD_PUBLISHER_VOTE_OUTOF . ' ' . $units . '" class="publisher_r' . $ncount . '-unit rater">'
+                    . $ncount . '</button></div>';
             }
+            $rater .= '</form>';
         }
-
-        $ncount = 0; // resets the count
         $rater  .= '  </div>';
         $rater  .= '  <div';
 

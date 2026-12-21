@@ -50,26 +50,21 @@ if ('start' === $op) {
     Utility::cpHeader();
     //publisher_adminMenu(-1, _AM_PUBLISHER_IMPORT);
     Utility::openCollapsableBar('fmimport', 'fmimporticon', sprintf(_AM_PUBLISHER_IMPORT_FROM, $importFromModuleName), _AM_PUBLISHER_IMPORT_INFO);
-    $moduleId = $helper->getModule()
-                       ->getVar('mid');
+    $moduleId = Utility::importSourceId(DIRNAME);
 
-    $fmTopicHandler = xoops_getModuleHandler('topic', 'fmcontent');
+    $fmTopicHandler = xoops_getModuleHandler('topic', DIRNAME);
     $fmTopicCount   = $fmTopicHandler->getCount(new \Criteria('topic_modid', $moduleId));
 
     if (empty($fmTopicCount)) {
         echo "<span style='color: #567; margin: 3px 0 12px 0; font-size: small; display: block;'>" . _AM_PUBLISHER_IMPORT_NO_CATEGORY . '</span>';
     } else {
         require_once $GLOBALS['xoops']->path('class/xoopstree.php');
-        $fmContentHandler = xoops_getModuleHandler('page', 'fmcontent');
+        $fmContentHandler = xoops_getModuleHandler('page', DIRNAME);
         $fmContentCount   = $fmContentHandler->getCount(new \Criteria('content_modid', $moduleId));
 
         if (empty($fmContentCount)) {
             echo "<span style='color: #567; margin: 3px 0 12px 0; font-size: small; display: block;'>" . sprintf(_AM_PUBLISHER_IMPORT_MODULE_FOUND_NO_ITEMS, $importFromModuleName, $fmContentCount) . '</span>';
         } else {
-            /*
-                        echo "<span style='color: #567; margin: 3px 0 12px 0; font-size: small; display: block;'>" . sprintf(_AM_PUBLISHER_IMPORT_MODULE_FOUND, $importFromModuleName, $fmContentCount, $fmTopicCount) . "</span>";
-                        $form = new \XoopsThemeForm(_AM_PUBLISHER_IMPORT_SETTINGS, 'import_form', PUBLISHER_ADMIN_URL . "/import/$scriptname");
-            */
             // Categories to be imported
             $sql = 'SELECT cat.topic_id, cat.topic_pid, cat.topic_title, COUNT(art.content_id) FROM '
                    . $GLOBALS['xoopsDB']->prefix('fmcontent_topic')
@@ -95,7 +90,7 @@ if ('start' === $op) {
             natcasesort($catCboxOptions); //put them in "alphabetical" order
 
             echo "<span style='color: #567; margin: 3px 0 12px 0; font-size: small; display: block;'>" . sprintf(_AM_PUBLISHER_IMPORT_MODULE_FOUND, $importFromModuleName, $fmContentCount, count($catCboxOptions)) . '</span>';
-            $form = new \XoopsThemeForm(_AM_PUBLISHER_IMPORT_SETTINGS, 'import_form', PUBLISHER_ADMIN_URL . "/import/$scriptname");
+            $form = new \XoopsThemeForm(_AM_PUBLISHER_IMPORT_SETTINGS, 'import_form', PUBLISHER_ADMIN_URL . "/import/$scriptname", 'post', true);
 
             $catLabel = new \XoopsFormLabel(_AM_PUBLISHER_IMPORT_CATEGORIES, implode('<br>', $catCboxOptions));
             $catLabel->setDescription(_AM_PUBLISHER_IMPORT_CATEGORIES_DSC);
@@ -106,8 +101,6 @@ if ('start' === $op) {
             $categoryHandler = $helper->getHandler('Category');
             $catObjs         = $categoryHandler->getAll();
             $myObjTree       = new \XoopsObjectTree($catObjs, 'categoryid', 'parentid');
-            $moduleDirName   = \basename(\dirname(__DIR__));
-            $module          = \XoopsModule::getByDirname($moduleDirName);
             $catSelBox       = $myObjTree->makeSelectElement('parent_category', 'name', '-', 0, true, 0, '', '')
                                          ->render();
             //$form->addElement($catSelBox);
@@ -128,7 +121,7 @@ if ('start' === $op) {
             $form->addElement(new \XoopsFormHidden('op', 'go'));
             $form->addElement(new \XoopsFormButton('', 'import', _AM_PUBLISHER_IMPORT, 'submit'));
 
-            $form->addElement(new \XoopsFormHidden('from_module_version', Request::getString('news_version', '', 'POST')));
+            $form->addElement(new \XoopsFormHidden('from_module_version', Request::getString('fmcontent_version', '', 'POST')));
 
             $form->display();
         }
@@ -139,11 +132,11 @@ if ('start' === $op) {
 }
 
 if ('go' === $op) {
+    Utility::requireFormToken();
     Utility::cpHeader();
     //publisher_adminMenu(-1, _AM_PUBLISHER_IMPORT);
     Utility::openCollapsableBar('fmimportgo', 'fmimportgoicon', sprintf(_AM_PUBLISHER_IMPORT_FROM, $importFromModuleName), _AM_PUBLISHER_IMPORT_RESULT);
-    $moduleId = $helper->getModule()
-                       ->getVar('mid');
+    $moduleId = Utility::importSourceId(DIRNAME);
     /** @var \XoopsGroupPermHandler $grouppermHandler */
     $grouppermHandler = xoops_getHandler('groupperm');
 
@@ -152,8 +145,11 @@ if ('go' === $op) {
 
     $parentId = Request::getInt('parent_category', 0, 'POST');
 
+    $newArticleArray = [];
+    $fmTopicHandler = xoops_getModuleHandler('topic', DIRNAME);
+
     // get all FmContent Content items without a category (content_topic=0)
-    $fmContentHandler = xoops_getModuleHandler('page', 'fmcontent');
+    $fmContentHandler = xoops_getModuleHandler('page', DIRNAME);
 
     $criteria = new \CriteriaCompo();
     $criteria->add(new \Criteria('content_modid', $moduleId));
@@ -175,12 +171,11 @@ if ('go' === $op) {
                                   'total'       => 0,
                                   'weight'      => 1,
                                   'created'     => time(),
-                                  'moderator',
-                                  $GLOBALS['xoopsUser']->getVar('uid'),
+                                  'moderator'   => $GLOBALS['xoopsUser']->getVar('uid'),
                               ]);
-        $categoryObj->store();
-
-        $fmTopicHandler = xoops_getModuleHandler('topic', 'fmcontent');
+        if (!$categoryObj->store()) {
+            throw new \RuntimeException(\_CO_PUBLISHER_ERROR);
+        }
 
         // insert articles for this category
         foreach ($fmContentObjs as $thisFmContentObj) {
@@ -216,18 +211,18 @@ if ('go' === $op) {
             }
 
             if (!$itemObj->store()) {
-                echo sprintf('  ' . _AM_PUBLISHER_IMPORT_ARTICLE_ERROR, $thisFmContentObj->getVar('title')) . "<br>\n";
+                echo sprintf('  ' . _AM_PUBLISHER_IMPORT_ARTICLE_ERROR, $thisFmContentObj->getVar('content_title')) . "<br>\n";
                 continue;
             }
-            $newArticleArray[$thisFmContentObj->getVar('storyid')] = $itemObj->itemid();
+            $newArticleArray[$thisFmContentObj->getVar('content_id')] = $itemObj->itemid();
             echo '&nbsp;&nbsp;' . sprintf(_AM_PUBLISHER_IMPORTED_ARTICLE, $itemObj->getTitle()) . "<br>\n";
             ++$cnt_imported_articles;
         }
 
         // Saving category permissions
-        $groupsIds = $grouppermHandler->getGroupIds('fmcontent_view', $thisFmContentObj->getVar('topic_id'), $moduleId);
+        $groupsIds = $grouppermHandler->getGroupIds('fmcontent_view', 0, $moduleId);
         Utility::saveCategoryPermissions($groupsIds, $categoryObj->categoryid(), 'category_read');
-        $groupsIds = $grouppermHandler->getGroupIds('fmcontent_submit', $thisFmContentObj->getVar('topic_id'), $moduleId);
+        $groupsIds = $grouppermHandler->getGroupIds('fmcontent_submit', 0, $moduleId);
         Utility::saveCategoryPermissions($groupsIds, $categoryObj->categoryid(), 'item_submit');
 
         unset($fmContentObjs, $itemObj, $categoryObj, $thisFmContentObj);
@@ -235,9 +230,7 @@ if ('go' === $op) {
     }
 
     // Process all "normal" Topics (categories) from FmContent
-    $newCatArray     = [];
-    $newArticleArray = [];
-    $oldToNew        = [];
+    $newCatArray = [];
 
     $fmTopicObjs = $fmTopicHandler->getAll(new \Criteria('topic_modid', $moduleId));
 
@@ -314,18 +307,18 @@ if ('go' === $op) {
             }
 
             if (!$itemObj->store()) {
-                echo sprintf('  ' . _AM_PUBLISHER_IMPORT_ARTICLE_ERROR, $thisFmContentObj->getVar('title')) . "<br>\n";
+                echo sprintf('  ' . _AM_PUBLISHER_IMPORT_ARTICLE_ERROR, $thisFmContentObj->getVar('content_title')) . "<br>\n";
                 continue;
             }
-            $newArticleArray[$thisFmContentObj->getVar('storyid')] = $itemObj->itemid();
+            $newArticleArray[$thisFmContentObj->getVar('content_id')] = $itemObj->itemid();
             echo '&nbsp;&nbsp;' . sprintf(_AM_PUBLISHER_IMPORTED_ARTICLE, $itemObj->getTitle()) . "<br>\n";
             ++$cnt_imported_articles;
         }
 
         // Saving category permissions
-        $groupsIds = $grouppermHandler->getGroupIds('fmcontent_view', $thisFmContentObj->getVar('topic_id'), $moduleId);
+        $groupsIds = $grouppermHandler->getGroupIds('fmcontent_view', $thisFmTopicObj->getVar('topic_id'), $moduleId);
         Utility::saveCategoryPermissions($groupsIds, $categoryObj->categoryid(), 'category_read');
-        $groupsIds = $grouppermHandler->getGroupIds('fmcontent_submit', $thisFmContentObj->getVar('topic_id'), $moduleId);
+        $groupsIds = $grouppermHandler->getGroupIds('fmcontent_submit', $thisFmTopicObj->getVar('topic_id'), $moduleId);
         Utility::saveCategoryPermissions($groupsIds, $categoryObj->categoryid(), 'item_submit');
 
         $newCatArray[$catIds['oldid']] = $catIds;
@@ -346,28 +339,8 @@ if ('go' === $op) {
     }
     unset($oldid);
 
-    // Looping through the comments to link them to the new articles and module
-    echo _AM_PUBLISHER_IMPORT_COMMENTS . "<br>\n";
-
-    $publisher_module_id = $helper->getModule()
-                                  ->mid();
-    /** @var \XoopsCommentHandler $commentHandler */
-    $commentHandler = xoops_getHandler('comment');
-    $criteria       = new \CriteriaCompo();
-    $criteria->add(new \Criteria('com_modid', $moduleId));
-    /** @var \XoopsComment $comment */
-    $comments = $commentHandler->getObjects($criteria);
-    foreach ($comments as $comment) {
-        $comment->setVar('com_itemid', $newArticleArray[(int)$comment->getVar('com_itemid')]);
-        $comment->setVar('com_modid', $publisher_module_id);
-        $comment->setNew();
-        if ($commentHandler->insert($comment)) {
-            echo '&nbsp;&nbsp;' . sprintf(_AM_PUBLISHER_IMPORTED_COMMENT, $comment->getVar('com_title')) . "<br>\n";
-        } else {
-            echo '&nbsp;&nbsp;' . sprintf(_AM_PUBLISHER_IMPORTED_COMMENT_ERROR, $comment->getVar('com_title')) . "<br>\n";
-        }
-    }
-    //    unset($comment);
+    echo _AM_PUBLISHER_IMPORT_COMMENTS . '<br>';
+    Utility::importComments($moduleId, $newArticleArray);
 
     echo '<br><br>'
          . _AM_PUBLISHER_IMPORT_DONE

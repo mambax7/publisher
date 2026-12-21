@@ -47,7 +47,7 @@
     <{/if}>
 
     <{if $item.body|default:''}>
-        <div style="padding-top: 8px; text-align: justify;" dir="auto"><{$item.body|regex_replace:'~<blockquote(?=[\s>])(?!(?:[^>"\x27]|"[^"]*"|\x27[^\x27]*\x27)*\sdir[\s=/>])~i':'$0 dir="auto"'}></div>
+        <div style="padding-top: 8px; text-align: justify;" dir="auto"><{$item.body}></div>
     <{/if}>
 
     <{if $itemfooter|default:false}>    

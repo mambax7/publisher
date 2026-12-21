@@ -25,6 +25,7 @@ use Xoops\ModuleTools\Common\TestdataSample;
 use XoopsModules\Publisher\{
     ClubSample,
     Helper,
+    Utility,
     Common\Configurator
 };
 /** @var Helper $helper */
@@ -60,7 +61,7 @@ if ($import || ($op === 'load' && $confirmed)) {
             if ($import) {
                 $form = new SampleSetForm('publisher', $GLOBALS['xoopsSecurity']);
                 $form->confirm($catalog, $dataset, 'import', (string) $module->getVar('version'), $_POST);
-            } elseif (!$GLOBALS['xoopsSecurity']->check()) {
+            } elseif (!Utility::verifyFormToken()) {
                 throw new RuntimeException(_NOPERM);
             }
             $language = $GLOBALS['xoopsConfig']['language'] === 'arabic' ? 'arabic' : 'english';
@@ -84,7 +85,7 @@ if ($clubExport || ($op === 'save' && $_SERVER['REQUEST_METHOD'] === 'POST')) {
     try {
         if ($clubExport) {
             (new SampleSetForm('publisher', $GLOBALS['xoopsSecurity']))->authorize($_POST);
-        } elseif (!$GLOBALS['xoopsSecurity']->check()) {
+        } elseif (!Utility::verifyFormToken()) {
             throw new RuntimeException(_NOPERM);
         }
         $label = $_POST['label'] ?? '';
@@ -121,8 +122,8 @@ switch ($op) {
         break;
     case 'clear':
         if ($confirmed) {
-            if (!$GLOBALS['xoopsSecurity']->check()) {
-                redirect_header($helper->url('admin/index.php'), 3, implode(',', $GLOBALS['xoopsSecurity']->getErrors()));
+            if (!Utility::verifyFormToken()) {
+                redirect_header($helper->url('admin/index.php'), 3, _NOPERM);
             }
             try {
                 $tables = array_diff($module->getInfo('tables'), ['publisher_meta']);

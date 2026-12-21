@@ -28,11 +28,6 @@ use XoopsModules\Publisher\{
 
 require_once __DIR__ . '/admin_header.php';
 
-// all post requests should have a valid token
-if ('POST' === Request::getMethod() && !$GLOBALS['xoopsSecurity']->check()) {
-    redirect_header('item.php', 2, _CO_PUBLISHER_BAD_TOKEN);
-}
-
 $helper = Helper::getInstance();
 
 $itemId = Request::getInt('itemid', Request::getInt('itemid', 0, 'POST'), 'GET');
@@ -42,6 +37,16 @@ $op     = ($itemId > 0 || Request::getString('editor', '', 'POST')) ? 'mod' : ''
 $op = Request::getString('op', Request::getString('op', $op, 'POST'), 'GET');
 
 $op = Request::getString('additem', '', 'POST') ? 'additem' : (Request::getString('del', '', 'POST') ? 'del' : $op);
+$isPost = 'POST' === Request::getMethod();
+$tokenError = false;
+if ($isPost && 'additem' === $op) {
+    if (!Utility::verifyFormToken()) {
+        $op = 'mod';
+        $tokenError = true;
+    }
+} elseif ($isPost || 'additem' === $op) {
+    Utility::requireFormToken();
+}
 
 // Where shall we start ?
 $submittedstartitem = Request::getInt('submittedstartitem', Request::getInt('submittedstartitem', 0, 'GET'), 'POST');
@@ -73,10 +78,11 @@ switch ($op) {
         }
 
         Utility::cpHeader();
-        publisher_editItem(true, $itemId);
+        publisher_editItem(true, $itemId, false, $tokenError);
         break;
     case 'additem':
         $redirectMsg = $errorMsg = '';
+        $notifToDo = [];
         // Creating the item object
         /** @var Item $itemObj */
         if (0 != $itemId) {
@@ -406,11 +412,11 @@ require_once __DIR__ . '/admin_footer.php';
  * @param bool $showmenu
  * @param int  $itemId
  * @param bool $clone
+ * @param bool $tokenError
  */
-function publisher_editItem($showmenu = false, $itemId = 0, $clone = false): void
+function publisher_editItem($showmenu = false, $itemId = 0, $clone = false, $tokenError = false): void
 {
     $helper = Helper::getInstance();
-    global $publisherCurrentPage;
 
     xoops_load('XoopsFormLoader');
 
@@ -517,6 +523,13 @@ function publisher_editItem($showmenu = false, $itemId = 0, $clone = false): voi
         Utility::openCollapsableBar('createitemtable', 'createitemicon', _AM_PUBLISHER_ITEM_CREATING, _AM_PUBLISHER_ITEM_CREATING_DSC);
     }
 
+    if ($tokenError) {
+        if (0 !== $itemId) {
+            $itemObj->setVarsFromRequest();
+        }
+        $formTpl->assign('langIntroText', _CO_PUBLISHER_BAD_TOKEN);
+    }
+
     $sform = $itemObj->getForm(_AM_PUBLISHER_ITEMS);
 
     $sform->assign($formTpl);
@@ -526,19 +539,20 @@ function publisher_editItem($showmenu = false, $itemId = 0, $clone = false): voi
 
     Utility::openCollapsableBar('pagewraptable', 'pagewrapicon', _AM_PUBLISHER_PAGEWRAP, _AM_PUBLISHER_PAGEWRAPDSC);
 
-    $dir = Utility::getUploadDir(true, 'content');
+    $dir = Utility::getPageWrapDirectory();
 
-    if (!is_writable($dir)) {
+    if (null === $dir || !is_writable($dir)) {
         echo "<span style='color:#ff0000;'><h4>" . _AM_PUBLISHER_PERMERROR . '</h4></span>';
     }
 
     // Upload File
     echo "<form name='form_name2' id='form_name2' action='pw_upload_file.php' method='post' enctype='multipart/form-data'>";
+    echo $GLOBALS['xoopsSecurity']->getTokenHTML();
     echo "<table cellspacing='1' width='100%' class='outer'>";
     echo "<tr><th colspan='2'>" . _AM_PUBLISHER_UPLOAD_FILE . '</th></tr>';
     echo "<tr valign='top' align='left'><td class='head'>" . _AM_PUBLISHER_SEARCH_PW . "</td><td class='even'><input type='file' name='fileupload' id='fileupload' size='30'></td></tr>";
     echo "<tr valign='top' align='left'><td class='head'><input type='hidden' name='MAX_FILE_SIZE' id='op' value='500000'></td><td class='even'><input type='submit' name='submit' value='" . _AM_PUBLISHER_UPLOAD . "'></td></tr>";
-    echo "<input type='hidden' name='backto' value='$publisherCurrentPage'>";
+    echo "<input type='hidden' name='itemid' value='" . (int) $itemId . "'>";
     echo '</table>';
     echo '</form>';
 
@@ -546,13 +560,11 @@ function publisher_editItem($showmenu = false, $itemId = 0, $clone = false): voi
     $form = new \XoopsThemeForm(_CO_PUBLISHER_DELETEFILE, 'form_name', 'pw_delete_file.php');
 
     $pWrapSelect = new \XoopsFormSelect(Utility::getUploadDir(true, 'content'), 'address');
-    $folder      = dir($dir);
-    while (false !== ($file = $folder->read())) {
-        if ('.' !== $file && '..' !== $file) {
+    foreach (null === $dir ? [] : (scandir($dir) ?: []) as $file) {
+        if (null !== Utility::getPageWrapFile($file)) {
             $pWrapSelect->addOption($file, $file);
         }
     }
-    $folder->close();
     $form->addElement($pWrapSelect);
 
     $delfile = 'delfile';
@@ -560,7 +572,7 @@ function publisher_editItem($showmenu = false, $itemId = 0, $clone = false): voi
     $submit = new \XoopsFormButton('', 'submit', _AM_PUBLISHER_BUTTON_DELETE, 'submit');
     $form->addElement($submit);
 
-    $form->addElement(new \XoopsFormHidden('backto', $publisherCurrentPage));
+    $form->addElement(new \XoopsFormHidden('itemid', $itemId));
     $form->display();
 
     Utility::closeCollapsableBar('pagewraptable', 'pagewrapicon');

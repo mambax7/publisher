@@ -270,10 +270,12 @@ class ItemForm extends ThemeTabForm
 
         // Available pages to wrap
         if ($this->isGranted(Constants::PUBLISHER_AVAILABLE_PAGE_WRAP)) {
-            $wrapPages              = \XoopsLists::getHtmlListAsArray(Utility::getUploadDir(true, 'content'));
             $availableWrapPagesText = [];
-            foreach ($wrapPages as $page) {
-                $availableWrapPagesText[] = "<span onclick='publisherPageWrap(\"body\", \"[pagewrap=$page] \");' onmouseover='style.cursor=\"pointer\"'>$page</span>";
+            foreach (Utility::getPageWrapChoices() as $page) {
+                $tag = \json_encode("[pagewrap={$page}] ", \JSON_INVALID_UTF8_SUBSTITUTE);
+                $action = \htmlspecialchars('publisherPageWrap("body", ' . $tag . ');', \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8');
+                $label = \htmlspecialchars($page, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8');
+                $availableWrapPagesText[] = "<span onclick=\"{$action}\" onmouseover='style.cursor=\"pointer\"'>{$label}</span>";
             }
             $availableWrapPages = new \XoopsFormLabel(\_CO_PUBLISHER_AVAILABLE_PAGE_WRAP, \implode(', ', $availableWrapPagesText));
             $availableWrapPages->setDescription(\_CO_PUBLISHER_AVAILABLE_PAGE_WRAP_DSC);
@@ -482,37 +484,41 @@ class ItemForm extends ThemeTabForm
 
 <script type= "text/javascript">
 $publisher(document).ready(function () {
-    var button = $publisher("#publisher_upload_button"), interval;
-    new AjaxUpload(button,{
-        action: "' . PUBLISHER_URL . '/include/ajax_upload.php", // I disabled uploads in this example for security reasons
+    var button = $publisher("#publisher_upload_button");
+    var uploadToken = ' . json_encode($GLOBALS['xoopsSecurity']->createToken()) . ';
+    new AjaxUpload(button, {
+        action: "' . PUBLISHER_URL . '/include/ajax_upload.php",
         responseType: "text/html",
         name: "publisher_upload_file",
-        onSubmit : function (file, ext) {
-            // change button text, when user selects file
-            $publisher("#publisher_upload_message").html(" ");
-            button.html("<img src=\'' . PUBLISHER_URL . '/assets/images/loadingbar.gif\'>"); this.setData({
+        onSubmit: function () {
+            this.disable();
+            $publisher("#publisher_upload_message").empty();
+            button.html("<img src=\'' . PUBLISHER_URL . '/assets/images/loadingbar.gif\'>");
+            this.setData({
+                "XOOPS_TOKEN_REQUEST": uploadToken,
                 "image_nicename": $publisher("#image_nicename").val(),
-                "imgcat_id" : $publisher("#imgcat_id").val()
+                "imgcat_id": $publisher("#imgcat_id").val()
             });
-            // If you want to allow uploading only 1 file at time,
-            // you can disable upload button
-            //this.disable();
-            interval = window.setInterval(function () {
-            }, 200);
         },
         onComplete: function (file, response) {
-            button.text("' . \_CO_PUBLISHER_IMAGE_UPLOAD_NEW . '");
-            window.clearInterval(interval);
-            // enable upload button
-            this.enable();
-            // add file to the list
-            var result = JSON.parse(response);
-            if ("success" == result[0]) {
-                 $publisher("#image_item").append("<option value=\'" + result[1] + "\' selected=\'selected\'>" + result[2] + "</option>");
-                 publisher_updateSelectOption(\'image_item\', \'image_featured\');
-                 showImgSelected(\'image_display\', \'image_item\', \'uploads/\', \'\', \'' . XOOPS_URL . '\')
+            button.text(' . json_encode(\_CO_PUBLISHER_IMAGE_UPLOAD_NEW, JSON_HEX_TAG) . ');
+            var result;
+            try {
+                result = JSON.parse(response);
+            } catch (error) {
+                $publisher("#publisher_upload_message").text(' . json_encode(\_CO_PUBLISHER_ERROR, JSON_HEX_TAG) . ');
+                return;
+            }
+            if (result.length > 2) {
+                uploadToken = result.pop();
+                this.enable();
+            }
+            if (result[0] === "success") {
+                $publisher("#image_item").append(new Option(result[2], result[1], true, true));
+                publisher_updateSelectOption(\'image_item\', \'image_featured\');
+                showImgSelected(\'image_display\', \'image_item\', \'uploads/\', \'\', \'' . XOOPS_URL . '\');
             } else {
-                 $publisher("#publisher_upload_message").html("<div class=\'errorMsg\'>" + result[1] + "</div>");
+                $publisher("#publisher_upload_message").text(result[1]);
             }
         }
     });

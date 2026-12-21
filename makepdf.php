@@ -146,4 +146,15 @@ $pdf->setFooterData($tc = [0, 64, 0], $lc = [0, 64, 128]);
 $pdf->Open();
 $pdf->AddPage();
 $pdf->writeHTML($content, true, 0, true, 0);
+
+if (isset($GLOBALS['xoopsLogger']) && $GLOBALS['xoopsLogger'] instanceof \XoopsLogger) {
+    $GLOBALS['xoopsLogger']->activated = false;
+}
+if (class_exists(\XoopsModules\Debugbar\DebugbarLogger::class, false)) {
+    $debugbar = \XoopsModules\Debugbar\DebugbarLogger::getInstance();
+    if ($debugbar->isEnabled()) {
+        $debugbar->disable();
+    }
+}
+
 $pdf->Output();

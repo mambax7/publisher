@@ -56,7 +56,7 @@ $xoopsTpl = new \XoopsTpl();
 $myts     = \MyTextSanitizer::getInstance();
 
 $item['title']        = $itemObj->getTitle();
-$item['body']         = $itemObj->getBody();
+$item['body']         = Utility::articleDirection((string) $itemObj->getBody());
 $item['categoryname'] = $myts->displayTarea($categoryObj->name());
 
 $mainImage = $itemObj->getMainImage();
