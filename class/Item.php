@@ -1131,36 +1131,20 @@ class Item extends \XoopsObject
             }
         }
 
-        //mb TODO check on version
-        //check if date is set and convert it to GMT date
-        //        if (($datesub = Request::getString('datesub', '', 'POST'))) {
-        if ('' !== Request::getString('datesub', '', 'POST')) {
-            //            if (version_compare(PHP_VERSION, '5.4.0') >= 0) {
-            //                $this->setVar('datesub', strtotime(Request::getArray('datesub', array(), 'POST')['date']) + Request::getArray('datesub', array(), 'POST')['time']);
-            //            } else {
-            $resDate     = Request::getArray('datesub', [], 'POST');
-            $resTime     = Request::getArray('datesub', [], 'POST');
-            $dateTimeObj = \DateTime::createFromFormat(\_SHORTDATESTRING, $resDate['date']);
-            $dateTimeObj->setTime(0, 0, (int)$resTime['time']);
-            $serverTimestamp = \userTimeToServerTime($dateTimeObj->getTimestamp(), $userTimeoffset);
-            $this->setVar('datesub', $serverTimestamp);
-            //            }
+        $datesub = Utility::articleDateFromRequest('datesub', $userTimeoffset, $this->isNew() ? 0 : (int)$this->getVar('datesub'));
+        if (null !== $datesub && $this->helper->getHandler('Permission')->isGranted('form_view', Constants::PUBLISHER_DATESUB)) {
+            $this->setVar('datesub', $datesub);
         } elseif ($this->isNew()) {
             $this->setVar('datesub', \time());
         }
 
-        // date expire
-        if (0 !== Request::getInt('use_expire_yn', 0, 'POST')) {
-            if ('' !== Request::getString('dateexpire', '', 'POST')) {
-                $resExDate   = Request::getArray('dateexpire', [], 'POST');
-                $resExTime   = Request::getArray('dateexpire', [], 'POST');
-                $dateTimeObj = \DateTime::createFromFormat(\_SHORTDATESTRING, $resExDate['date']);
-                $dateTimeObj->setTime(0, 0, (int)$resExTime['time']);
-                $serverTimestamp = \userTimeToServerTime($dateTimeObj->getTimestamp(), $userTimeoffset);
-                $this->setVar('dateexpire', $serverTimestamp);
-            }
-        } else {
+        if (0 === Request::getInt('use_expire_yn', 0, 'POST')) {
             $this->setVar('dateexpire', 0);
+        } elseif ($this->helper->getHandler('Permission')->isGranted('form_view', Constants::PUBLISHER_DATEEXPIRE)) {
+            $dateexpire = Utility::articleDateFromRequest('dateexpire', $userTimeoffset, $this->isNew() ? 0 : (int)$this->getVar('dateexpire'));
+            if (null !== $dateexpire || $this->isNew()) {
+                $this->setVar('dateexpire', $dateexpire ?? \time());
+            }
         }
 
         if ($this->isNew()) {

@@ -1,5 +1,9 @@
 <h1>Publisher changelog</h1>
 
+<h2>2.0.1 [2026-12-22]</h2>
+
+- Save publication and expiration dates from the article editor and preserve unchanged timestamps. Reported by audizioni.
+
 <h2>2.0.0 Final [2026-12-21]</h2>
 
 - Keep debug output out of board updates, thumbnail images, and PDF downloads.
