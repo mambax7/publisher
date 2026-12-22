@@ -57,8 +57,10 @@ class FormDateTime extends \XoopsFormElementTray
                 $timearray[(int)$key] = (0 != $j) ? $i . ':' . $j : $i . ':0' . $j;
             }
         }
+        $seconds = $datetime['hours'] * 3600 + $datetime['minutes'] * 60 + $datetime['seconds'];
+        $timearray[$seconds] ??= \date('H:i:s', $value);
         \ksort($timearray);
-        $timeselect = new \XoopsFormSelect('', $name . '[time]', $datetime['hours'] * 3600 + 600 * \floor($datetime['minutes'] / 10));
+        $timeselect = new \XoopsFormSelect('', $name . '[time]', $seconds);
         $timeselect->addOptionArray($timearray);
         $this->addElement($timeselect);
     }

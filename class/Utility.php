@@ -30,6 +30,52 @@ class Utility extends Common\SysUtility
 {
     //--------------- Custom module methods -----------------------------
 
+    /** @internal Parse the date and seconds posted by a Publisher date-time field. */
+    public static function articleDateFromRequest(string $field, $userTimeoffset, int $stored): ?int
+    {
+        $input = Request::getArray($field, [], 'POST');
+        $date = $input['date'] ?? null;
+        $time = $input['time'] ?? null;
+        if (!\is_string($date) || '' === \trim($date) || \str_contains($date, "\0")) {
+            return null;
+        }
+        if (\is_string($time) && 1 === \preg_match('/\A[0-9]{1,5}\z/', $time)) {
+            $time = (int)$time;
+        }
+        if (!\is_int($time) || $time < 0 || $time > 86399) {
+            return null;
+        }
+
+        $parsed = \DateTime::createFromFormat(\_SHORTDATESTRING, $date);
+        if (false === $parsed || false !== \DateTime::getLastErrors()) {
+            return null;
+        }
+
+        $parsed->setTime(0, 0, $time);
+
+        // Keep the original timestamp when the form displays an ambiguous local time.
+        if ($stored > 0 && $parsed->format('Y-m-d H:i:s') === \formatTimestamp($stored, 'Y-m-d H:i:s', $userTimeoffset)) {
+            return $stored;
+        }
+
+        return \userTimeToServerTime($parsed->getTimestamp(), $userTimeoffset);
+    }
+
+    /** @internal Return a posted expiry change, or null to leave the date alone. */
+    public static function articleExpiryFromRequest(bool $canEdit, $userTimeoffset, ?int $stored): ?int
+    {
+        if (!$canEdit) {
+            return null;
+        }
+
+        return match (Request::getString('use_expire_yn', '', 'POST', Request::MASK_ALLOW_RAW)) {
+            '0' => 0,
+            '1' => self::articleDateFromRequest('dateexpire', $userTimeoffset, $stored ?? 0)
+                ?? ($stored === null ? 0 : null),
+            default => null,
+        };
+    }
+
     /** Annotate rendered HTML without reserializing user content or changing explicit directions. */
     public static function articleDirection(string $html): string
     {

@@ -140,7 +140,6 @@ class ItemForm extends ThemeTabForm
     public function createElements($obj)
     {
         $helper       = Helper::getInstance();
-        $timeoffset   = null;
         $configurator = new Configurator();
         $icons        = $configurator->icons;
 
@@ -152,7 +151,6 @@ class ItemForm extends ThemeTabForm
         if (\is_object($GLOBALS['xoopsUser'])) {
             $group      = $GLOBALS['xoopsUser']->getGroups();
             $currentUid = $GLOBALS['xoopsUser']->uid();
-            $timeoffset = $GLOBALS['xoopsUser']->getVar('timezone_offset');
         } else {
             $group      = [XOOPS_GROUP_ANONYMOUS];
             $currentUid = 0;
@@ -364,13 +362,7 @@ class ItemForm extends ThemeTabForm
 
         // Datesub
         if ($this->isGranted(Constants::PUBLISHER_DATESUB)) {
-            if ($obj->isNew()) {
-                $datesub = \time();
-            } else {
-                $datesub = (0 == $obj->getVar('datesub')) ? \time() : $obj->getVar('datesub');
-            }
-            $datesub_datetime = new FormDateTime(\_CO_PUBLISHER_DATESUB, 'datesub', $size = 15, $datesub, true, true);
-            // $datesub_datetime = new \XoopsFormDateTime(_CO_PUBLISHER_DATESUB, 'datesub', $size = 15, $datesub, true, true);
+            $datesub_datetime = new FormDateTime(\_CO_PUBLISHER_DATESUB, 'datesub', 15, $obj->getVar('datesub'));
 
             $datesub_datetime->setDescription(\_CO_PUBLISHER_DATESUB_DSC);
             $this->addElement($datesub_datetime);
@@ -378,20 +370,10 @@ class ItemForm extends ThemeTabForm
 
         // Date expire
         if ($this->isGranted(Constants::PUBLISHER_DATEEXPIRE)) {
-            if ($obj->isNew()) {
-                $dateexpire     = \time();
-                $dateexpire_opt = 0;
-            } elseif (0 == $obj->getVar('dateexpire')) {
-                $dateexpire_opt = 0;
-                $dateexpire     = \time();
-            } else {
-                $dateexpire_opt = 1;
-                $dateexpire     = $obj->getVar('dateexpire');
-            }
-
+            $dateexpire          = (int)$obj->getVar('dateexpire');
+            $dateexpire_opt      = (int)($dateexpire > 0);
             $dateExpireYesNo     = new \XoopsFormRadioYN('', 'use_expire_yn', $dateexpire_opt);
-            $dateexpire          = (int)\formatTimestamp($dateexpire, 'U', $timeoffset); //set to user timezone
-            $dateexpire_datetime = new \XoopsFormDateTime('', 'dateexpire', $size = 15, $dateexpire, true);
+            $dateexpire_datetime = new FormDateTime('', 'dateexpire', 15, $dateexpire);
             if (0 == $dateexpire_opt) {
                 $dateexpire_datetime->setExtra('disabled="disabled"');
             }
