@@ -71,7 +71,7 @@ class Utility extends Common\SysUtility
         return match (Request::getString('use_expire_yn', '', 'POST', Request::MASK_ALLOW_RAW)) {
             '0' => 0,
             '1' => self::articleDateFromRequest('dateexpire', $userTimeoffset, $stored ?? 0)
-                ?? ($stored === null ? \time() : null),
+                ?? ($stored === null ? 0 : null),
             default => null,
         };
     }

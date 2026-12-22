@@ -54,10 +54,13 @@ $expiryCases = [
     'malformed opt-in' => [true, ['use_expire_yn' => 'invalid'] + $expiry, null],
     'array opt-in' => [true, ['use_expire_yn' => ['0']] + $expiry, null],
     'authorized invalid date' => [true, ['use_expire_yn' => '1'], null],
+    'new article with missing expiry date' => [true, ['use_expire_yn' => '1'], 0, null],
+    'new article with invalid expiry date' => [true, ['use_expire_yn' => '1', 'dateexpire' => ['date' => 'invalid', 'time' => '0']], 0, null],
 ];
-foreach ($expiryCases as $label => [$allowed, $post, $expected]) {
+foreach ($expiryCases as $label => $case) {
+    [$allowed, $post, $expected, $stored] = $case + [3 => 123456789];
     $_POST = $post;
-    if (Utility::articleExpiryFromRequest($allowed, 5.5, 123456789) !== $expected) {
+    if (Utility::articleExpiryFromRequest($allowed, 5.5, $stored) !== $expected) {
         throw new RuntimeException("Unexpected expiry change ($label).");
     }
 }
