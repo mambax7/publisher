@@ -1138,13 +1138,13 @@ class Item extends \XoopsObject
             $this->setVar('datesub', \time());
         }
 
-        if (0 === Request::getInt('use_expire_yn', 0, 'POST')) {
-            $this->setVar('dateexpire', 0);
-        } elseif ($this->helper->getHandler('Permission')->isGranted('form_view', Constants::PUBLISHER_DATEEXPIRE)) {
-            $dateexpire = Utility::articleDateFromRequest('dateexpire', $userTimeoffset, $this->isNew() ? 0 : (int)$this->getVar('dateexpire'));
-            if (null !== $dateexpire || $this->isNew()) {
-                $this->setVar('dateexpire', $dateexpire ?? \time());
-            }
+        $dateexpire = Utility::articleExpiryFromRequest(
+            $this->helper->getHandler('Permission')->isGranted('form_view', Constants::PUBLISHER_DATEEXPIRE),
+            $userTimeoffset,
+            $this->isNew() ? null : (int)$this->getVar('dateexpire')
+        );
+        if (null !== $dateexpire || $this->isNew()) {
+            $this->setVar('dateexpire', $dateexpire ?? 0);
         }
 
         if ($this->isNew()) {

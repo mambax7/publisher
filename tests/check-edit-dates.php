@@ -9,12 +9,14 @@ if (PHP_SAPI !== 'cli') {
 }
 
 define('XOOPS_ROOT_PATH', $argv[1] ?? dirname(__DIR__, 3));
-define('_SHORTDATESTRING', 'm/d/Y');
+define('XOOPS_TRUST_PATH', XOOPS_ROOT_PATH . '/xoops_lib');
 date_default_timezone_set('UTC');
-$loader = require XOOPS_ROOT_PATH . '/xoops_lib/vendor/autoload.php';
+$loader = require XOOPS_TRUST_PATH . '/vendor/autoload.php';
 $loader->setClassMapAuthoritative(false);
 $loader->addPsr4('XoopsModules\\Publisher\\', dirname(__DIR__) . '/class');
 require XOOPS_ROOT_PATH . '/include/functions.php';
+require XOOPS_ROOT_PATH . '/language/english/global.php';
+require XOOPS_ROOT_PATH . '/language/english/locale.php';
 
 $GLOBALS['xoopsConfig'] = ['server_TZ' => -2, 'default_TZ' => 0, 'language' => 'english'];
 $cases = [
@@ -40,3 +42,23 @@ foreach (['datesub', 'dateexpire'] as $field) {
     }
 }
 echo "Article date parsing passed (" . (2 * count($cases)) . " cases).\n";
+
+$expiry = ['dateexpire' => ['date' => '02/29/2028', 'time' => '0']];
+$expiryCases = [
+    'unauthorized edit with field omitted' => [false, [], null],
+    'unauthorized clear' => [false, ['use_expire_yn' => '0'], null],
+    'authorized edit with field omitted' => [true, $expiry, null],
+    'authorized clear' => [true, ['use_expire_yn' => '0'] + $expiry, 0],
+    'authorized update' => [true, ['use_expire_yn' => '1'] + $expiry, strtotime('2028-02-28 16:30:00')],
+    'unauthorized update' => [false, ['use_expire_yn' => '1'] + $expiry, null],
+    'malformed opt-in' => [true, ['use_expire_yn' => 'invalid'] + $expiry, null],
+    'array opt-in' => [true, ['use_expire_yn' => ['0']] + $expiry, null],
+    'authorized invalid date' => [true, ['use_expire_yn' => '1'], null],
+];
+foreach ($expiryCases as $label => [$allowed, $post, $expected]) {
+    $_POST = $post;
+    if (Utility::articleExpiryFromRequest($allowed, 5.5, 123456789) !== $expected) {
+        throw new RuntimeException("Unexpected expiry change ($label).");
+    }
+}
+echo "Article expiry authorization passed (" . count($expiryCases) . " cases).\n";

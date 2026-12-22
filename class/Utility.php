@@ -61,6 +61,21 @@ class Utility extends Common\SysUtility
         return \userTimeToServerTime($parsed->getTimestamp(), $userTimeoffset);
     }
 
+    /** @internal Return a posted expiry change, or null to leave the date alone. */
+    public static function articleExpiryFromRequest(bool $canEdit, $userTimeoffset, ?int $stored): ?int
+    {
+        if (!$canEdit) {
+            return null;
+        }
+
+        return match (Request::getString('use_expire_yn', '', 'POST', Request::MASK_ALLOW_RAW)) {
+            '0' => 0,
+            '1' => self::articleDateFromRequest('dateexpire', $userTimeoffset, $stored ?? 0)
+                ?? ($stored === null ? \time() : null),
+            default => null,
+        };
+    }
+
     /** Annotate rendered HTML without reserializing user content or changing explicit directions. */
     public static function articleDirection(string $html): string
     {
