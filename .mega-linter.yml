@@ -9,5 +9,16 @@ DISABLE:
   - TEKTON
 DISABLE_LINTERS:
   - JSON_PRETTIER
+  # These need the classes of XOOPS and XMF, which are not in this repository,
+  # or rewrite the style of all files at once.
+  - PHP_PHPCSFIXER
+  - PHP_PHPSTAN
+  - PHP_PSALM
+# Shown in the report, but no reason to fail: names, checksums of the test data
+# and the style of older files.
+DISABLE_ERRORS_LINTERS:
+  - PHP_PHPCS
+  - REPOSITORY_DEVSKIM
+  - SPELL_CSPELL
 PRINT_ALL_FILES: false
 GITHUB_STATUS_REPORTER: false
