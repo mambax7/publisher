@@ -1,5 +1,9 @@
 <h1>Publisher changelog</h1>
 
+<h2>After 2.0.1 [unreleased]</h2>
+
+- Improved handling of file downloads; a link to a missing file shows a message instead of an error page.
+
 <h2>2.0.1 [2026-12-22]</h2>
 
 - Save publication and expiration dates from the article editor and preserve unchanged timestamps. Reported by audizioni.

@@ -18,10 +18,7 @@
  */
 
 use Xmf\Request;
-use XoopsModules\Publisher\{
-    Constants,
-    Helpe
-};
+use XoopsModules\Publisher\Constants;
 
 require_once __DIR__ . '/header.php';
 
@@ -31,7 +28,7 @@ $fileid = Request::getInt('fileid', 0, 'GET');
 $fileObj = $helper->getHandler('File')
                   ->get($fileid);
 
-if ($fileObj->getVar(0 !== Constants::PUBLISHER_STATUS_FILE_ACTIVE)) {
+if (!is_object($fileObj) || $fileObj->isNew() || Constants::PUBLISHER_STATUS_FILE_ACTIVE !== (int) $fileObj->getVar('status')) {
     redirect_header('<script>javascript:history.go(-1)</script>', 1, _NOPERM);
 }
 
@@ -39,11 +36,16 @@ $itemObj = $helper->getHandler('Item')
                   ->get($fileObj->getVar('itemid'));
 
 // Check user permissions to access this file
-if (!$itemObj->accessGranted()) {
+if (!is_object($itemObj) || $itemObj->isNew() || !$itemObj->accessGranted()) {
     redirect_header('<script>javascript:history.go(-1)</script>', 1, _NOPERM);
 }
 // Creating the category object that holds the selected ITEM
 $categoryObj = $itemObj->getCategory();
+
+// The record can outlive the uploaded file
+if (!is_file($fileObj->getFilePath())) {
+    redirect_header('<script>javascript:history.go(-1)</script>', 1, _NOPERM);
+}
 
 $fileObj->updateCounter();
 
