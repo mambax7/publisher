@@ -36,11 +36,16 @@ $itemObj = $helper->getHandler('Item')
                   ->get($fileObj->getVar('itemid'));
 
 // Check user permissions to access this file
-if (!is_object($itemObj) || !$itemObj->accessGranted()) {
+if (!is_object($itemObj) || $itemObj->isNew() || !$itemObj->accessGranted()) {
     redirect_header('<script>javascript:history.go(-1)</script>', 1, _NOPERM);
 }
 // Creating the category object that holds the selected ITEM
 $categoryObj = $itemObj->getCategory();
+
+// The record can outlive the uploaded file
+if (!is_file($fileObj->getFilePath())) {
+    redirect_header('<script>javascript:history.go(-1)</script>', 1, _NOPERM);
+}
 
 $fileObj->updateCounter();
 
