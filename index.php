@@ -245,8 +245,7 @@ $publisherMetagen->createMetaTags();
 
 // generate JSON-LD and add to page
 if ($helper->getConfig('generate_jsonld')) {
-    global $xoopsConfig, $xoopsUser, $xoops_url;
-    $jsonld = Jsonld::getIndex($xoopsConfig, $xoopsUser, $xoops_url);
+    $jsonld = Jsonld::getIndex($GLOBALS['xoopsConfig'], null, XOOPS_URL);
     echo $jsonld;
 }
 

@@ -55,7 +55,7 @@ switch ($op) {
             redirect_header('category.php', 1, sprintf(_AM_PUBLISHER_COLISDELETED, $name));
         } else {
             xoops_cp_header();
-            xoops_confirm(['op' => 'del', 'categoryid' => $categoryObj->categoryid, 'confirm' => 1, 'name' => $categoryObj->name()], 'category.php', _AM_PUBLISHER_DELETECOL . " '" . $categoryObj->name() . "'. <br> <br>" . _AM_PUBLISHER_DELETE_CAT_CONFIRM, _AM_PUBLISHER_DELETE);
+            xoops_confirm(['op' => 'del', 'categoryid' => (int)$categoryObj->categoryid(), 'confirm' => 1, 'name' => $categoryObj->name()], 'category.php', _AM_PUBLISHER_DELETECOL . " '" . $categoryObj->name() . "'. <br> <br>" . _AM_PUBLISHER_DELETE_CAT_CONFIRM, _AM_PUBLISHER_DELETE);
             xoops_cp_footer();
         }
         break;
@@ -144,12 +144,12 @@ switch ($op) {
             redirect_header('<script>javascript:history.go(-1)</script>', 3, _AM_PUBLISHER_CATEGORY_SAVE_ERROR . Utility::formatErrors($categoryObj->getErrors()));
         }
         // TODO : put this function in the category class
-        Utility::saveCategoryPermissions($grpread, $categoryObj->categoryid, 'category_read');
-        Utility::saveCategoryPermissions($grpsubmit, $categoryObj->categoryid, 'item_submit');
-        Utility::saveCategoryPermissions($grpmoderation, $categoryObj->categoryid, 'category_moderation');
+        Utility::saveCategoryPermissions($grpread, (int)$categoryObj->categoryid(), 'category_read');
+        Utility::saveCategoryPermissions($grpsubmit, (int)$categoryObj->categoryid(), 'item_submit');
+        Utility::saveCategoryPermissions($grpmoderation, (int)$categoryObj->categoryid(), 'category_moderation');
 
         //Added by fx2024
-        $parentCat = $categoryObj->categoryid;
+        $parentCat = (int)$categoryObj->categoryid();
         $sizeof    = count(Request::getArray('scname', [], 'POST'));
         for ($i = 0; $i < $sizeof; ++$i) {
             $temp = Request::getArray('scname', [], 'POST');
@@ -164,9 +164,9 @@ switch ($op) {
                     redirect_header('<script>javascript:history.go(-1)</script>', 3, _AM_PUBLISHER_SUBCATEGORY_SAVE_ERROR . Utility::formatErrors($categoryObj->getErrors()));
                 }
                 // TODO : put this function in the category class
-                Utility::saveCategoryPermissions($grpread, $categoryObj->categoryid, 'category_read');
-                Utility::saveCategoryPermissions($grpsubmit, $categoryObj->categoryid, 'item_submit');
-                Utility::saveCategoryPermissions($grpmoderation, $categoryObj->categoryid, 'category_moderation');
+                Utility::saveCategoryPermissions($grpread, (int)$categoryObj->categoryid(), 'category_read');
+                Utility::saveCategoryPermissions($grpsubmit, (int)$categoryObj->categoryid(), 'item_submit');
+                Utility::saveCategoryPermissions($grpmoderation, (int)$categoryObj->categoryid(), 'category_moderation');
             }
         }
         //end of fx2024 code

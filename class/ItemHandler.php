@@ -311,6 +311,32 @@ class ItemHandler extends \XoopsPersistableObjectHandler
             $criteria->add($criteriaStatus);
         }
 
+        $criteriaDates = $this->getPublishedDatesCriteria($status);
+        if (null !== $criteriaDates) {
+            $criteria->add($criteriaDates);
+        }
+
+        return $criteria;
+    }
+
+    /**
+     * Published articles that visitors can open now, the same rule as in Item::accessGranted().
+     * Administrators of the module see all of them.
+     *
+     * @param array|string|int $status
+     * @param string           $prefix alias of the table
+     */
+    private function getPublishedDatesCriteria($status, string $prefix = ''): ?\CriteriaCompo
+    {
+        if ($this->publisherIsAdmin || [Constants::PUBLISHER_STATUS_PUBLISHED] !== \array_map('intval', (array)$status)) {
+            return null;
+        }
+        $now      = \time();
+        $expires  = new \CriteriaCompo(new \Criteria('dateexpire', 0, '=', $prefix));
+        $expires->add(new \Criteria('dateexpire', $now, '>=', $prefix), 'OR');
+        $criteria = new \CriteriaCompo(new \Criteria('datesub', $now, '<=', $prefix));
+        $criteria->add($expires);
+
         return $criteria;
     }
 
@@ -747,6 +773,10 @@ class ItemHandler extends \XoopsPersistableObjectHandler
         if (null !== $criteriaItemsStatus) {
             $criteria->add($criteriaItemsStatus, 'AND');
         }
+        $criteriaDates = $this->getPublishedDatesCriteria([Constants::PUBLISHER_STATUS_PUBLISHED]);
+        if (null !== $criteriaDates) {
+            $criteria->add($criteriaDates);
+        }
         $criteria->setLimit($limit);
         $criteria->setStart($offset);
         if (empty($sortby)) {
@@ -808,12 +838,18 @@ class ItemHandler extends \XoopsPersistableObjectHandler
             unset($item);
         }
         */
+        $dates      = $this->getPublishedDatesCriteria($status)?->render() ?? '';
+        $datesOuter = $this->getPublishedDatesCriteria($status, 'mi')?->render() ?? '';
+
         $sql    = 'SELECT mi.categoryid, mi.itemid, mi.title, mi.short_url, mi.uid, mi.datesub';
         $sql    .= ' FROM (SELECT categoryid, MAX(datesub) AS date FROM ' . $this->db->prefix($this->helper->getDirname() . '_items');
         $sql    .= ' WHERE status IN (' . \implode(',', $status) . ')';
         $sql    .= ' AND categoryid IN (' . \implode(',', $catIds) . ')';
+        $sql    .= '' !== $dates ? ' AND ' . $dates : '';
         $sql    .= ' GROUP BY categoryid)mo';
-        $sql    .= ' JOIN ' . $this->db->prefix($this->helper->getDirname() . '_items') . ' mi ON mi.datesub = mo.date';
+        $sql    .= ' JOIN ' . $this->db->prefix($this->helper->getDirname() . '_items') . ' mi ON mi.datesub = mo.date AND mi.categoryid = mo.categoryid';
+        $sql    .= ' WHERE mi.status IN (' . \implode(',', $status) . ')';
+        $sql    .= '' !== $datesOuter ? ' AND ' . $datesOuter : '';
         $result = $this->db->query($sql);
         while (false !== ($row = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
             // $item = new Item();
@@ -868,6 +904,10 @@ class ItemHandler extends \XoopsPersistableObjectHandler
             $sql .= ' AND i.status IN (' . \implode(',', $status) . ')';
         } else {
             $sql .= ' WHERE i.status IN (' . \implode(',', $status) . ')';
+        }
+        $criteriaDates = $this->getPublishedDatesCriteria($status, 'i');
+        if (null !== $criteriaDates) {
+            $sql .= ' AND ' . $criteriaDates->render();
         }
         $sql    .= ' GROUP BY i.categoryid ORDER BY c.parentid ASC, i.categoryid ASC';
         $result = $this->db->query($sql);

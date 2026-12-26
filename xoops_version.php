@@ -33,10 +33,10 @@ $editorHandler = \XoopsEditorHandler::getInstance();
 $xoops_url = parse_url(XOOPS_URL);
 
 $modversion = [
-    'version'             => '2.0.1',
+    'version'             => '2.0.2',
     'module_status'       => 'Final',
     'module_github_repository' => 'mambax7/publisher',
-    'release_date'        => '2026/12/22',
+    'release_date'        => '2026/12/26',
     'name'                => _MI_PUBLISHER_MD_NAME,
     'description'         => _MI_PUBLISHER_MD_DESC,
     'author'              => 'Trabis (www.xoops.org)',

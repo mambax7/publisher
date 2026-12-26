@@ -128,8 +128,7 @@ $publisherMetagen->createMetaTags();
 
 // generate JSON-LD and add to page
 if ($helper->getConfig('generate_jsonld')) {
-    global $xoopsUser, $xoopsConfig, $xoops_url;
-    $jsonld = Jsonld::getAuthoritem($xoopsUser, $xoopsConfig, $xoops_url);
+    $jsonld = Jsonld::getAuthoritem($thisuser, $GLOBALS['xoopsConfig'], XOOPS_URL);
     echo $jsonld;
 }
 
