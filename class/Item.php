@@ -1073,6 +1073,11 @@ class Item extends \XoopsObject
         if (Constants::PUBLISHER_STATUS_PUBLISHED != $this->getVar('status')) {
             return false;
         }
+        // The same dates as in the lists
+        $expires = (int)$this->getVar('dateexpire');
+        if (((int)$this->getVar('datesub') > \time() || ($expires > 0 && $expires < \time())) && !Utility::userIsModerator($this)) {
+            return false;
+        }
         // Do we have access to the parent category
         if ($this->helper->getHandler('Permission')
                          ->isGranted('category_read', $this->categoryid())) {
