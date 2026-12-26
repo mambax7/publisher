@@ -101,17 +101,17 @@ class CategoryHandler extends \XoopsPersistableObjectHandler
     {
         // Auto create meta tags if empty
         /** @var Category $category */
-        if (!$category->meta_keywords || !$category->meta_description) {
-            $publisherMetagen = new Metagen($category->name, $category->getVar('meta_keywords'), $category->getVar('description'));
-            if (!$category->meta_keywords) {
+        if (!$category->meta_keywords() || !$category->meta_description()) {
+            $publisherMetagen = new Metagen($category->name(), $category->getVar('meta_keywords'), $category->getVar('description'));
+            if (!$category->meta_keywords()) {
                 $category->setVar('meta_keywords', $publisherMetagen->keywords);
             }
-            if (!$category->meta_description) {
+            if (!$category->meta_description()) {
                 $category->setVar('meta_description', $publisherMetagen->description);
             }
         }
         // Auto create short_url if empty
-        if (!$category->short_url) {
+        if (!$category->short_url()) {
             $category->setVar('short_url', Metagen::generateSeoTitle($category->name('n'), false));
         }
         $ret = parent::insert($category, $force);

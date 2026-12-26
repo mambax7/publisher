@@ -104,7 +104,7 @@ function publisher_items_spot_show($options)
             if (-1 != $optCategoryId) {
                 /** @var Category $cat */
                 $cat                     = $categoryHandler->get($optCategoryId);
-                $category['name']        = $cat->name;
+                $category['name']        = $cat->name();
                 $category['categoryurl'] = $cat->getCategoryUrl();
                 if ('blank.png' !== $cat->getImage()) {
                     $category['image_path'] = Utility::getImageDir('category', false) . $cat->getImage();

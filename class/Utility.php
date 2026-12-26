@@ -389,7 +389,7 @@ class Utility extends Common\SysUtility
         $configurator = new Common\Configurator();
         $icons        = $configurator->icons;
 
-        $description = $categoryObj->description;
+        $description = $categoryObj->description();
         if (!XOOPS_USE_MULTIBYTES && !empty($description)) {
             if (\mb_strlen((string) $description) >= 100) {
                 $description = \mb_substr((string) $description, 0, 100 - 1) . '...';
@@ -1097,6 +1097,10 @@ class Utility extends Common\SysUtility
     {
         $helper = Helper::getInstance();
 
+        $categoryid = (int)$categoryid;
+        if ($categoryid < 1) {
+            return false; // without an id, XOOPS would delete the permissions of all categories
+        }
         $result = true;
 
         $moduleId = $helper->getModule()

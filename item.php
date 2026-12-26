@@ -164,7 +164,7 @@ if ('previous_next' === $helper->getConfig('item_other_items_type')) {
 //CAREFUL!! with many items this will exhaust memory
 if ('all' === $helper->getConfig('item_other_items_type')) {
     $itemsObj = $helper->getHandler('Item')
-                       ->getAllPublished(0, 0, $categoryObj->categoryid, $sort, $order, '', true, true);
+                       ->getAllPublished(0, 0, $categoryObj->categoryid(), $sort, $order, '', true, true);
     $items    = [];
     foreach ($itemsObj[''] as $theItemObj) {
         $theItem              = [];
@@ -207,7 +207,7 @@ if ('all' === $helper->getConfig('item_other_items_type')) {
             $theItem['image_path'] = $mainImage['image_path'];
         }
 
-        if ($theItemObj->itemid == $itemObj->itemid()) {
+        if ($theItemObj->itemid() == $itemObj->itemid()) {
             $theItem['titlelink'] = $theItemObj->getItemLink();
         }
         $items[] = $theItem;
