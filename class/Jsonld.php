@@ -64,7 +64,10 @@ class Jsonld
     {
         $url    = $itemObj->getItemUrl();
         $date   = (int)$itemObj->getVar('datesub');
-        $author = '' !== (string)$itemObj->author_alias() || (int)$itemObj->uid() > 0 ? self::text((string)$itemObj->posterName()) : '';
+        // The name only when the page shows it too
+        $showAuthor = (bool)($helper ?? Helper::getInstance())->getConfig('item_disp_who_link');
+        $hasAuthor  = '' !== (string)$itemObj->author_alias() || (int)$itemObj->uid() > 0;
+        $author     = $showAuthor && $hasAuthor ? self::text((string)$itemObj->posterName()) : '';
 
         return [
             '@type'            => 'Article',

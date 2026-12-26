@@ -104,7 +104,7 @@ function publisher_items_spot_show($options)
             if (-1 != $optCategoryId) {
                 /** @var Category $cat */
                 $cat                     = $categoryHandler->get($optCategoryId);
-                $category['name']        = $cat->name();
+                $category['name']        = $cat->getVar('name');
                 $category['categoryurl'] = $cat->getCategoryUrl();
                 if ('blank.png' !== $cat->getImage()) {
                     $category['image_path'] = Utility::getImageDir('category', false) . $cat->getImage();
@@ -132,25 +132,27 @@ function publisher_items_spot_show($options)
     } else {
         $i = 1;
         if ($selItems && \is_array($selItems)) {
-            $itemsCount = count($selItems);
-            foreach ($selItems as $itemId) {
+            // Only articles that this visitor can open
+            $selected   = \array_filter(
+                \array_map(static fn ($itemId) => $itemHandler->get((int)$itemId), $selItems),
+                static fn ($itemObj) => \is_object($itemObj) && !$itemObj->notLoaded() && $itemObj->accessGranted()
+            );
+            $itemsCount = count($selected);
+            foreach ($selected as $itemObj) {
                 /** @var Item $itemObj */
-                $itemObj = $itemHandler->get($itemId);
-                if (null !== $itemObj && !$itemObj->notLoaded()) {
-                    $item             = $itemObj->toArraySimple();
-                    $item['who_when'] = sprintf(_MB_PUBLISHER_WHO_WHEN, $item['who'], $item['when']);
-                    if ($i < $itemsCount) {
-                        $item['showline'] = true;
-                    } else {
-                        $item['showline'] = false;
-                    }
-                    if ($optTruncate > 0) {
-                        $block['truncate'] = true;
-                        $item['summary']   = Utility::truncateHtml($item['summary'], $optTruncate);
-                    }
-                    $block['items'][] = $item;
-                    ++$i;
+                $item             = $itemObj->toArraySimple();
+                $item['who_when'] = sprintf(_MB_PUBLISHER_WHO_WHEN, $item['who'], $item['when']);
+                if ($i < $itemsCount) {
+                    $item['showline'] = true;
+                } else {
+                    $item['showline'] = false;
                 }
+                if ($optTruncate > 0) {
+                    $block['truncate'] = true;
+                    $item['summary']   = Utility::truncateHtml($item['summary'], $optTruncate);
+                }
+                $block['items'][] = $item;
+                ++$i;
             }
         }
     }
