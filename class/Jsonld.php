@@ -63,6 +63,7 @@ class Jsonld
     public static function getArticle(Item $itemObj, Category $categoryObj, ?\XoopsUser $xoopsUser = null, ?Helper $helper = null)
     {
         $url    = $itemObj->getItemUrl();
+        $date   = (int)$itemObj->getVar('datesub');
         $author = '' !== (string)$itemObj->author_alias() || (int)$itemObj->uid() > 0 ? self::text((string)$itemObj->posterName()) : '';
 
         return [
@@ -73,7 +74,7 @@ class Jsonld
             'headline'         => self::text((string)$itemObj->getTitle()),
             'description'      => self::text((string)$itemObj->getSummary(), 300),
             'articleSection'   => self::text((string)$categoryObj->getVar('name')),
-            'datePublished'    => \gmdate('Y-m-d\TH:i:s\Z', (int)$itemObj->getVar('datesub')),
+            'datePublished'    => $date > 0 ? \gmdate('Y-m-d\TH:i:s\Z', $date) : null,
             'author'           => '' !== $author ? ['@type' => 'Person', 'name' => $author] : null,
             'image'            => (string)$itemObj->getMainImage()['image_path'],
             'commentCount'     => (int)$itemObj->comments() ?: null,
