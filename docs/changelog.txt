@@ -1,7 +1,11 @@
 <h1>Publisher changelog</h1>
 
-<h2>After 2.0.1 [unreleased]</h2>
+<h2>2.0.2 [2026-12-26]</h2>
 
+- Saving a category keeps the permissions of the other categories and stores its own. Before, visitors could lose sight of all articles; if that has happened, set the permissions of the categories again.
+- Keep the short address and the meta texts of a category that were entered by hand, and show the name of the category in the spotlight block.
+- Structured data for search engines (JSON-LD): articles name their own author, visitors without an account get the data too, and dates, page types and image addresses are valid. Only names that are visible on the page are used.
+- Improved handling of publication dates on the pages of articles.
 - Improved handling of file downloads; a link to a missing file shows a message instead of an error page.
 
 <h2>2.0.1 [2026-12-22]</h2>
